@@ -6,9 +6,6 @@
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
 <title>Creative Games Arcade Chaos</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Changa:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
   button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
   body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
@@ -26,7 +23,7 @@
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{
-    margin:0; color:var(--ink); font-family:"Cairo",system-ui,sans-serif;
+    margin:0; color:var(--ink); font-family:"Cairo",system-ui,"Segoe UI",Tahoma,sans-serif;
     background:
       radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--ink) 16%, transparent) 1.3px, transparent 0) 0 0/26px 26px,
       linear-gradient(160deg,var(--bg),var(--bg2));
@@ -40,7 +37,7 @@
   /* ---------- hero ---------- */
   .hero{display:grid;grid-template-columns:1fr auto;gap:22px;align-items:center;padding:14px 2px 20px}
   .hero h1{
-    font-family:"Changa","Cairo",sans-serif;font-weight:800;margin:0;
+    font-family:"Changa","Cairo",system-ui,"Segoe UI",Tahoma,sans-serif;font-weight:800;margin:0;
     font-size:clamp(2.3rem,6.2vw,4.4rem);line-height:1.12;letter-spacing:-.5px;
   }
   .hero h1 .hl{
@@ -56,7 +53,7 @@
     box-shadow:7px 7px 0 var(--shadow);padding:18px 22px;transform:rotate(2.2deg);
     text-align:center;min-width:188px;
   }
-  .ticket .big{font-family:"Changa",sans-serif;font-size:3.4rem;font-weight:800;line-height:1}
+  .ticket .big{font-family:"Changa",system-ui,"Segoe UI",Tahoma,sans-serif;font-size:3.4rem;font-weight:800;line-height:1}
   .ticket .small{font-weight:800;font-size:.95rem;opacity:.95}
   .ticket hr{border:0;border-top:3px dashed rgba(255,255,255,.65);margin:12px -6px}
   .ticket .mini{font-size:.85rem;font-weight:700;line-height:1.7}
@@ -117,7 +114,7 @@
   .thumb canvas{width:100%;height:auto;display:block;aspect-ratio:8/5}
   .num{
     position:absolute;top:12px;right:12px;background:var(--yellow);color:#171a2e;border:2.5px solid #171a2e;
-    font-family:"Changa",sans-serif;font-weight:800;font-size:1.05rem;border-radius:12px;padding:2px 12px 0;
+    font-family:"Changa",system-ui,"Segoe UI",Tahoma,sans-serif;font-weight:800;font-size:1.05rem;border-radius:12px;padding:2px 12px 0;
     transform:rotate(3deg);line-height:1.5;
   }
   .cat{
@@ -125,7 +122,7 @@
     font-weight:900;font-size:.8rem;padding:2px 12px;line-height:1.6;
   }
   .card-body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:7px;flex:1}
-  .card h2{font-family:"Changa","Cairo",sans-serif;margin:0;font-size:1.42rem;font-weight:800;line-height:1.3}
+  .card h2{font-family:"Changa","Cairo",system-ui,"Segoe UI",Tahoma,sans-serif;margin:0;font-size:1.42rem;font-weight:800;line-height:1.3}
   .card .en{font-size:.78rem;font-weight:800;letter-spacing:.14em;color:var(--muted);direction:ltr;text-align:right;text-transform:uppercase}
   .card p{margin:2px 0 0;color:var(--muted);font-weight:600;line-height:1.7;font-size:.96rem;flex:1}
   .card-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
@@ -146,15 +143,15 @@
   #gameView.on{display:block}
   #hub.off{display:none}
   .game-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
-  .game-head h2{font-family:"Changa","Cairo",sans-serif;font-size:clamp(1.5rem,4vw,2.1rem);margin:0;font-weight:800;flex:1;min-width:160px;line-height:1.25}
-  .game-head h2 small{display:block;font-family:"Cairo";font-size:.8rem;color:var(--muted);font-weight:800;letter-spacing:.12em}
+  .game-head h2{font-family:"Changa","Cairo",system-ui,"Segoe UI",Tahoma,sans-serif;font-size:clamp(1.5rem,4vw,2.1rem);margin:0;font-weight:800;flex:1;min-width:160px;line-height:1.25}
+  .game-head h2 small{display:block;font-family:"Cairo",system-ui,"Segoe UI",Tahoma,sans-serif;font-size:.8rem;color:var(--muted);font-weight:800;letter-spacing:.12em}
   .hud{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:12px;align-items:stretch}
   .pill{
     background:var(--card);border:2.5px solid var(--line);border-radius:14px;box-shadow:3px 3px 0 var(--shadow);
     padding:5px 16px;font-weight:900;display:flex;align-items:center;gap:8px;min-height:44px;font-size:1rem;
   }
   .pill .lab{font-size:.78rem;color:var(--muted);font-weight:800}
-  .pill .val{font-family:"Changa","Cairo",sans-serif;font-size:1.18rem;min-width:1ch}
+  .pill .val{font-family:"Changa","Cairo",system-ui,"Segoe UI",Tahoma,sans-serif;font-size:1.18rem;min-width:1ch}
   #hudLives{color:var(--coral);letter-spacing:2px}
   #hudStat{flex:1;justify-content:center;text-align:center;font-size:.95rem}
   .progress{height:14px;border:2.5px solid var(--line);border-radius:999px;background:var(--card);overflow:hidden;margin-bottom:12px}
@@ -168,7 +165,7 @@
   .hintbar{text-align:center;color:var(--muted);font-weight:700;font-size:.9rem;margin-top:12px;line-height:1.7}
   kbd{
     background:var(--card);border:2px solid var(--line);border-bottom-width:4px;border-radius:7px;
-    padding:0 8px;font-family:"Cairo";font-weight:900;font-size:.85em;display:inline-block;
+    padding:0 8px;font-family:"Cairo",system-ui,"Segoe UI",Tahoma,sans-serif;font-weight:900;font-size:.85em;display:inline-block;
   }
 
   /* touch controls */
@@ -182,7 +179,7 @@
   .dpad button:active,.abtn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shadow);background:var(--yellow);color:#171a2e}
   .dpad .up{grid-area:1/2}.dpad .left{grid-area:2/1}.dpad .right{grid-area:2/3}.dpad .down{grid-area:3/2}
   .abtns{display:flex;flex-direction:column;gap:12px;align-items:center}
-  .abtn{width:86px;height:86px;border-radius:50%;font-size:.95rem;font-family:"Cairo";padding:6px;text-align:center;line-height:1.25}
+  .abtn{width:86px;height:86px;border-radius:50%;font-size:.95rem;font-family:"Cairo",system-ui,"Segoe UI",Tahoma,sans-serif;padding:6px;text-align:center;line-height:1.25}
   .abtn.main{background:var(--coral);color:#fff;width:98px;height:98px}
   .abtn.alt{background:var(--violet);color:#fff;width:74px;height:74px;font-size:.85rem}
   @media (pointer:coarse), (max-width:840px){ .touch.on{display:flex} .hintbar .kb-only{display:none} }
@@ -201,7 +198,7 @@
   }
   @keyframes pop{from{transform:scale(.92) translateY(12px);opacity:0}}
   @media (prefers-reduced-motion: reduce){.panel{animation:none}}
-  .panel h3{font-family:"Changa","Cairo",sans-serif;font-size:1.9rem;margin:0 0 4px;font-weight:800;line-height:1.3}
+  .panel h3{font-family:"Changa","Cairo",system-ui,"Segoe UI",Tahoma,sans-serif;font-size:1.9rem;margin:0 0 4px;font-weight:800;line-height:1.3}
   .panel .sub{color:var(--muted);font-weight:700;line-height:1.75;margin:0 0 16px}
   .panel h4{margin:18px 0 8px;font-size:1rem;font-weight:900}
   .how{margin:0;padding:0;list-style:none;display:grid;gap:8px}
@@ -231,7 +228,7 @@
     text-align:center;background:var(--ink);color:var(--bg);border:3px solid var(--line);border-radius:18px;
     padding:16px;margin:14px 0 4px;
   }
-  .result-score .n{font-family:"Changa",sans-serif;font-size:2.8rem;font-weight:800;line-height:1.1;color:var(--yellow)}
+  .result-score .n{font-family:"Changa",system-ui,"Segoe UI",Tahoma,sans-serif;font-size:2.8rem;font-weight:800;line-height:1.1;color:var(--yellow)}
   .result-score .l{font-weight:800;font-size:.88rem;opacity:.85}
   .badge-win{
     display:inline-block;background:var(--teal);color:#fff;border:2.5px solid var(--line);border-radius:999px;
@@ -3636,6 +3633,59 @@ window.ArcadeChaos = {
   setDiff(d){ selectedDiff=d; if(cur) cur.diff=d; },
   input: IN
 };
+</script>
+
+<!-- quality-polish-v1: offline-friendly visual + mobile polish -->
+<style id="quality-polish-v1-style">
+  html, body { overflow-x: hidden !important; max-width: 100vw; }
+  body { overscroll-behavior-y: none; -webkit-tap-highlight-color: transparent;
+         text-rendering: optimizeLegibility; }
+  canvas { max-width: 100% !important; touch-action: none; }
+  img, svg, table { max-width: 100%; }
+  button, [role="button"], a { touch-action: manipulation;
+         -webkit-tap-highlight-color: transparent; }
+  button, [role="button"] { transition: transform .12s ease, filter .12s ease,
+         box-shadow .12s ease; }
+  @media (hover: hover) {
+    button:hover, [role="button"]:hover { filter: brightness(1.08) saturate(1.05); }
+  }
+  button:active, [role="button"]:active { transform: scale(.97); }
+  :focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }
+  ::selection { background: #f59e0b; color: #111827; }
+  @media (prefers-reduced-motion: reduce) {
+    button, [role="button"] { transition: none; }
+    button:active, [role="button"]:active { transform: none; }
+  }
+</style>
+<script id="quality-polish-v1">
+  (function () {
+    if (window.__qualityPolishV1) return;
+    window.__qualityPolishV1 = true;
+    var scrollKeys = { ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1 };
+    window.addEventListener("keydown", function (e) {
+      var t = e.target;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" ||
+                t.tagName === "SELECT" || t.isContentEditable)) return;
+      if (scrollKeys[e.key]) e.preventDefault();
+      else if (e.key === " " && (t === document.body ||
+               (t && t.tagName === "CANVAS"))) e.preventDefault();
+    }, { passive: false });
+    /* Gentle depth for plain in-flow canvases only; layered/absolute
+       canvases and ones already styled by the game are left untouched. */
+    function soften() {
+      var list = document.querySelectorAll("canvas");
+      for (var i = 0; i < list.length; i++) {
+        var c = list[i], cs = window.getComputedStyle(c);
+        if (cs.position === "absolute" || cs.position === "fixed") continue;
+        if (parseFloat(cs.borderTopLeftRadius) === 0) c.style.borderRadius = "12px";
+        if (cs.boxShadow === "none")
+          c.style.boxShadow = "0 10px 30px rgba(0,0,0,.18)";
+      }
+    }
+    if (document.readyState === "loading")
+      document.addEventListener("DOMContentLoaded", soften);
+    else soften();
+  })();
 </script>
 </body>
 </html>

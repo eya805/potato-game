@@ -6,9 +6,6 @@
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
 <title>Sliding Puzzle — مدينة السحاب</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2rem}
   body{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
@@ -37,14 +34,14 @@
   html{-webkit-text-size-adjust:100%}
   body{
     margin:0; color:var(--ink);
-    font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;
+    font-family:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;
     background:
       radial-gradient(700px 380px at 85% -60px, var(--accent-soft), transparent 65%),
       radial-gradient(560px 320px at 5% 30%, var(--gold-soft), transparent 60%),
       linear-gradient(180deg,var(--bg),var(--bg2));
     min-height:100vh;
   }
-  h1,h2,h3,.num-font{font-family:"Cairo","IBM Plex Sans Arabic",sans-serif}
+  h1,h2,h3,.num-font{font-family:"Cairo","IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif}
   .wrap{max-width:1140px;margin:0 auto;padding:22px 18px 46px}
 
   .intro{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 22px;margin-bottom:18px}
@@ -65,7 +62,7 @@
   }
   .diff:hover{border-color:var(--accent)}
   .diff:active{transform:scale(.98)}
-  .diff .size{display:block;font-family:"Cairo",sans-serif;font-weight:800;font-size:1.12rem;line-height:1.2;direction:ltr}
+  .diff .size{display:block;font-family:"Cairo",system-ui,"Segoe UI",Tahoma,sans-serif;font-weight:800;font-size:1.12rem;line-height:1.2;direction:ltr}
   .diff .label{display:block;font-size:.85rem;font-weight:600;color:var(--muted)}
   .diff .tiles{display:block;font-size:.72rem;color:var(--muted)}
   .diff[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
@@ -76,7 +73,7 @@
   /* HUD */
   .hud{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
   .stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px 6px;text-align:center}
-  .stat .v{font-family:"Cairo",sans-serif;font-weight:800;font-size:1.25rem;line-height:1.25;font-variant-numeric:tabular-nums}
+  .stat .v{font-family:"Cairo",system-ui,"Segoe UI",Tahoma,sans-serif;font-weight:800;font-size:1.25rem;line-height:1.25;font-variant-numeric:tabular-nums}
   .stat .k{font-size:.74rem;color:var(--muted);font-weight:600}
   .stat .v.gold{color:var(--gold)}
   @media (max-width:420px){.stat .v{font-size:1.05rem}}
@@ -84,7 +81,7 @@
   .progress-row{display:flex;align-items:center;gap:12px;margin-bottom:12px;font-size:.85rem;color:var(--muted);font-weight:600}
   .bar{flex:1;height:10px;border-radius:99px;background:var(--surface2);border:1px solid var(--line);overflow:hidden}
   .bar i{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,var(--good),#2fbf8f);transition:width .35s ease}
-  .progress-row .pct{font-family:"Cairo",sans-serif;font-weight:800;color:var(--ink);min-width:44px;text-align:left;font-variant-numeric:tabular-nums}
+  .progress-row .pct{font-family:"Cairo",system-ui,"Segoe UI",Tahoma,sans-serif;font-weight:800;color:var(--ink);min-width:44px;text-align:left;font-variant-numeric:tabular-nums}
 
   /* board */
   .board-shell{
@@ -112,7 +109,7 @@
   .tile .badge{
     position:absolute;top:5px;left:5px;min-width:24px;height:24px;padding:0 6px;
     display:flex;align-items:center;justify-content:center;border-radius:8px;
-    background:rgba(10,6,30,.72);color:#fff;font-family:"Cairo",sans-serif;font-weight:800;
+    background:rgba(10,6,30,.72);color:#fff;font-family:"Cairo",system-ui,"Segoe UI",Tahoma,sans-serif;font-weight:800;
     font-size:.82rem;line-height:1;backdrop-filter:blur(2px);pointer-events:none;
     box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);
   }
@@ -153,7 +150,7 @@
   .stars svg{width:38px;height:38px}
   .win-stats{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:8px 0 6px}
   .win-stats span{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:99px;padding:5px 14px;font-size:.88rem;font-weight:600}
-  .win-stats b{font-family:"Cairo",sans-serif}
+  .win-stats b{font-family:"Cairo",system-ui,"Segoe UI",Tahoma,sans-serif}
   .overlay .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
 
   .message{min-height:30px;margin:12px 2px 0;font-weight:600;color:var(--muted);line-height:1.6;font-size:.95rem}
@@ -183,8 +180,8 @@
   .panel h2 svg{width:20px;height:20px;color:var(--accent)}
   .kv{display:grid;grid-template-columns:1fr auto;gap:7px 14px;font-size:.93rem}
   .kv dt{color:var(--muted);font-weight:500}
-  .kv dd{margin:0;font-weight:700;font-family:"Cairo",sans-serif;font-variant-numeric:tabular-nums;text-align:left}
-  .kv dd small{font-family:"IBM Plex Sans Arabic",sans-serif;color:var(--muted);font-weight:500}
+  .kv dd{margin:0;font-weight:700;font-family:"Cairo",system-ui,"Segoe UI",Tahoma,sans-serif;font-variant-numeric:tabular-nums;text-align:left}
+  .kv dd small{font-family:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;color:var(--muted);font-weight:500}
   .thumb{border-radius:14px;overflow:hidden;border:1px solid var(--line);direction:ltr;line-height:0}
   .thumb svg{width:100%;height:auto;display:block}
   .thumb-cap{font-size:.82rem;color:var(--muted);margin:8px 2px 0;line-height:1.6}
@@ -213,10 +210,10 @@
   .info b{color:var(--accent)}
   .keys{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
   kbd{
-    font-family:"Cairo",sans-serif;font-weight:700;font-size:.8rem;background:var(--surface2);
+    font-family:"Cairo",system-ui,"Segoe UI",Tahoma,sans-serif;font-weight:700;font-size:.8rem;background:var(--surface2);
     border:1px solid var(--line);border-bottom-width:3px;border-radius:8px;padding:3px 10px;
   }
-  .fact-num{font-family:"Cairo",sans-serif;font-weight:900;font-size:1.5rem;color:var(--gold);line-height:1.3}
+  .fact-num{font-family:"Cairo",system-ui,"Segoe UI",Tahoma,sans-serif;font-weight:900;font-size:1.5rem;color:var(--gold);line-height:1.3}
 </style>
 </head>
 <body>
@@ -1011,24 +1008,57 @@
 })();
 </script>
 
-<!-- mobile-scroll-fix: keep the page from scrolling sideways or while playing -->
-<style>
+
+<!-- quality-polish-v1: offline-friendly visual + mobile polish -->
+<style id="quality-polish-v1-style">
   html, body { overflow-x: hidden !important; max-width: 100vw; }
-  body { overscroll-behavior-y: none; }
+  body { overscroll-behavior-y: none; -webkit-tap-highlight-color: transparent;
+         text-rendering: optimizeLegibility; }
   canvas { max-width: 100% !important; touch-action: none; }
   img, svg, table { max-width: 100%; }
-  button, [role="button"] { touch-action: manipulation; }
+  button, [role="button"], a { touch-action: manipulation;
+         -webkit-tap-highlight-color: transparent; }
+  button, [role="button"] { transition: transform .12s ease, filter .12s ease,
+         box-shadow .12s ease; }
+  @media (hover: hover) {
+    button:hover, [role="button"]:hover { filter: brightness(1.08) saturate(1.05); }
+  }
+  button:active, [role="button"]:active { transform: scale(.97); }
+  :focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }
+  ::selection { background: #f59e0b; color: #111827; }
+  @media (prefers-reduced-motion: reduce) {
+    button, [role="button"] { transition: none; }
+    button:active, [role="button"]:active { transform: none; }
+  }
 </style>
-<script>
+<script id="quality-polish-v1">
   (function () {
+    if (window.__qualityPolishV1) return;
+    window.__qualityPolishV1 = true;
     var scrollKeys = { ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1 };
     window.addEventListener("keydown", function (e) {
       var t = e.target;
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" ||
                 t.tagName === "SELECT" || t.isContentEditable)) return;
       if (scrollKeys[e.key]) e.preventDefault();
-      else if (e.key === " " && (t === document.body || (t && t.tagName === "CANVAS"))) e.preventDefault();
+      else if (e.key === " " && (t === document.body ||
+               (t && t.tagName === "CANVAS"))) e.preventDefault();
     }, { passive: false });
+    /* Gentle depth for plain in-flow canvases only; layered/absolute
+       canvases and ones already styled by the game are left untouched. */
+    function soften() {
+      var list = document.querySelectorAll("canvas");
+      for (var i = 0; i < list.length; i++) {
+        var c = list[i], cs = window.getComputedStyle(c);
+        if (cs.position === "absolute" || cs.position === "fixed") continue;
+        if (parseFloat(cs.borderTopLeftRadius) === 0) c.style.borderRadius = "12px";
+        if (cs.boxShadow === "none")
+          c.style.boxShadow = "0 10px 30px rgba(0,0,0,.18)";
+      }
+    }
+    if (document.readyState === "loading")
+      document.addEventListener("DOMContentLoaded", soften);
+    else soften();
   })();
 </script>
 </body>

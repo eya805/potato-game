@@ -6,9 +6,6 @@
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
 <title>Hangman — جسر الحروف</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
     color-scheme: light dark;
@@ -29,7 +26,7 @@
   html{-webkit-text-size-adjust:100%}
   body{
     margin:0; background:var(--bg); color:var(--ink);
-    font-family:"IBM Plex Sans Arabic","Cairo",system-ui,sans-serif;
+    font-family:"IBM Plex Sans Arabic","Cairo",system-ui,"Segoe UI",Tahoma,sans-serif;
     padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
   }
   button,select{font:inherit; min-height:2.5rem}
@@ -44,7 +41,7 @@
     padding:8px 14px 10px; min-width:104px;
   }
   .stat .k{font-size:.78rem; color:var(--muted); font-weight:600}
-  .stat .v{font-family:"Cairo",sans-serif; font-size:1.55rem; font-weight:900; line-height:1.15; font-variant-numeric:tabular-nums}
+  .stat .v{font-family:"Cairo",system-ui,"Segoe UI",Tahoma,sans-serif; font-size:1.55rem; font-weight:900; line-height:1.15; font-variant-numeric:tabular-nums}
   .stat .v small{font-size:.8rem; font-weight:700; color:var(--muted)}
   .stat.timer .v{color:var(--accent)}
   .stat.timer.danger .v{color:var(--bad)}
@@ -66,10 +63,10 @@
     display:flex; flex-wrap:wrap; gap:12px 18px; align-items:center; background:var(--panel);
     border:1px solid var(--line); border-radius:16px; padding:12px 16px; margin-bottom:14px;
   }
-  .setup .lbl{font-weight:800; font-family:"Cairo",sans-serif; font-size:.95rem}
+  .setup .lbl{font-weight:800; font-family:"Cairo",system-ui,"Segoe UI",Tahoma,sans-serif; font-size:.95rem}
   .seg{display:flex; background:var(--panel2); border-radius:12px; padding:4px; gap:2px; flex-wrap:wrap}
   .seg button{
-    border:0; background:transparent; color:var(--muted); font-weight:800; font-family:"Cairo",sans-serif;
+    border:0; background:transparent; color:var(--muted); font-weight:800; font-family:"Cairo",system-ui,"Segoe UI",Tahoma,sans-serif;
     padding:6px 16px; border-radius:9px; min-height:40px; font-size:.95rem;
   }
   .seg button[aria-pressed="true"]{background:var(--accent); color:var(--accent-ink)}
@@ -98,7 +95,7 @@
   .cat-row{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:6px}
   .chip{
     background:var(--panel2); border:1px solid var(--line); border-radius:99px; padding:4px 14px;
-    font-weight:800; font-family:"Cairo",sans-serif; font-size:.92rem;
+    font-weight:800; font-family:"Cairo",system-ui,"Segoe UI",Tahoma,sans-serif; font-size:.92rem;
   }
   .chip.len{color:var(--muted); font-weight:700}
   .word{display:flex; flex-wrap:wrap; gap:18px 26px; justify-content:center; padding:20px 4px 8px; min-height:104px; align-items:flex-start}
@@ -106,7 +103,7 @@
   .slot{
     width:42px; height:56px; border-radius:10px; background:var(--slot); border:2px solid var(--line);
     border-bottom:4px solid var(--accent); display:flex; align-items:center; justify-content:center;
-    font-family:"Cairo",sans-serif; font-size:1.7rem; font-weight:900;
+    font-family:"Cairo",system-ui,"Segoe UI",Tahoma,sans-serif; font-size:1.7rem; font-weight:900;
   }
   .slot.filled{border-color:var(--accent); animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
   .slot.missed{color:var(--bad); border-color:var(--bad)}
@@ -124,17 +121,17 @@
   .tools{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px}
   .tool{
     flex:1 1 130px; background:transparent; border:1.5px solid var(--accent); color:var(--ink);
-    border-radius:12px; padding:7px 10px; font-weight:800; font-family:"Cairo",sans-serif; font-size:.92rem;
+    border-radius:12px; padding:7px 10px; font-weight:800; font-family:"Cairo",system-ui,"Segoe UI",Tahoma,sans-serif; font-size:.92rem;
     display:flex; flex-direction:column; align-items:center; gap:0; line-height:1.35; min-height:52px; justify-content:center;
   }
-  .tool small{font-family:"IBM Plex Sans Arabic",sans-serif; font-weight:600; color:var(--muted); font-size:.74rem}
+  .tool small{font-family:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif; font-weight:600; color:var(--muted); font-size:.74rem}
   .tool:hover:not(:disabled){background:var(--panel2)}
   .tool:disabled{opacity:.38; cursor:not-allowed; border-color:var(--line)}
 
   .kb{display:grid; grid-template-columns:repeat(8,1fr); gap:7px}
   .key{
     background:var(--key); border:1px solid var(--key-line); border-bottom-width:3px; color:var(--ink);
-    border-radius:11px; font-family:"Cairo",sans-serif; font-size:1.25rem; font-weight:800;
+    border-radius:11px; font-family:"Cairo",system-ui,"Segoe UI",Tahoma,sans-serif; font-size:1.25rem; font-weight:800;
     min-height:52px; padding:2px 0; transition:transform .08s;
   }
   .key:hover:not(:disabled){border-color:var(--accent); transform:translateY(-2px)}
@@ -145,7 +142,7 @@
 
   .actions{display:flex; gap:8px; margin-top:16px; flex-wrap:wrap}
   .btn{
-    border:0; border-radius:12px; padding:10px 22px; font-family:"Cairo",sans-serif; font-weight:900;
+    border:0; border-radius:12px; padding:10px 22px; font-family:"Cairo",system-ui,"Segoe UI",Tahoma,sans-serif; font-weight:900;
     font-size:1rem; min-height:48px; background:var(--accent); color:var(--accent-ink);
   }
   .btn.ghost{background:transparent; border:1.5px solid var(--line); color:var(--ink)}
@@ -154,13 +151,13 @@
   /* ---------- bottom info ---------- */
   .below{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px}
   .below .card{padding:16px 18px}
-  .below h2{font-family:"Cairo",sans-serif; font-size:1.08rem; font-weight:900; margin:0 0 10px}
+  .below h2{font-family:"Cairo",system-ui,"Segoe UI",Tahoma,sans-serif; font-size:1.08rem; font-weight:900; margin:0 0 10px}
   .stats-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px 8px}
   .stats-grid .k{font-size:.78rem; color:var(--muted); font-weight:600}
-  .stats-grid .v{font-family:"Cairo",sans-serif; font-size:1.3rem; font-weight:900; font-variant-numeric:tabular-nums}
+  .stats-grid .v{font-family:"Cairo",system-ui,"Segoe UI",Tahoma,sans-serif; font-size:1.3rem; font-weight:900; font-variant-numeric:tabular-nums}
   .freq{display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 10px}
   .freq span{
-    background:var(--panel2); border-radius:9px; padding:3px 11px; font-family:"Cairo",sans-serif;
+    background:var(--panel2); border-radius:9px; padding:3px 11px; font-family:"Cairo",system-ui,"Segoe UI",Tahoma,sans-serif;
     font-weight:900; font-size:1.05rem;
   }
   .freq span i{font-style:normal; font-size:.72rem; color:var(--muted); font-weight:700; margin-inline-start:4px}
@@ -178,8 +175,8 @@
     padding:26px 26px 24px; box-shadow:var(--shadow); max-height:92vh; overflow:auto;
     padding-bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   }
-  .sheet h2{font-family:"Cairo",sans-serif; font-weight:900; font-size:1.7rem; margin:0 0 4px}
-  .sheet .answer{font-family:"Cairo",sans-serif; font-size:2rem; font-weight:900; color:var(--accent); margin:6px 0 2px}
+  .sheet h2{font-family:"Cairo",system-ui,"Segoe UI",Tahoma,sans-serif; font-weight:900; font-size:1.7rem; margin:0 0 4px}
+  .sheet .answer{font-family:"Cairo",system-ui,"Segoe UI",Tahoma,sans-serif; font-size:2rem; font-weight:900; color:var(--accent); margin:6px 0 2px}
   .sheet .fact{
     background:var(--panel2); border-radius:14px; padding:13px 16px; line-height:1.8; font-size:.98rem; margin:14px 0;
   }
@@ -187,10 +184,10 @@
   .breakdown{width:100%; border-collapse:collapse; font-size:.95rem; margin-bottom:16px}
   .breakdown td{padding:6px 2px; border-bottom:1px solid var(--line); color:var(--muted)}
   .breakdown td:last-child{text-align:left; font-weight:800; color:var(--ink); font-variant-numeric:tabular-nums}
-  .breakdown tr.total td{border-bottom:0; font-family:"Cairo",sans-serif; font-weight:900; font-size:1.1rem; color:var(--ink)}
+  .breakdown tr.total td{border-bottom:0; font-family:"Cairo",system-ui,"Segoe UI",Tahoma,sans-serif; font-weight:900; font-size:1.1rem; color:var(--ink)}
   .sheet .btn{width:100%}
   .sheet ul{margin:6px 0 14px; padding-inline-start:20px; line-height:1.9; font-size:.96rem}
-  .sheet h3{font-family:"Cairo",sans-serif; font-weight:900; margin:16px 0 4px; font-size:1.05rem}
+  .sheet h3{font-family:"Cairo",system-ui,"Segoe UI",Tahoma,sans-serif; font-weight:900; margin:16px 0 4px; font-size:1.05rem}
   .sheet p{line-height:1.8; font-size:.96rem; margin:4px 0}
 
   @media (max-width:880px){
@@ -941,24 +938,57 @@ $("bankNote").innerHTML="البنك فيه <b>"+ar(totalWords)+" كلمة وعب
 newRound();
 </script>
 
-<!-- mobile-scroll-fix: keep the page from scrolling sideways or while playing -->
-<style>
+
+<!-- quality-polish-v1: offline-friendly visual + mobile polish -->
+<style id="quality-polish-v1-style">
   html, body { overflow-x: hidden !important; max-width: 100vw; }
-  body { overscroll-behavior-y: none; }
+  body { overscroll-behavior-y: none; -webkit-tap-highlight-color: transparent;
+         text-rendering: optimizeLegibility; }
   canvas { max-width: 100% !important; touch-action: none; }
   img, svg, table { max-width: 100%; }
-  button, [role="button"] { touch-action: manipulation; }
+  button, [role="button"], a { touch-action: manipulation;
+         -webkit-tap-highlight-color: transparent; }
+  button, [role="button"] { transition: transform .12s ease, filter .12s ease,
+         box-shadow .12s ease; }
+  @media (hover: hover) {
+    button:hover, [role="button"]:hover { filter: brightness(1.08) saturate(1.05); }
+  }
+  button:active, [role="button"]:active { transform: scale(.97); }
+  :focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }
+  ::selection { background: #f59e0b; color: #111827; }
+  @media (prefers-reduced-motion: reduce) {
+    button, [role="button"] { transition: none; }
+    button:active, [role="button"]:active { transform: none; }
+  }
 </style>
-<script>
+<script id="quality-polish-v1">
   (function () {
+    if (window.__qualityPolishV1) return;
+    window.__qualityPolishV1 = true;
     var scrollKeys = { ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1 };
     window.addEventListener("keydown", function (e) {
       var t = e.target;
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" ||
                 t.tagName === "SELECT" || t.isContentEditable)) return;
       if (scrollKeys[e.key]) e.preventDefault();
-      else if (e.key === " " && (t === document.body || (t && t.tagName === "CANVAS"))) e.preventDefault();
+      else if (e.key === " " && (t === document.body ||
+               (t && t.tagName === "CANVAS"))) e.preventDefault();
     }, { passive: false });
+    /* Gentle depth for plain in-flow canvases only; layered/absolute
+       canvases and ones already styled by the game are left untouched. */
+    function soften() {
+      var list = document.querySelectorAll("canvas");
+      for (var i = 0; i < list.length; i++) {
+        var c = list[i], cs = window.getComputedStyle(c);
+        if (cs.position === "absolute" || cs.position === "fixed") continue;
+        if (parseFloat(cs.borderTopLeftRadius) === 0) c.style.borderRadius = "12px";
+        if (cs.boxShadow === "none")
+          c.style.boxShadow = "0 10px 30px rgba(0,0,0,.18)";
+      }
+    }
+    if (document.readyState === "loading")
+      document.addEventListener("DOMContentLoaded", soften);
+    else soften();
   })();
 </script>
 </body>

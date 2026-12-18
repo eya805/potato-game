@@ -6,9 +6,6 @@
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
 <title>Sudoku — خزنة الأرقام التسعة</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Changa:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <style>
   button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
   body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
@@ -40,7 +37,7 @@
   html{-webkit-text-size-adjust:100%}
   body{
     margin:0; color:var(--ink);
-    font-family:"IBM Plex Sans Arabic", system-ui, sans-serif;
+    font-family:"IBM Plex Sans Arabic", system-ui,"Segoe UI",Tahoma,sans-serif;
     background:
       radial-gradient(900px 500px at 85% -10%, color-mix(in srgb, var(--copper-b) 16%, transparent), transparent 60%),
       radial-gradient(800px 600px at 0% 110%, color-mix(in srgb, var(--teal) 12%, transparent), transparent 60%),
@@ -48,7 +45,7 @@
     min-height:100vh;
   }
   .wrap{max-width:1120px; margin:0 auto; padding:20px 16px 56px}
-  h1,h2,h3,.num{font-family:"Changa","IBM Plex Sans Arabic",sans-serif}
+  h1,h2,h3,.num{font-family:"Changa","IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif}
   button{font-family:inherit; cursor:pointer; color:inherit}
   button:focus-visible{outline:3px solid var(--copper-b); outline-offset:2px}
 
@@ -57,7 +54,7 @@
   .lede h1{margin:0; font-size:clamp(1.5rem,4.5vw,2.1rem); font-weight:800; line-height:1.15}
   .lede h1 .nine{color:var(--copper)}
   .lede p{margin:0; color:var(--muted); font-size:.95rem; max-width:52ch; line-height:1.7}
-  .puzzle-code{margin-inline-start:auto; font-family:"Changa",monospace; font-size:.85rem; letter-spacing:.12em;
+  .puzzle-code{margin-inline-start:auto; font-family:"Changa",system-ui,"Segoe UI",Tahoma,monospace; font-size:.85rem; letter-spacing:.12em;
     color:var(--muted); border:1px dashed var(--line); border-radius:8px; padding:5px 12px; direction:ltr}
 
   .toolbar{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:14px}
@@ -66,7 +63,7 @@
     border:0; background:transparent; border-radius:10px; padding:7px 16px 6px;
     font-weight:700; font-size:.95rem; line-height:1.25; color:var(--muted); transition:background .15s,color .15s;
   }
-  .seg button small{display:block; font-size:.66rem; font-weight:500; opacity:.85; font-family:"IBM Plex Sans Arabic",sans-serif}
+  .seg button small{display:block; font-size:.66rem; font-weight:500; opacity:.85; font-family:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif}
   .seg button[aria-pressed="true"]{background:var(--steel3); color:#f4e3cb; box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
   .seg button[aria-pressed="true"].nightmare{background:#5c1a1a; color:#ffd9c9}
   .spacer{flex:1}
@@ -89,7 +86,7 @@
   }
   .stat{background:var(--panel); padding:10px 14px 8px; text-align:center}
   .stat .k{font-size:.72rem; color:var(--muted); font-weight:600; letter-spacing:.02em}
-  .stat .v{font-family:"Changa",sans-serif; font-size:1.35rem; font-weight:700; line-height:1.2; direction:ltr}
+  .stat .v{font-family:"Changa",system-ui,"Segoe UI",Tahoma,sans-serif; font-size:1.35rem; font-weight:700; line-height:1.2; direction:ltr}
   .stat .v small{font-size:.8rem; color:var(--muted); font-weight:500}
   .stat.warn .v{color:var(--danger)}
   .pips{display:flex; gap:4px; justify-content:center; margin-top:3px; direction:ltr}
@@ -121,7 +118,7 @@
   }
   .cell{
     position:relative; aspect-ratio:1; border:0; padding:0; margin:0; min-height:0;
-    background:var(--cell); font-family:"Changa",sans-serif;
+    background:var(--cell); font-family:"Changa",system-ui,"Segoe UI",Tahoma,sans-serif;
     border-right:1px solid var(--line-soft); border-bottom:1px solid var(--line-soft);
     display:flex; align-items:center; justify-content:center;
     font-size:clamp(1.05rem,4.6vw,1.7rem); font-weight:600; line-height:1;
@@ -162,7 +159,7 @@
   .overlay .final{display:flex; gap:22px; flex-wrap:wrap; justify-content:center; margin:4px 0 6px}
   .overlay .final div{text-align:center}
   .overlay .final .k{font-size:.72rem; color:#93a7ba; font-weight:600}
-  .overlay .final .v{font-family:"Changa",sans-serif; font-size:1.4rem; font-weight:700; direction:ltr}
+  .overlay .final .v{font-family:"Changa",system-ui,"Segoe UI",Tahoma,sans-serif; font-size:1.4rem; font-weight:700; direction:ltr}
   .dial-big{width:92px;height:92px;border-radius:50%; position:relative;
     background:radial-gradient(circle, #54697e 0 34%, #33465a 35% 62%, #223242 63% 100%);
     box-shadow:0 6px 18px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.3)}
@@ -193,7 +190,7 @@
   .dial::before{content:""; position:absolute; inset:9px; border-radius:50%; background:var(--panel);
     box-shadow:inset 0 2px 8px rgba(0,0,0,.12)}
   .dial .pct{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center}
-  .dial .pct b{font-family:"Changa",sans-serif; font-size:1.35rem; line-height:1; direction:ltr}
+  .dial .pct b{font-family:"Changa",system-ui,"Segoe UI",Tahoma,sans-serif; font-size:1.35rem; line-height:1; direction:ltr}
   .dial .pct span{font-size:.64rem; color:var(--muted); font-weight:600}
   .locks{margin-top:14px}
   .locks .k{font-size:.74rem; color:var(--muted); font-weight:700; margin-bottom:7px}
@@ -202,7 +199,7 @@
     flex:1; aspect-ratio:.72; border-radius:6px 6px 4px 4px; position:relative;
     background:linear-gradient(180deg,var(--panel2),var(--dial-track)); border:1px solid var(--line);
     display:flex; align-items:flex-end; justify-content:center; padding-bottom:3px;
-    font-family:"Changa",sans-serif; font-size:.78rem; font-weight:700; color:var(--muted);
+    font-family:"Changa",system-ui,"Segoe UI",Tahoma,sans-serif; font-size:.78rem; font-weight:700; color:var(--muted);
     transition:all .3s;
   }
   .lock::before{content:""; position:absolute; top:5px; left:50%; transform:translateX(-50%);
@@ -211,7 +208,7 @@
     transform:translateY(-3px)}
   .lock.open::before{background:#fff3e2; opacity:1}
   .streak{flex:1; min-width:0; font-size:.85rem; color:var(--muted); line-height:1.6}
-  .streak b{color:var(--copper); font-family:"Changa",sans-serif; font-size:1rem}
+  .streak b{color:var(--copper); font-family:"Changa",system-ui,"Segoe UI",Tahoma,sans-serif; font-size:1rem}
 
   .actions{display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
   .act{
@@ -225,7 +222,7 @@
   .act:disabled{opacity:.38; cursor:not-allowed}
   .act .badge{
     position:absolute; top:5px; inset-inline-end:6px; min-width:19px; height:19px; padding:0 5px;
-    border-radius:10px; background:var(--copper); color:#fff7ec; font-family:"Changa",sans-serif;
+    border-radius:10px; background:var(--copper); color:#fff7ec; font-family:"Changa",system-ui,"Segoe UI",Tahoma,sans-serif;
     font-size:.72rem; font-weight:700; display:flex; align-items:center; justify-content:center; direction:ltr;
   }
   .act[aria-pressed="true"]{background:var(--steel3); color:#f4e3cb; border-color:var(--steel3)}
@@ -237,13 +234,13 @@
     position:relative; border:1px solid var(--line); border-radius:15px; padding:10px 0 7px;
     background:linear-gradient(180deg, var(--panel), var(--panel2));
     box-shadow:0 3px 0 var(--line), inset 0 1px 0 color-mix(in srgb, white 45%, transparent);
-    font-family:"Changa",sans-serif; font-size:1.7rem; font-weight:700; line-height:1.05; color:var(--ink);
+    font-family:"Changa",system-ui,"Segoe UI",Tahoma,sans-serif; font-size:1.7rem; font-weight:700; line-height:1.05; color:var(--ink);
     transition:transform .08s, box-shadow .08s, opacity .2s; -webkit-tap-highlight-color:transparent;
   }
   .key:hover{border-color:var(--copper-b)}
   .key:active{transform:translateY(3px); box-shadow:0 0 0 var(--line)}
-  .key small{display:block; font-size:.68rem; font-weight:600; color:var(--muted); font-family:"IBM Plex Sans Arabic",sans-serif; direction:rtl}
-  .key small b{font-family:"Changa",sans-serif; color:var(--copper)}
+  .key small{display:block; font-size:.68rem; font-weight:600; color:var(--muted); font-family:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif; direction:rtl}
+  .key small b{font-family:"Changa",system-ui,"Segoe UI",Tahoma,sans-serif; color:var(--copper)}
   .key.done{opacity:.32; pointer-events:none}
   .key.done small b{color:var(--good)}
   .pad.notes-on .key{color:var(--muted); border-style:dashed}
@@ -259,13 +256,13 @@
   .tech:first-of-type{border-top:0; padding-top:2px}
   .tech .n{
     flex:none; width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center;
-    font-family:"Changa",sans-serif; font-weight:800; color:#fff3e2;
+    font-family:"Changa",system-ui,"Segoe UI",Tahoma,sans-serif; font-weight:800; color:#fff3e2;
     background:radial-gradient(circle at 35% 30%, var(--copper-b), var(--copper));
     box-shadow:inset 0 -2px 4px rgba(0,0,0,.25);
   }
   .tech h3{margin:2px 0 3px; font-size:1rem; font-weight:700; display:flex; flex-wrap:wrap; gap:8px; align-items:center}
-  .tech h3 .en{font-size:.74rem; color:var(--muted); font-family:"IBM Plex Sans Arabic",sans-serif; font-weight:600; direction:ltr}
-  .tag{font-size:.66rem; font-weight:700; padding:2px 9px; border-radius:20px; font-family:"IBM Plex Sans Arabic",sans-serif}
+  .tech h3 .en{font-size:.74rem; color:var(--muted); font-family:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif; font-weight:600; direction:ltr}
+  .tag{font-size:.66rem; font-weight:700; padding:2px 9px; border-radius:20px; font-family:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif}
   .tag.e{background:color-mix(in srgb,var(--good) 16%,transparent); color:var(--good)}
   .tag.m{background:var(--copper-soft); color:var(--copper)}
   .tag.h{background:var(--danger-bg); color:var(--danger)}
@@ -275,21 +272,21 @@
   .rules li:first-child{border-top:0}
   .rules .ic{flex:none; color:var(--copper); margin-top:3px}
   .rules .ic svg{width:17px;height:17px;display:block}
-  .rules b{font-family:"Changa",sans-serif}
+  .rules b{font-family:"Changa",system-ui,"Segoe UI",Tahoma,sans-serif}
   .facts{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:4px}
   .fact{background:var(--panel2); border:1px solid var(--line-soft); border-radius:14px; padding:13px 14px}
-  .fact .big{font-family:"Changa",sans-serif; font-size:1.25rem; font-weight:800; color:var(--copper); line-height:1.25}
+  .fact .big{font-family:"Changa",system-ui,"Segoe UI",Tahoma,sans-serif; font-size:1.25rem; font-weight:800; color:var(--copper); line-height:1.25}
   .fact .big .ltr{direction:ltr; display:inline-block}
   .fact p{margin:3px 0 0; font-size:.82rem; color:var(--muted); line-height:1.75}
   .stats-table{width:100%; border-collapse:collapse; font-size:.9rem}
   .stats-table th{font-size:.72rem; color:var(--muted); font-weight:700; text-align:center; padding:6px 4px; border-bottom:1px solid var(--line)}
   .stats-table th:first-child{text-align:start}
-  .stats-table td{padding:9px 4px; text-align:center; border-bottom:1px solid var(--line-soft); font-family:"Changa",sans-serif; font-weight:600}
-  .stats-table td:first-child{text-align:start; font-family:"IBM Plex Sans Arabic",sans-serif; font-weight:700}
+  .stats-table td{padding:9px 4px; text-align:center; border-bottom:1px solid var(--line-soft); font-family:"Changa",system-ui,"Segoe UI",Tahoma,sans-serif; font-weight:600}
+  .stats-table td:first-child{text-align:start; font-family:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif; font-weight:700}
   .stats-table tr:last-child td{border-bottom:0}
   .keys{display:flex; flex-wrap:wrap; gap:7px 14px; font-size:.82rem; color:var(--muted); line-height:2}
   kbd{
-    font-family:"Changa",monospace; font-size:.76rem; font-weight:700; color:var(--ink);
+    font-family:"Changa",system-ui,"Segoe UI",Tahoma,monospace; font-size:.76rem; font-weight:700; color:var(--ink);
     background:var(--btn); border:1px solid var(--line); border-bottom-width:2.5px; border-radius:6px; padding:1px 7px; direction:ltr; display:inline-block;
   }
   .col{display:flex; flex-direction:column; gap:20px}
@@ -1047,24 +1044,57 @@ newGame();
 })();
 </script>
 
-<!-- mobile-scroll-fix: keep the page from scrolling sideways or while playing -->
-<style>
+
+<!-- quality-polish-v1: offline-friendly visual + mobile polish -->
+<style id="quality-polish-v1-style">
   html, body { overflow-x: hidden !important; max-width: 100vw; }
-  body { overscroll-behavior-y: none; }
+  body { overscroll-behavior-y: none; -webkit-tap-highlight-color: transparent;
+         text-rendering: optimizeLegibility; }
   canvas { max-width: 100% !important; touch-action: none; }
   img, svg, table { max-width: 100%; }
-  button, [role="button"] { touch-action: manipulation; }
+  button, [role="button"], a { touch-action: manipulation;
+         -webkit-tap-highlight-color: transparent; }
+  button, [role="button"] { transition: transform .12s ease, filter .12s ease,
+         box-shadow .12s ease; }
+  @media (hover: hover) {
+    button:hover, [role="button"]:hover { filter: brightness(1.08) saturate(1.05); }
+  }
+  button:active, [role="button"]:active { transform: scale(.97); }
+  :focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }
+  ::selection { background: #f59e0b; color: #111827; }
+  @media (prefers-reduced-motion: reduce) {
+    button, [role="button"] { transition: none; }
+    button:active, [role="button"]:active { transform: none; }
+  }
 </style>
-<script>
+<script id="quality-polish-v1">
   (function () {
+    if (window.__qualityPolishV1) return;
+    window.__qualityPolishV1 = true;
     var scrollKeys = { ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1 };
     window.addEventListener("keydown", function (e) {
       var t = e.target;
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" ||
                 t.tagName === "SELECT" || t.isContentEditable)) return;
       if (scrollKeys[e.key]) e.preventDefault();
-      else if (e.key === " " && (t === document.body || (t && t.tagName === "CANVAS"))) e.preventDefault();
+      else if (e.key === " " && (t === document.body ||
+               (t && t.tagName === "CANVAS"))) e.preventDefault();
     }, { passive: false });
+    /* Gentle depth for plain in-flow canvases only; layered/absolute
+       canvases and ones already styled by the game are left untouched. */
+    function soften() {
+      var list = document.querySelectorAll("canvas");
+      for (var i = 0; i < list.length; i++) {
+        var c = list[i], cs = window.getComputedStyle(c);
+        if (cs.position === "absolute" || cs.position === "fixed") continue;
+        if (parseFloat(cs.borderTopLeftRadius) === 0) c.style.borderRadius = "12px";
+        if (cs.boxShadow === "none")
+          c.style.boxShadow = "0 10px 30px rgba(0,0,0,.18)";
+      }
+    }
+    if (document.readyState === "loading")
+      document.addEventListener("DOMContentLoaded", soften);
+    else soften();
   })();
 </script>
 </body>

@@ -4,16 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" id="themeColor" content="#fff6e9">
     <script>/* Set the theme before first paint: system preference first, toggle after. */
-    document.documentElement.setAttribute("data-theme",
-        window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    var __dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.setAttribute("data-theme", __dark ? "dark" : "light");
+    document.getElementById("themeColor").setAttribute("content", __dark ? "#17102b" : "#fff6e9");
     </script>
     <meta name="description" content="A colorful arcade of 90 mini games you can play instantly in the browser — no downloads.">
     <link rel="icon" href="data:,">
     <title>Mini Games — Potato Arcade</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -21,7 +20,7 @@
             --bg: #fff6e9;
             --ink: #2b2140;
             --muted: #6f6486;
-            --faint: #9a8fb3;
+            --faint: #75678f;
             --card: #ffffff;
             --line: #f3e3cf;
             --coral: #ff5a5f;
@@ -40,7 +39,7 @@
 
         body {
             color: var(--ink);
-            font-family: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, "Noto Kufi Arabic", "IBM Plex Sans Arabic", sans-serif;
             min-height: 100vh;
             overflow-x: hidden;
             -webkit-font-smoothing: antialiased;
@@ -77,7 +76,7 @@
             padding: 0 1.5rem calc(3.5rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
         }
 
-        h1, h2, h3, .brand-name, .stat b, .filter-btn, .hero-cta { font-family: "Baloo 2", "Nunito", sans-serif; }
+        h1, h2, h3, .brand-name, .stat b, .filter-btn, .hero-cta { font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, "Noto Kufi Arabic", "IBM Plex Sans Arabic", sans-serif; }
 
         /* ---------- Top bar ---------- */
 
@@ -310,7 +309,7 @@
 
         .ribbon span {
             padding: 0.65rem 0.4rem;
-            font-family: "Baloo 2", sans-serif;
+            font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, "Noto Kufi Arabic", "IBM Plex Sans Arabic", sans-serif;
             font-weight: 700;
             font-size: 0.95rem;
             letter-spacing: 0.08em;
@@ -742,7 +741,7 @@
             border: 0;
             border-radius: 999px;
             color: #fff;
-            font-family: "Baloo 2", sans-serif;
+            font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, "Noto Kufi Arabic", "IBM Plex Sans Arabic", sans-serif;
             font-size: 1rem;
             font-weight: 800;
             cursor: pointer;
@@ -768,7 +767,7 @@
             box-shadow: 0 20px 40px rgba(43, 33, 64, 0.30);
         }
 
-        footer .foot-brand { display: inline-flex; align-items: center; gap: 0.55rem; font-family: "Baloo 2", sans-serif; font-size: 1.02rem; }
+        footer .foot-brand { display: inline-flex; align-items: center; gap: 0.55rem; font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, "Noto Kufi Arabic", "IBM Plex Sans Arabic", sans-serif; font-size: 1.02rem; }
         footer .foot-brand svg { width: 24px; height: 24px; color: #ffc65c; }
         footer .foot-count { color: #ffc9dd; }
 
@@ -1139,6 +1138,29 @@
             .card:hover, .card:hover .icon, .card:hover .play,
             .filter-btn:hover, .hero-cta:hover { transform: none; }
         }
+
+        /* ---------- quality-polish-v1 ---------- */
+        * { -webkit-tap-highlight-color: transparent; }
+        html, body { overflow-x: clip; max-width: 100%; }
+        img, svg, canvas { max-width: 100%; }
+        .games-grid { grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); }
+        .card, .filter-btn, .recent-chip, .hero-cta { touch-action: manipulation; }
+        .card:hover {
+            box-shadow: 0 22px 44px color-mix(in srgb, var(--accent) 34%, transparent),
+                        0 4px 14px rgba(60, 30, 90, 0.14);
+        }
+        .card:active { transform: translateY(-2px) scale(0.985); }
+        .card:focus-visible, .filter-btn:focus-visible, .hero-cta:focus-visible {
+            outline: 3px solid var(--focus, #2f7bff);
+            outline-offset: 3px;
+        }
+        h1, h2, h3 { text-wrap: balance; }
+        .card p { text-wrap: pretty; }
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            .card, .card:hover, .card:active { transition: none; transform: none; }
+            .progress { transition: none; }
+        }
     </style>
 </head>
 <body>
@@ -1189,9 +1211,9 @@
             </span>
 
             <div class="hero-inner">
-                <span class="hero-badge"><span class="pulse" aria-hidden="true"></span>40 games · ready right now</span>
+                <span class="hero-badge"><span class="pulse" aria-hidden="true"></span>90 games · ready right now</span>
                 <h1>Pick a game.<br><span class="rainbow">Start playing.</span></h1>
-                <p id="subtitle">A rainbow arcade of arcade, puzzle, strategy and casual games — every one runs right here in your browser, no downloads, no waiting.</p>
+                <p id="subtitle">A rainbow arcade of creative packs, arcade, puzzle, strategy and casual games — every one runs right here in your browser, no downloads, no waiting.</p>
                 <div class="hero-actions">
                     <a class="hero-cta" id="surprise" href="./games/potato-game.html">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1302,8 +1324,9 @@
                        (a new name here makes a new filter button)
              color     accent color for the icon and the Play link
              icon      one of the icon names in ICONS below
-             isNew     true adds the NEW badge and the difficulty note
-                       (leave it out for the classic games)
+             isNew     true adds the NEW badge (leave out for classics)
+             nightmare true adds the "Levels up to Nightmare" note
+             count     games inside a pack card (default 1; packs use 10)
              desc      one short line about the game
            ============================================================ */
         var GAMES = [
@@ -1472,7 +1495,7 @@
             return seen;
         }
 
-        /* Some cards are packs of 10 games (count: 10 on main). */
+        /* Some cards are packs of 10 games (count: 10 on the entry). */
         function gameCount(list) {
             return list.reduce(function (n, g) { return n + (g.count || 1); }, 0);
         }
@@ -1549,7 +1572,7 @@
             cat.className = "cat-tag";
             cat.textContent = game.category;
             foot.appendChild(cat);
-            if (game.isNew) {
+            if (game.nightmare) {
                 var level = document.createElement("span");
                 level.className = "nightmare";
                 level.textContent = "Levels up to Nightmare";
@@ -1663,7 +1686,7 @@
                 if (activeCategory !== "All" && activeCategory !== "Favorites" && g.category !== activeCategory) return false;
                 if (!q) return true;
                 var haystack = g.title + " " + g.desc + " " + g.category +
-                    (g.isNew ? " new difficulty levels nightmare hard" : "");
+                    (g.isNew ? " new" : "") + (g.nightmare ? " difficulty levels nightmare hard" : "");
                 return haystack.toLowerCase().indexOf(q) !== -1;
             });
 
@@ -1926,6 +1949,7 @@
             var dark = document.documentElement.getAttribute("data-theme") === "dark";
             themeToggle.setAttribute("aria-pressed", dark ? "true" : "false");
             themeToggle.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+            document.getElementById("themeColor").setAttribute("content", dark ? "#17102b" : "#fff6e9");
         }
         function toggleTheme() {
             var root = document.documentElement;
@@ -1980,10 +2004,11 @@
         }
 
         var newCount = gameCount(GAMES.filter(function (g) { return g.isNew; }));
+        var nightmareCount = gameCount(GAMES.filter(function (g) { return g.nightmare; }));
         var stats = [
             [gameCount(GAMES), "Games"],
             [categories().length, "Categories"],
-            [newCount, "Nightmare levels"]
+            [nightmareCount, "Nightmare levels"]
         ];
         var statsBox = document.getElementById("stats");
         stats.forEach(function (pair) {
@@ -2013,7 +2038,7 @@
             });
         }
         document.getElementById("footerCount").textContent =
-            gameCount(GAMES) + " games · " + newCount + " new · 0 downloads";
+            gameCount(GAMES) + " games · " + nightmareCount + " with Nightmare levels · 0 downloads";
 
         /* Marquee ribbon: game names in category colors, looped twice. */
         var ribbonTrack = document.getElementById("ribbonTrack");

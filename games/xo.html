@@ -6,9 +6,6 @@
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
 <title>XO</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Marhey:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
   body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
@@ -56,7 +53,7 @@
   }
   html,body{margin:0;padding:0;}
   body{
-    font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;
+    font-family:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;
     color:var(--ink);
     background-color:var(--paper);
     background-image:
@@ -71,7 +68,7 @@
   }
   main{max-width:1020px;margin:0 auto;padding:28px 20px 56px;}
   h1{
-    font-family:"Marhey",cursive;font-weight:600;
+    font-family:"Marhey",system-ui,"Segoe UI",Tahoma,cursive;font-weight:600;
     font-size:clamp(28px,5vw,44px);line-height:1.35;margin:6px 0 2px;
   }
   h1 .hx{color:var(--x);} h1 .ho{color:var(--o);}
@@ -92,7 +89,7 @@
     clip-path:polygon(2% 8%,98% 0,100% 88%,0 100%);
   }
   .status{
-    font-family:"Marhey",cursive;font-size:clamp(20px,3.4vw,26px);font-weight:500;
+    font-family:"Marhey",system-ui,"Segoe UI",Tahoma,cursive;font-size:clamp(20px,3.4vw,26px);font-weight:500;
     text-align:center;min-height:44px;display:flex;align-items:center;justify-content:center;gap:10px;
     margin-bottom:10px;line-height:1.5;
   }
@@ -124,7 +121,7 @@
     stroke-dasharray:280;stroke-dashoffset:280;animation:draw .42s ease-out forwards;}
   @keyframes draw{to{stroke-dashoffset:0;}}
   .cell.ghostable:hover::after,.cell.ghostable:focus-visible::after{
-    content:attr(data-ghost);font-family:"Marhey",cursive;font-weight:700;
+    content:attr(data-ghost);font-family:"Marhey",system-ui,"Segoe UI",Tahoma,cursive;font-weight:700;
     font-size:clamp(44px,10vw,74px);line-height:1;opacity:.18;color:var(--ghost,var(--ink));
     transform:rotate(-4deg);
   }
@@ -148,8 +145,8 @@
   .score div{padding:14px 6px 12px;text-align:center;}
   .score div + div{border-inline-start:1.5px dashed var(--card-edge);}
   .score .who{font-size:13.5px;color:var(--ink-soft);font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;}
-  .score .sym{font-family:"Marhey",cursive;font-weight:700;font-size:17px;line-height:1;}
-  .score .num{font-family:"Marhey",cursive;font-size:38px;font-weight:600;line-height:1.25;}
+  .score .sym{font-family:"Marhey",system-ui,"Segoe UI",Tahoma,cursive;font-weight:700;font-size:17px;line-height:1;}
+  .score .num{font-family:"Marhey",system-ui,"Segoe UI",Tahoma,cursive;font-size:38px;font-weight:600;line-height:1.25;}
   .score .num.bump{animation:bump .5s cubic-bezier(.2,1.8,.4,1);}
   @keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.35) rotate(-4deg)}100%{transform:scale(1)}}
 
@@ -158,7 +155,7 @@
     border-radius:8px 22px 6px 20px / 22px 8px 20px 6px;box-shadow:var(--shadow);
     padding:18px 18px 20px;
   }
-  .box h2{font-family:"Marhey",cursive;font-size:19px;font-weight:500;margin:0 0 4px;}
+  .box h2{font-family:"Marhey",system-ui,"Segoe UI",Tahoma,cursive;font-size:19px;font-weight:500;margin:0 0 4px;}
   .box p.hint{margin:0 0 12px;color:var(--ink-soft);font-size:13.5px;line-height:1.7;}
   .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--chip);padding:5px;border-radius:14px;}
   .seg.two{grid-template-columns:1fr 1fr;}
@@ -169,13 +166,13 @@
   }
   .seg button:active{transform:scale(.96);}
   .seg button[aria-pressed="true"]{background:var(--chip-on);color:var(--chip-on-ink);box-shadow:0 3px 8px rgba(0,0,0,.18);}
-  .seg .big-sym{font-family:"Marhey",cursive;font-size:22px;font-weight:700;line-height:1;vertical-align:-3px;margin-inline-end:6px;}
+  .seg .big-sym{font-family:"Marhey",system-ui,"Segoe UI",Tahoma,cursive;font-size:22px;font-weight:700;line-height:1;vertical-align:-3px;margin-inline-end:6px;}
   .seg button .sx{color:var(--x);} .seg button .so{color:var(--o);}
   .seg button[aria-pressed="true"] .sx,.seg button[aria-pressed="true"] .so{color:inherit;}
 
   .actions{display:flex;gap:10px;flex-wrap:wrap;}
   .btn{
-    appearance:none;cursor:pointer;font-family:"Marhey",cursive;font-weight:500;font-size:17px;
+    appearance:none;cursor:pointer;font-family:"Marhey",system-ui,"Segoe UI",Tahoma,cursive;font-weight:500;font-size:17px;
     padding:12px 20px;min-height:50px;border-radius:6px 18px 8px 16px / 18px 6px 16px 8px;
     transition:transform .12s, box-shadow .18s;
   }
@@ -193,7 +190,7 @@
   .btn-icon.muted .off{display:block;}
 
   .taunt{
-    font-family:"Marhey",cursive;font-size:16.5px;line-height:1.9;color:var(--ink-soft);
+    font-family:"Marhey",system-ui,"Segoe UI",Tahoma,cursive;font-size:16.5px;line-height:1.9;color:var(--ink-soft);
     transform:rotate(-1.2deg);padding:2px 8px 0;min-height:34px;
   }
   .taunt::before{content:"✎ ";color:var(--win);}
@@ -562,24 +559,57 @@
 })();
 </script>
 
-<!-- mobile-scroll-fix: keep the page from scrolling sideways or while playing -->
-<style>
+
+<!-- quality-polish-v1: offline-friendly visual + mobile polish -->
+<style id="quality-polish-v1-style">
   html, body { overflow-x: hidden !important; max-width: 100vw; }
-  body { overscroll-behavior-y: none; }
+  body { overscroll-behavior-y: none; -webkit-tap-highlight-color: transparent;
+         text-rendering: optimizeLegibility; }
   canvas { max-width: 100% !important; touch-action: none; }
   img, svg, table { max-width: 100%; }
-  button, [role="button"] { touch-action: manipulation; }
+  button, [role="button"], a { touch-action: manipulation;
+         -webkit-tap-highlight-color: transparent; }
+  button, [role="button"] { transition: transform .12s ease, filter .12s ease,
+         box-shadow .12s ease; }
+  @media (hover: hover) {
+    button:hover, [role="button"]:hover { filter: brightness(1.08) saturate(1.05); }
+  }
+  button:active, [role="button"]:active { transform: scale(.97); }
+  :focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }
+  ::selection { background: #f59e0b; color: #111827; }
+  @media (prefers-reduced-motion: reduce) {
+    button, [role="button"] { transition: none; }
+    button:active, [role="button"]:active { transform: none; }
+  }
 </style>
-<script>
+<script id="quality-polish-v1">
   (function () {
+    if (window.__qualityPolishV1) return;
+    window.__qualityPolishV1 = true;
     var scrollKeys = { ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1 };
     window.addEventListener("keydown", function (e) {
       var t = e.target;
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" ||
                 t.tagName === "SELECT" || t.isContentEditable)) return;
       if (scrollKeys[e.key]) e.preventDefault();
-      else if (e.key === " " && (t === document.body || (t && t.tagName === "CANVAS"))) e.preventDefault();
+      else if (e.key === " " && (t === document.body ||
+               (t && t.tagName === "CANVAS"))) e.preventDefault();
     }, { passive: false });
+    /* Gentle depth for plain in-flow canvases only; layered/absolute
+       canvases and ones already styled by the game are left untouched. */
+    function soften() {
+      var list = document.querySelectorAll("canvas");
+      for (var i = 0; i < list.length; i++) {
+        var c = list[i], cs = window.getComputedStyle(c);
+        if (cs.position === "absolute" || cs.position === "fixed") continue;
+        if (parseFloat(cs.borderTopLeftRadius) === 0) c.style.borderRadius = "12px";
+        if (cs.boxShadow === "none")
+          c.style.boxShadow = "0 10px 30px rgba(0,0,0,.18)";
+      }
+    }
+    if (document.readyState === "loading")
+      document.addEventListener("DOMContentLoaded", soften);
+    else soften();
   })();
 </script>
 </body>

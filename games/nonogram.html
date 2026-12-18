@@ -6,9 +6,6 @@
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
 <title>Nonogram — فسيفساء الأرقام</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
     color-scheme: light dark;
@@ -41,7 +38,7 @@
   html{-webkit-text-size-adjust:100%}
   body{
     margin:0; color:var(--ink);
-    font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;
+    font-family:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;
     background:
       radial-gradient(900px 420px at 85% -80px, color-mix(in srgb, var(--teal) 16%, transparent), transparent 65%),
       radial-gradient(700px 380px at 5% 0%, color-mix(in srgb, var(--terra) 12%, transparent), transparent 60%),
@@ -64,7 +61,7 @@
   }
   header{display:flex; flex-wrap:wrap; align-items:flex-end; gap:10px 22px; margin-bottom:16px}
   header h1{
-    font-family:"El Messiri",serif; font-weight:700; margin:0;
+    font-family:"El Messiri",system-ui,"Segoe UI",Tahoma,serif; font-weight:700; margin:0;
     font-size:clamp(1.7rem,4.5vw,2.5rem); line-height:1.15; letter-spacing:0;
   }
   header h1 .accent{color:var(--terra)}
@@ -88,7 +85,7 @@
     padding:10px 8px 8px; text-align:center; min-height:58px;
     transition:border-color .15s, background .15s, transform .12s;
   }
-  .diff-tab b{font-family:"El Messiri",serif; font-size:1.12rem; display:block; line-height:1.2}
+  .diff-tab b{font-family:"El Messiri",system-ui,"Segoe UI",Tahoma,serif; font-size:1.12rem; display:block; line-height:1.2}
   .diff-tab span{font-size:.76rem; color:var(--muted); font-weight:600}
   .diff-tab:hover{border-color:var(--lapis)}
   .diff-tab.on{background:var(--lapis); border-color:var(--lapis); color:#fff}
@@ -122,7 +119,7 @@
   .board-card{padding:14px}
   .side{display:flex; flex-direction:column; gap:16px}
   .side .card{padding:16px}
-  .side h3{font-family:"El Messiri",serif; margin:0 0 10px; font-size:1.1rem}
+  .side h3{font-family:"El Messiri",system-ui,"Segoe UI",Tahoma,serif; margin:0 0 10px; font-size:1.1rem}
 
   /* toolbar */
   .toolbar{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px}
@@ -140,8 +137,8 @@
     margin-inline-start:auto; display:flex; align-items:center; gap:10px;
     font-variant-numeric:tabular-nums;
   }
-  .timer{font-family:"El Messiri",serif; font-size:1.5rem; font-weight:700; line-height:1; min-width:74px; text-align:center}
-  .timer small{display:block; font-family:"IBM Plex Sans Arabic"; font-size:.66rem; color:var(--muted); font-weight:600; margin-top:2px}
+  .timer{font-family:"El Messiri",system-ui,"Segoe UI",Tahoma,serif; font-size:1.5rem; font-weight:700; line-height:1; min-width:74px; text-align:center}
+  .timer small{display:block; font-family:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif; font-size:.66rem; color:var(--muted); font-weight:600; margin-top:2px}
 
   /* board */
   .board-scroll{position:relative; display:flex; justify-content:center}
@@ -151,7 +148,7 @@
     color:var(--muted); font-size:.72rem; font-weight:700; text-align:center; line-height:1.3;
     border-inline-end:2px solid var(--grout); border-bottom:2px solid var(--grout);
   }
-  .corner b{font-family:"El Messiri",serif; font-size:1.05rem; color:var(--terra)}
+  .corner b{font-family:"El Messiri",system-ui,"Segoe UI",Tahoma,serif; font-size:1.05rem; color:var(--terra)}
   .col-clues{display:grid; border-bottom:2px solid var(--grout)}
   .row-clues{display:grid; border-inline-end:2px solid var(--grout)}
   .clue{
@@ -207,7 +204,7 @@
     display:none; flex-direction:column; align-items:center; justify-content:center; gap:12px; text-align:center;
   }
   .pause-veil.show{display:flex}
-  .pause-veil .big{font-family:"El Messiri",serif; font-size:1.6rem; font-weight:700}
+  .pause-veil .big{font-family:"El Messiri",system-ui,"Segoe UI",Tahoma,serif; font-size:1.6rem; font-weight:700}
   .pause-veil p{margin:0; color:var(--muted); font-size:.92rem}
 
   /* progress + actions */
@@ -241,7 +238,7 @@
   /* side stats */
   .stat-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px}
   .stat{background:var(--panel2); border:1px solid var(--line); border-radius:13px; padding:9px 12px}
-  .stat .v{font-family:"El Messiri",serif; font-size:1.3rem; font-weight:700; line-height:1.15; font-variant-numeric:tabular-nums}
+  .stat .v{font-family:"El Messiri",system-ui,"Segoe UI",Tahoma,serif; font-size:1.3rem; font-weight:700; line-height:1.15; font-variant-numeric:tabular-nums}
   .stat .k{font-size:.74rem; color:var(--muted); font-weight:600}
   .kv{display:flex; justify-content:space-between; gap:10px; padding:7px 0; border-bottom:1px dashed var(--line); font-size:.9rem}
   .kv:last-child{border-bottom:0}
@@ -284,7 +281,7 @@
   .mini-cap{text-align:center; font-size:.8rem; color:var(--muted); margin-top:8px; font-weight:600}
   .tips-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px}
   .tip{background:var(--panel2); border:1px solid var(--line); border-radius:15px; padding:14px}
-  .tip h4{margin:0 0 6px; font-family:"El Messiri",serif; font-size:1.05rem}
+  .tip h4{margin:0 0 6px; font-family:"El Messiri",system-ui,"Segoe UI",Tahoma,serif; font-size:1.05rem}
   .tip h4 .n{
     display:inline-flex; width:24px;height:24px; border-radius:7px; background:var(--lapis); color:#fff;
     align-items:center; justify-content:center; font-size:.85rem; margin-inline-end:6px; vertical-align:-5px;
@@ -325,7 +322,7 @@
     animation:pop .3s ease; max-height:92vh; overflow:auto;
   }
   .modal .kicker{color:var(--terra); font-weight:700; font-size:.88rem}
-  .modal h2{font-family:"El Messiri",serif; margin:2px 0 4px; font-size:1.9rem}
+  .modal h2{font-family:"El Messiri",system-ui,"Segoe UI",Tahoma,serif; margin:2px 0 4px; font-size:1.9rem}
   .stars{display:flex; justify-content:center; gap:6px; margin:6px 0 12px}
   .stars svg{width:30px;height:30px; color:var(--line)}
   .stars svg.on{color:var(--gold)}
@@ -1294,24 +1291,57 @@ window.addEventListener("resize",function(){
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(layoutBoard);
 </script>
 
-<!-- mobile-scroll-fix: keep the page from scrolling sideways or while playing -->
-<style>
+
+<!-- quality-polish-v1: offline-friendly visual + mobile polish -->
+<style id="quality-polish-v1-style">
   html, body { overflow-x: hidden !important; max-width: 100vw; }
-  body { overscroll-behavior-y: none; }
+  body { overscroll-behavior-y: none; -webkit-tap-highlight-color: transparent;
+         text-rendering: optimizeLegibility; }
   canvas { max-width: 100% !important; touch-action: none; }
   img, svg, table { max-width: 100%; }
-  button, [role="button"] { touch-action: manipulation; }
+  button, [role="button"], a { touch-action: manipulation;
+         -webkit-tap-highlight-color: transparent; }
+  button, [role="button"] { transition: transform .12s ease, filter .12s ease,
+         box-shadow .12s ease; }
+  @media (hover: hover) {
+    button:hover, [role="button"]:hover { filter: brightness(1.08) saturate(1.05); }
+  }
+  button:active, [role="button"]:active { transform: scale(.97); }
+  :focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }
+  ::selection { background: #f59e0b; color: #111827; }
+  @media (prefers-reduced-motion: reduce) {
+    button, [role="button"] { transition: none; }
+    button:active, [role="button"]:active { transform: none; }
+  }
 </style>
-<script>
+<script id="quality-polish-v1">
   (function () {
+    if (window.__qualityPolishV1) return;
+    window.__qualityPolishV1 = true;
     var scrollKeys = { ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1 };
     window.addEventListener("keydown", function (e) {
       var t = e.target;
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" ||
                 t.tagName === "SELECT" || t.isContentEditable)) return;
       if (scrollKeys[e.key]) e.preventDefault();
-      else if (e.key === " " && (t === document.body || (t && t.tagName === "CANVAS"))) e.preventDefault();
+      else if (e.key === " " && (t === document.body ||
+               (t && t.tagName === "CANVAS"))) e.preventDefault();
     }, { passive: false });
+    /* Gentle depth for plain in-flow canvases only; layered/absolute
+       canvases and ones already styled by the game are left untouched. */
+    function soften() {
+      var list = document.querySelectorAll("canvas");
+      for (var i = 0; i < list.length; i++) {
+        var c = list[i], cs = window.getComputedStyle(c);
+        if (cs.position === "absolute" || cs.position === "fixed") continue;
+        if (parseFloat(cs.borderTopLeftRadius) === 0) c.style.borderRadius = "12px";
+        if (cs.boxShadow === "none")
+          c.style.boxShadow = "0 10px 30px rgba(0,0,0,.18)";
+      }
+    }
+    if (document.readyState === "loading")
+      document.addEventListener("DOMContentLoaded", soften);
+    else soften();
   })();
 </script>
 </body>
