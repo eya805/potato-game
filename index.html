@@ -1347,14 +1347,14 @@
             display: block;
             width: 100%;
             height: 100%;
-            opacity: 0.66;
+            opacity: 0.84;
             transform: scale(1.03);
             transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
         }
-        html[data-theme="dark"] .card-scene svg { opacity: 0.58; }
+        html[data-theme="dark"] .card-scene svg { opacity: 0.74; }
         .card[data-scene="angry"] .card-scene svg { opacity: 0.96; }
         html[data-theme="dark"] .card[data-scene="angry"] .card-scene svg { opacity: 0.9; }
-        .card:hover .card-scene svg { opacity: 0.92; transform: scale(1.1) rotate(-0.6deg); }
+        .card:hover .card-scene svg { opacity: 1; transform: scale(1.1) rotate(-0.6deg); }
         .card[data-scene="angry"]:hover .card-scene svg { opacity: 1; }
         /* Readability veil: solid behind the words, clear over the scene */
         .card::before {
@@ -1928,7 +1928,7 @@
                 '<path d="M170 170 Q260 132 340 152 V170 Z" fill="' + c + '" opacity="0.18"/>' +
                 sceneBackdrop(kind, a, c) +
                 '<g transform="translate(224 24) scale(3.6)" fill="none" stroke="' + a +
-                '" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" opacity="0.62" style="color:' + a + '">' +
+                '" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" opacity="0.8" style="color:' + a + '">' +
                 (ICONS[game.icon] || ICONS.tiles) + "</g></svg>";
         }
 
