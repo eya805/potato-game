@@ -4,13 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="color-scheme" content="light dark">
-    <meta name="theme-color" id="themeColor" content="#fff6e9">
+    <meta name="theme-color" id="themeColor" content="#5ec8ff">
     <script>/* Set the theme before first paint: system preference first, toggle after. */
     var __dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
     document.documentElement.setAttribute("data-theme", __dark ? "dark" : "light");
-    document.getElementById("themeColor").setAttribute("content", __dark ? "#17102b" : "#fff6e9");
+    document.getElementById("themeColor").setAttribute("content", __dark ? "#141e63" : "#5ec8ff");
     </script>
-    <meta name="description" content="A colorful arcade of 90 mini games you can play instantly in the browser — no downloads.">
+    <meta name="description" content="A colorful arcade of 91 mini games you can play instantly in the browser — no downloads.">
     <link rel="icon" href="data:,">
     <title>Mini Games — Potato Arcade</title>
     <style>
@@ -288,50 +288,13 @@
         .float-tri { width: 46px; height: 46px; right: 42%; bottom: 16%; --tilt: -12deg; animation-delay: -3.6s; color: #a7f3d0; }
         .float-plus { width: 38px; height: 38px; right: 15%; top: 6%; --tilt: 14deg; animation-delay: -2.1s; color: #ffd6e8; }
 
-        /* ---------- Marquee ribbon ---------- */
-
-        .ribbon {
-            margin: 1.6rem -1.5rem 0;
-            overflow: hidden;
-            transform: rotate(-1.1deg);
-            background: var(--ink);
-            color: #ffe9b8;
-            box-shadow: 0 14px 30px rgba(43, 33, 64, 0.25);
-        }
-
-        .ribbon-track {
-            display: flex;
-            width: max-content;
-            animation: ribbonSlide 26s linear infinite;
-        }
-
-        .ribbon:hover .ribbon-track { animation-play-state: paused; }
-
-        .ribbon span {
-            padding: 0.65rem 0.4rem;
-            font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, "Noto Kufi Arabic", "IBM Plex Sans Arabic", sans-serif;
-            font-weight: 700;
-            font-size: 0.95rem;
-            letter-spacing: 0.08em;
-            white-space: nowrap;
-        }
-
-        .ribbon .dot-sep { color: var(--pink); }
-        .ribbon .c1 { color: #ffb3b5; } .ribbon .c2 { color: #c9bcff; }
-        .ribbon .c3 { color: #8fe3e0; } .ribbon .c4 { color: #ffe066; }
-
-        @keyframes ribbonSlide {
-            from { transform: translateX(0); }
-            to { transform: translateX(-50%); }
-        }
-
         /* ---------- Toolbar (search + filters) ---------- */
 
         .toolbar {
             position: sticky;
             top: 10px;
             z-index: 30;
-            margin-top: 1.8rem;
+            margin-top: 1.35rem;
             padding: 0.8rem;
             border-radius: 24px;
             background: rgba(255, 251, 243, 0.82);
@@ -793,7 +756,6 @@
             --toolbar-line: rgba(255, 255, 255, 0.9);
             --input-bg: #ffffff;
             --chip-bg: #fff;
-            --ribbon-bg: #2b2140;
             --empty-bg: rgba(255, 255, 255, 0.75);
             --empty-line: #f0cf9f;
             --toggle-bg: linear-gradient(135deg, #3b2a63, #7c5cff);
@@ -815,7 +777,6 @@
             --toolbar-line: rgba(148, 122, 255, 0.35);
             --input-bg: #1c1338;
             --chip-bg: #2d2154;
-            --ribbon-bg: #0f0a24;
             --empty-bg: rgba(37, 27, 69, 0.75);
             --empty-line: #55408f;
             --toggle-bg: linear-gradient(135deg, #ffb800, #ff8a3d);
@@ -887,10 +848,6 @@
             background: linear-gradient(120deg, #b83a5e, #c65a2e 26%, #a03a7d 52%, #4b348f 78%, #274b9e);
             background-size: 220% 220%;
             box-shadow: 0 26px 64px rgba(90, 40, 160, 0.5), 0 0 0 1.5px rgba(190, 160, 255, 0.25), inset 0 -6px 0 rgba(0, 0, 0, 0.22);
-        }
-        html[data-theme="dark"] .ribbon {
-            background: var(--ribbon-bg);
-            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55), inset 0 1.5px 0 rgba(190, 160, 255, 0.22), inset 0 -1.5px 0 rgba(190, 160, 255, 0.22);
         }
         .toolbar { background: var(--toolbar-bg); border-color: var(--toolbar-line); }
         html[data-theme="dark"] .toolbar { box-shadow: 0 18px 44px rgba(0, 0, 0, 0.5); }
@@ -1109,7 +1066,6 @@
 
         @media (max-width: 720px) {
             .container { padding: 0 1rem calc(3rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
-            .ribbon { margin-left: -1rem; margin-right: -1rem; }
             .topbar .pill { display: none; }
             .theme-toggle { width: 48px; height: 48px; }
             .hero { border-radius: 28px; padding: 1.8rem 1.4rem 2rem; }
@@ -1131,7 +1087,7 @@
 
         @media (prefers-reduced-motion: reduce) {
             html { scroll-behavior: auto; }
-            .hero, .hero h1 .rainbow, .floaty, .ribbon-track,
+            .hero, .hero h1 .rainbow, .floaty,
             .hero-badge .pulse, .empty .empty-potato { animation: none; }
             .card, .empty.show { animation: none; }
             .card, .icon, .play, .filter-btn, .search input, .hero-cta, .brand .mark { transition: none; }
@@ -1160,6 +1116,325 @@
             html { scroll-behavior: auto; }
             .card, .card:hover, .card:active { transition: none; transform: none; }
             .progress { transition: none; }
+        }
+
+        /* ============================================================
+           Playful sky themes + illustrated card scenes.
+           Light = sunny day: blue sky, puffy clouds, green hills,
+           candy colors. Dark = storybook night: deep blue-purple
+           sky, stars, a crescent moon, glowing candy colors.
+           Chunky toy borders and hard shadows in both.
+           ============================================================ */
+        :root {
+            --bg: #aeeaff;
+            --ink: #2d2350;
+            --muted: #574e7d;
+            --faint: #7d72a3;
+            --card: #ffffff;
+            --line: #ffd9a8;
+            --surface: #ffffff;
+            --surface-2: #fff7e8;
+            --toolbar-bg: rgba(255, 255, 255, 0.80);
+            --toolbar-line: rgba(255, 255, 255, 0.95);
+            --input-bg: #ffffff;
+            --chip-bg: #ffffff;
+            --empty-bg: rgba(255, 255, 255, 0.85);
+            --empty-line: #ffb86b;
+            --shadow-soft: 0 14px 34px rgba(31, 105, 160, 0.18), 0 3px 8px rgba(31, 105, 160, 0.12);
+        }
+        html[data-theme="dark"] {
+            --bg: #1d2a6e;
+            --ink: #fff7e6;
+            --muted: #ddd2ff;
+            --faint: #bdb0e8;
+            --card: #322a78;
+            --line: #5a4bb0;
+            --surface: #322a78;
+            --surface-2: #3d348c;
+            --toolbar-bg: rgba(40, 32, 102, 0.84);
+            --toolbar-line: rgba(255, 255, 255, 0.30);
+            --input-bg: #261d66;
+            --chip-bg: #3d348c;
+            --empty-bg: rgba(50, 42, 120, 0.85);
+            --empty-line: #7c6bd6;
+            --shadow-soft: 0 16px 38px rgba(8, 4, 40, 0.55), 0 3px 10px rgba(8, 4, 40, 0.4);
+        }
+
+        /* --- Sky, clouds / stars, hills --- */
+        body {
+            background: linear-gradient(180deg, #5ec8ff 0%, #a5e7ff 34%, #e6fbff 64%, #fff3d6 100%);
+        }
+        html[data-theme="dark"] body {
+            background: linear-gradient(180deg, #141e63 0%, #2a1a6e 40%, #3d1d72 72%, #221452 100%);
+        }
+        body::before {
+            opacity: 1;
+            background-image:
+                radial-gradient(ellipse 190px 56px at 10% 7%, rgba(255,255,255,0.95) 58%, transparent 62%),
+                radial-gradient(ellipse 130px 44px at 16% 5%, rgba(255,255,255,0.95) 58%, transparent 62%),
+                radial-gradient(ellipse 220px 62px at 88% 12%, rgba(255,255,255,0.9) 58%, transparent 62%),
+                radial-gradient(ellipse 140px 46px at 94% 9%, rgba(255,255,255,0.9) 58%, transparent 62%),
+                radial-gradient(ellipse 170px 50px at 62% 4%, rgba(255,255,255,0.75) 58%, transparent 62%),
+                radial-gradient(ellipse 150px 46px at 4% 38%, rgba(255,255,255,0.55) 58%, transparent 62%),
+                radial-gradient(ellipse 180px 52px at 98% 46%, rgba(255,255,255,0.5) 58%, transparent 62%),
+                radial-gradient(circle, rgba(255, 90, 95, 0.20) 2.2px, transparent 2.6px),
+                radial-gradient(circle, rgba(0, 168, 168, 0.18) 2px, transparent 2.4px),
+                radial-gradient(circle, rgba(255, 184, 0, 0.24) 1.8px, transparent 2.2px);
+            background-size: auto, auto, auto, auto, auto, auto, auto, 190px 190px, 240px 240px, 150px 150px;
+            background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 12px 30px, 90px 120px, 50px 90px;
+        }
+        html[data-theme="dark"] body::before {
+            opacity: 1;
+            background-image:
+                radial-gradient(circle 44px at 90% 8%, #fff3b0 97%, transparent 98%),
+                radial-gradient(circle 40px at 92.2% 6.4%, #1a2266 97%, transparent 98%),
+                radial-gradient(circle, rgba(255,255,255,0.95) 1.8px, transparent 2.2px),
+                radial-gradient(circle, rgba(255, 224, 102, 0.9) 1.5px, transparent 1.9px),
+                radial-gradient(circle, rgba(168, 226, 255, 0.85) 1.3px, transparent 1.7px),
+                radial-gradient(circle, rgba(255, 182, 213, 0.8) 1.4px, transparent 1.8px);
+            background-size: auto, auto, 170px 170px, 230px 230px, 130px 130px, 290px 290px;
+            background-position: 0 0, 0 0, 14px 22px, 80px 110px, 46px 70px, 150px 30px;
+        }
+        body::after {
+            content: "";
+            position: fixed;
+            left: 0; right: 0; bottom: 0;
+            height: 190px;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.55;
+            background:
+                radial-gradient(ellipse 58% 105% at 6% 118%, #57c84e 62%, transparent 63%),
+                radial-gradient(ellipse 62% 112% at 94% 120%, #3fae4a 62%, transparent 63%),
+                radial-gradient(ellipse 48% 92% at 50% 124%, #7ed957 62%, transparent 63%);
+        }
+        html[data-theme="dark"] body::after {
+            opacity: 0.75;
+            background:
+                radial-gradient(ellipse 58% 105% at 6% 118%, #2c1d72 62%, transparent 63%),
+                radial-gradient(ellipse 62% 112% at 94% 120%, #173a66 62%, transparent 63%),
+                radial-gradient(ellipse 48% 92% at 50% 124%, #3a2478 62%, transparent 63%);
+        }
+
+        /* --- Chunky toy chrome --- */
+        .brand .mark {
+            border: 3px solid #fff;
+            box-shadow: 0 6px 0 rgba(146, 64, 14, 0.32), 0 14px 26px rgba(255, 122, 61, 0.40);
+        }
+        .brand-name { text-shadow: 0 2px 0 rgba(255,255,255,0.65); }
+        html[data-theme="dark"] .brand-name { text-shadow: 0 2px 0 rgba(10, 4, 40, 0.55); }
+        .brand small { color: #14507d; }
+        html[data-theme="dark"] .brand small { color: #ffd98a; }
+        .topbar .pill { border-width: 3px; box-shadow: 0 5px 0 rgba(146, 64, 14, 0.25), var(--shadow-soft); }
+        .theme-toggle { border-width: 3px; box-shadow: 0 6px 0 rgba(43, 33, 64, 0.30), var(--shadow-soft); }
+
+        .hero {
+            border: 4px solid rgba(255, 255, 255, 0.9);
+            background: linear-gradient(118deg, #ff7a59, #ff5ca8 34%, #7c5cff 68%, #2f9bff);
+            background-size: 220% 220%;
+            box-shadow: 0 12px 0 rgba(90, 40, 140, 0.28), 0 32px 64px rgba(214, 74, 120, 0.38);
+        }
+        html[data-theme="dark"] .hero {
+            border-color: rgba(255, 255, 255, 0.35);
+            background: linear-gradient(118deg, #4b348f, #8b2fa8 36%, #274b9e 72%, #0f766e);
+            background-size: 220% 220%;
+            box-shadow: 0 12px 0 rgba(8, 4, 40, 0.5), 0 32px 68px rgba(90, 40, 180, 0.55),
+                        0 0 44px rgba(124, 92, 255, 0.35);
+        }
+        /* Clouds along the hero floor (stars join them at night) */
+        .hero::before {
+            content: "";
+            position: absolute;
+            left: 0; right: 0; bottom: 0;
+            height: 96px;
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse 240px 64px at 12% 112%, rgba(255,255,255,0.38) 60%, transparent 64%),
+                radial-gradient(ellipse 300px 78px at 52% 118%, rgba(255,255,255,0.30) 60%, transparent 64%),
+                radial-gradient(ellipse 260px 68px at 90% 112%, rgba(255,255,255,0.36) 60%, transparent 64%);
+        }
+        html[data-theme="dark"] .hero::before {
+            background:
+                radial-gradient(circle, rgba(255,255,255,0.95) 1.7px, transparent 2.1px),
+                radial-gradient(circle, rgba(255,224,102,0.9) 1.4px, transparent 1.8px),
+                radial-gradient(ellipse 240px 64px at 12% 112%, rgba(70, 52, 160, 0.55) 60%, transparent 64%),
+                radial-gradient(ellipse 300px 78px at 52% 118%, rgba(50, 38, 130, 0.55) 60%, transparent 64%),
+                radial-gradient(ellipse 260px 68px at 90% 112%, rgba(70, 52, 160, 0.55) 60%, transparent 64%);
+            background-size: 150px 150px, 210px 210px, auto, auto, auto;
+            background-position: 10px 16px, 70px 60px, 0 0, 0 0, 0 0;
+            height: 100%;
+            top: 0;
+        }
+        .hero h1 { text-shadow: 0 4px 0 rgba(120, 20, 80, 0.35), 0 10px 26px rgba(90, 20, 110, 0.35); }
+        .hero-cta { border: 3px solid #fff; box-shadow: 0 7px 0 rgba(146, 30, 70, 0.45), 0 16px 30px rgba(120, 20, 60, 0.35); }
+        .hero-cta:hover { box-shadow: 0 10px 0 rgba(146, 30, 70, 0.45), 0 20px 36px rgba(120, 20, 60, 0.40); }
+        .hero-cta:active { transform: translateY(3px) scale(0.98); box-shadow: 0 3px 0 rgba(146, 30, 70, 0.45); }
+        .stat { border-width: 2.5px; }
+        .float-bird { width: 88px; height: 88px; right: 29%; top: 40%; --tilt: -7deg; animation-delay: -1.2s; }
+
+        .toolbar {
+            border-width: 3px;
+            border-radius: 26px;
+            box-shadow: 0 8px 0 rgba(31, 105, 160, 0.16), 0 22px 44px rgba(31, 105, 160, 0.20);
+        }
+        html[data-theme="dark"] .toolbar {
+            box-shadow: 0 8px 0 rgba(8, 4, 40, 0.45), 0 22px 48px rgba(8, 4, 40, 0.55),
+                        0 0 30px rgba(124, 92, 255, 0.28);
+        }
+        .search input { border-width: 3px; box-shadow: inset 0 3px 0 rgba(31, 105, 160, 0.08); }
+        .filter-btn {
+            border-width: 3px;
+            box-shadow: 0 4px 0 color-mix(in srgb, var(--cat) 42%, transparent);
+        }
+        .filter-btn:hover { box-shadow: 0 7px 0 color-mix(in srgb, var(--cat) 42%, transparent),
+                                   0 14px 24px color-mix(in srgb, var(--cat) 32%, transparent); }
+        .filter-btn[aria-pressed="true"] {
+            border-color: #fff;
+            box-shadow: 0 6px 0 color-mix(in srgb, var(--cat) 55%, rgba(43,33,64,0.6)),
+                        0 14px 28px color-mix(in srgb, var(--cat) 48%, transparent);
+        }
+        html[data-theme="dark"] .filter-btn[aria-pressed="true"] {
+            box-shadow: 0 6px 0 rgba(8, 4, 40, 0.55),
+                        0 0 22px color-mix(in srgb, var(--cat) 65%, transparent),
+                        0 14px 28px color-mix(in srgb, var(--cat) 55%, transparent);
+        }
+        .results-meta { color: #14507d; text-shadow: 0 1.5px 0 rgba(255,255,255,0.8); }
+        html[data-theme="dark"] .results-meta { color: #ddd2ff; text-shadow: 0 1.5px 0 rgba(10,4,40,0.6); }
+        .results-meta b { color: #e63946; }
+        html[data-theme="dark"] .results-meta b { color: #ffd65a; }
+
+        .section-badge {
+            border: 3px solid #fff;
+            box-shadow: 0 6px 0 color-mix(in srgb, var(--cat) 50%, rgba(43,33,64,0.5)),
+                        0 14px 26px color-mix(in srgb, var(--cat) 42%, transparent);
+        }
+        html[data-theme="dark"] .section-badge {
+            border-color: rgba(255,255,255,0.5);
+            box-shadow: 0 6px 0 rgba(8,4,40,0.5), 0 0 24px color-mix(in srgb, var(--cat) 60%, transparent);
+        }
+        .section-head h2 { text-shadow: 0 2.5px 0 rgba(255,255,255,0.75); }
+        html[data-theme="dark"] .section-head h2 { text-shadow: 0 2.5px 0 rgba(10,4,40,0.6), 0 0 18px color-mix(in srgb, var(--cat) 55%, transparent); }
+        .section-count { border: 2.5px solid #fff; box-shadow: 0 3px 0 color-mix(in srgb, var(--cat) 35%, transparent); }
+        html[data-theme="dark"] .section-count { border-color: rgba(255,255,255,0.35); }
+
+        /* --- Cards with illustrated scenes --- */
+        .card {
+            border: 3px solid #fff;
+            border-radius: 26px;
+            background: linear-gradient(135deg,
+                color-mix(in srgb, var(--accent) 18%, var(--surface)),
+                var(--surface) 55%,
+                color-mix(in srgb, var(--cat) 16%, var(--surface)));
+            box-shadow: 0 7px 0 color-mix(in srgb, var(--accent) 40%, transparent), var(--shadow-soft);
+        }
+        html[data-theme="dark"] .card {
+            border-color: rgba(255, 255, 255, 0.32);
+            background: linear-gradient(150deg,
+                color-mix(in srgb, var(--accent) 26%, var(--surface)),
+                var(--surface) 58%,
+                color-mix(in srgb, var(--cat) 26%, var(--surface)));
+            box-shadow: 0 7px 0 rgba(8, 4, 40, 0.55), var(--shadow-soft);
+        }
+        .card-scene {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+            border-radius: inherit;
+            pointer-events: none;
+        }
+        .card-scene svg {
+            display: block;
+            width: 100%;
+            height: 100%;
+            opacity: 0.84;
+            transform: scale(1.03);
+            transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+        }
+        html[data-theme="dark"] .card-scene svg { opacity: 0.74; }
+        .card[data-scene="angry"] .card-scene svg { opacity: 0.96; }
+        html[data-theme="dark"] .card[data-scene="angry"] .card-scene svg { opacity: 0.9; }
+        .card:hover .card-scene svg { opacity: 1; transform: scale(1.1) rotate(-0.6deg); }
+        .card[data-scene="angry"]:hover .card-scene svg { opacity: 1; }
+        /* Readability veil: solid behind the words, clear over the scene */
+        .card::before {
+            z-index: 1;
+            background:
+                linear-gradient(96deg,
+                    color-mix(in srgb, var(--surface) 97%, transparent) 0%,
+                    color-mix(in srgb, var(--surface) 90%, transparent) 44%,
+                    color-mix(in srgb, var(--surface) 38%, transparent) 74%,
+                    transparent 97%),
+                linear-gradient(0deg,
+                    color-mix(in srgb, var(--surface) 66%, transparent) 0%,
+                    transparent 48%);
+            opacity: 1;
+        }
+        .card > *:not(.card-scene) { position: relative; z-index: 2; }
+        .card:hover {
+            border-color: color-mix(in srgb, var(--accent) 65%, #fff);
+            box-shadow: 0 12px 0 color-mix(in srgb, var(--accent) 45%, transparent),
+                        0 28px 50px color-mix(in srgb, var(--accent) 38%, transparent);
+        }
+        html[data-theme="dark"] .card:hover {
+            border-color: color-mix(in srgb, var(--accent) 70%, #fff);
+            box-shadow: 0 12px 0 rgba(8, 4, 40, 0.55),
+                        0 0 34px color-mix(in srgb, var(--accent) 45%, transparent),
+                        0 28px 52px rgba(8, 4, 40, 0.5);
+        }
+        .card:active { transform: translateY(-2px) scale(0.99); }
+        .icon {
+            border: 3px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 6px 0 color-mix(in srgb, var(--accent) 55%, rgba(43,33,64,0.45)),
+                        0 14px 26px color-mix(in srgb, var(--accent) 48%, transparent),
+                        inset 0 2px 0 rgba(255, 255, 255, 0.45);
+        }
+        .card h3 { text-shadow: 0 1.5px 0 color-mix(in srgb, var(--surface) 80%, transparent); }
+        .new-badge { border: 2px solid #fff; box-shadow: 0 4px 0 rgba(146, 30, 70, 0.4); }
+        .card-foot .cat-tag { border: 2px solid #fff; box-shadow: 0 3px 0 color-mix(in srgb, var(--cat) 32%, transparent); }
+        html[data-theme="dark"] .card-foot .cat-tag { border-color: rgba(255,255,255,0.35); }
+        .play { border: 2.5px solid #fff; box-shadow: 0 4px 0 color-mix(in srgb, var(--accent) 42%, transparent); }
+        html[data-theme="dark"] .play { border-color: rgba(255,255,255,0.4); }
+        .fav-btn { border-width: 2.5px; box-shadow: 0 4px 0 rgba(43, 33, 64, 0.18); }
+
+        .recent-chip { border-width: 3px; box-shadow: 0 5px 0 color-mix(in srgb, var(--accent) 38%, transparent), var(--shadow-soft); }
+        .recent-head h2 { text-shadow: 0 2px 0 rgba(255,255,255,0.75); }
+        html[data-theme="dark"] .recent-head h2 { text-shadow: 0 2px 0 rgba(10,4,40,0.6); }
+        .empty { border-width: 4px; box-shadow: 0 8px 0 rgba(146, 64, 14, 0.18); }
+        footer {
+            border: 3.5px solid rgba(255, 255, 255, 0.85);
+            background: linear-gradient(118deg, #2f9bff, #7c5cff 45%, #ff5ca8 85%);
+            box-shadow: 0 10px 0 rgba(43, 33, 90, 0.30), 0 26px 52px rgba(90, 60, 180, 0.35);
+        }
+        html[data-theme="dark"] footer {
+            border-color: rgba(255, 255, 255, 0.30);
+            background: linear-gradient(118deg, #1d2a6e, #4b348f 48%, #8b2fa8 88%);
+            box-shadow: 0 10px 0 rgba(8, 4, 40, 0.55), 0 26px 56px rgba(8, 4, 40, 0.55),
+                        0 0 36px rgba(124, 92, 255, 0.30);
+        }
+        .to-top { border-width: 3px; box-shadow: 0 6px 0 rgba(146, 30, 70, 0.4), 0 16px 32px rgba(255, 92, 140, 0.45); }
+
+        @media (max-width: 820px) {
+            .float-bird { width: 64px; height: 64px; right: 24%; top: auto; bottom: 16%; }
+        }
+        @media (max-width: 720px) {
+            .float-bird { display: none; }
+            .card-scene svg { opacity: 0.55; }
+            .card[data-scene="angry"] .card-scene svg { opacity: 0.9; }
+            body::after { height: 130px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .card-scene svg { transition: none; }
+            .card:hover .card-scene svg { transform: none; }
+        }
+
+        /* Long pack titles must ellipsize, never widen the page */
+        .games-grid { grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); }
+        .card-shell, .card, .card-body, .card-title { min-width: 0; }
+        .card h3 { min-width: 0; flex: 0 1 auto; }
+        .hero h1 .rainbow { text-shadow: none; }
+        @media (max-width: 720px) {
+            .games-grid { grid-template-columns: minmax(0, 1fr); }
         }
     </style>
 </head>
@@ -1206,14 +1481,28 @@
             <span class="floaty float-tri" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.5 21 20H3Z"/></svg>
             </span>
+            <span class="floaty float-bird" aria-hidden="true">
+                <svg viewBox="0 0 96 96" aria-hidden="true">
+                    <path d="M34 16c2-6 8-10 14-10-2 4-2 8 0 12" fill="#8f1d2c"/>
+                    <path d="M44 14c4-5.2 10.8-7.2 16.8-5.6-3.2 3.2-4.8 7.2-4.8 11.6" fill="#8f1d2c"/>
+                    <path d="M14 58 4 50l4 14-6 4 14 4Z" fill="#8f1d2c"/>
+                    <circle cx="48" cy="54" r="30" fill="#e63946"/>
+                    <ellipse cx="54" cy="68" rx="17" ry="13" fill="#ffe8d6"/>
+                    <path d="M70 48l20 7-20 9Z" fill="#ffb800"/>
+                    <circle cx="60" cy="44" r="8" fill="#fff"/>
+                    <circle cx="63" cy="45" r="3.6" fill="#33231a"/>
+                    <path d="M40 32l26 7" stroke="#33231a" stroke-width="6" stroke-linecap="round"/>
+                    <ellipse cx="34" cy="58" rx="12" ry="7" fill="#b3263a" transform="rotate(-24 34 58)"/>
+                </svg>
+            </span>
             <span class="floaty float-plus" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.5 3h5v6.5H21v5h-6.5V21h-5v-6.5H3v-5h6.5Z"/></svg>
             </span>
 
             <div class="hero-inner">
-                <span class="hero-badge"><span class="pulse" aria-hidden="true"></span>90 games · ready right now</span>
+                <span class="hero-badge"><span class="pulse" aria-hidden="true"></span>91 games · ready right now</span>
                 <h1>Pick a game.<br><span class="rainbow">Start playing.</span></h1>
-                <p id="subtitle">A rainbow arcade of creative packs, arcade, puzzle, strategy and casual games — every one runs right here in your browser, no downloads, no waiting.</p>
+                <p id="subtitle">A candy arcade of creative packs, arcade, puzzle, strategy and casual games — launch birds at pig towers, race, solve and build, right here in your browser.</p>
                 <div class="hero-actions">
                     <a class="hero-cta" id="surprise" href="./games/potato-game.html">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1230,10 +1519,6 @@
                 </div>
             </div>
         </header>
-
-        <div class="ribbon" aria-hidden="true">
-            <div class="ribbon-track" id="ribbonTrack"></div>
-        </div>
 
         <div class="toolbar">
             <div class="controls">
@@ -1331,6 +1616,7 @@
            ============================================================ */
         var GAMES = [
             { title: "Potato Game",  file: "./games/potato-game.html", category: "Casual", color: "#e0a458", icon: "potato",  desc: "Claim stars and coins with the potato." },
+            { title: "Angry Birds",  file: "./games/angry-birds.html", category: "Arcade", color: "#e63946", icon: "angry",   isNew: true, desc: "Drag, aim and launch the flock — topple the towers and pop every pig across 3 levels." },
 
 
             /* 50 creative games in 5 packs of 10 — Arabic, difficulty up to Nightmare. */
@@ -1444,11 +1730,208 @@
             flood:    '<path d="M12 3.5c3.2 3.8 5.5 6.9 5.5 10a5.5 5.5 0 1 1-11 0c0-3.1 2.3-6.2 5.5-10Z"/><path d="M9.5 14.5a2.6 2.6 0 0 0 2 3"/>',
             stack:    '<ellipse cx="12" cy="18.5" rx="7" ry="2.6"/><ellipse cx="12" cy="13.8" rx="5.6" ry="2.3"/><ellipse cx="12" cy="9.6" rx="4.2" ry="2"/><ellipse cx="12" cy="5.9" rx="2.8" ry="1.7"/>',
             fishing:  '<path d="M14 3.5v9a4.5 4.5 0 1 1-9 0"/><path d="M14 3.5h3M5 12.5 3.2 10.8M5 12.5l1.8-1.7"/><path d="M3 20.5c2-1.4 4-1.4 6 0s4 1.4 6 0 4-1.4 6 0"/>',
+            angry:  '<path d="M9 4.5c.6-1.6 2-2.6 3.6-2.8-.4 1.2-.3 2.4.3 3.4M13.4 4c1-1.4 2.7-2 4.4-1.7-.9.9-1.3 2-1.2 3.2"/><circle cx="12" cy="13.5" r="7.5"/><path d="M17.5 12.5 21.5 14l-4 1.9Z" fill="currentColor" stroke="none"/><circle cx="14.6" cy="11.4" r="1.15" fill="currentColor" stroke="none"/><path d="M8.6 8.2l7 2.4"/>',
             pad:    '<path d="M6.5 8h11a4.5 4.5 0 0 1 4.4 5.6l-.7 2.6a2.6 2.6 0 0 1-4.5 1.2L15 15.5H9l-1.7 1.9a2.6 2.6 0 0 1-4.5-1.2l-.7-2.6A4.5 4.5 0 0 1 6.5 8Z"/><path d="M7.5 11v3M6 12.5h3"/><circle cx="15.8" cy="11.4" r="0.9" fill="currentColor" stroke="none"/><circle cx="18" cy="13.6" r="0.9" fill="currentColor" stroke="none"/>',
             puzzle: '<path d="M9 4.5a2.2 2.2 0 1 1 3.4 1.8c.5.3 1 .2 1.6.2h5.5v5.5c0 .6-.1 1.1.2 1.6a2.2 2.2 0 1 1-1.8 3.4c-.5-.3-1-.2-1.6-.2H10.8c-.6 0-1.1.1-1.6-.2a2.2 2.2 0 1 1 1.8-3.4c.5.3 1 .2 1.6.2V8c-.6 0-1.1.1-1.6-.2A2.2 2.2 0 0 1 9 4.5Z" transform="translate(-1.2 1.5) scale(0.95)"/>',
             heart:  '<path d="M12 20.3 4.7 13a4.9 4.9 0 0 1 0-6.9 5 5 0 0 1 7.3 0 5 5 0 0 1 7.3 0 4.9 4.9 0 0 1 0 6.9Z"/>',
             sun:    '<circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7"/>'
         };
+
+        /* ============================================================
+           Card scenes: every card gets a little illustrated backdrop
+           that hints at its game — a chessboard, a road, deep space,
+           waves, a pig tower… Drawn in code, tinted per game.
+           ============================================================ */
+        var SCENE_KIND = {
+            potato: "hills", flask: "lab", orbit: "space", chaos: "burst", brain: "letters",
+            crown: "castle", football: "field", racing: "road", billiards: "table",
+            tanks: "hills", maze: "maze", flood: "water", stack: "blocks", fishing: "water",
+            chess: "board", sudoku: "grid", tower: "castle", rocket: "space", pacman: "maze",
+            connect: "grid", reversi: "board", checkers: "board", sliding: "blocks",
+            crate: "warehouse", bomb: "burst", asteroid: "space", frog: "water",
+            keyboard: "letters", code: "grid", hangman: "letters", eye: "rainbow",
+            dungeon: "castle", geometry: "blocks", nonogram: "grid", shooting: "target",
+            snake: "field", tetris: "blocks", tiles: "blocks", bricks: "blocks",
+            bird: "sky", cards: "table", mine: "grid", xo: "grid", pong: "table",
+            simon: "burst", angry: "angry"
+        };
+
+        function sceneBackdrop(kind, a, c) {
+            var out = "";
+            var i, j;
+            if (kind === "board" || kind === "grid") {
+                out += '<g transform="rotate(-6 268 92)" opacity="0.30">';
+                for (i = 0; i < 4; i++) for (j = 0; j < 3; j++) {
+                    if ((i + j) % 2 === 0) {
+                        out += '<rect x="' + (208 + i * 34) + '" y="' + (34 + j * 34) +
+                               '" width="34" height="34" rx="4" fill="' + a + '"/>';
+                    }
+                }
+                out += "</g>";
+            } else if (kind === "space") {
+                out += '<rect x="178" y="0" width="162" height="170" fill="#1d2a6e" opacity="0.42"/>';
+                var stars = [[206, 26], [238, 52], [272, 20], [306, 44], [326, 84], [216, 92], [292, 118], [246, 132], [322, 140]];
+                stars.forEach(function (st, idx) {
+                    out += '<circle cx="' + st[0] + '" cy="' + st[1] + '" r="' + (idx % 3 === 0 ? 3 : 1.9) +
+                           '" fill="#ffffff" opacity="0.9"/>';
+                });
+                out += '<circle cx="302" cy="122" r="21" fill="' + c + '" opacity="0.75"/>' +
+                       '<ellipse cx="302" cy="122" rx="36" ry="10" fill="none" stroke="#ffe066" stroke-width="4" opacity="0.8" transform="rotate(-16 302 122)"/>';
+            } else if (kind === "water") {
+                for (i = 0; i < 3; i++) {
+                    out += '<path d="M170 ' + (112 + i * 20) + ' q22 -14 44 0 t44 0 t44 0 t44 0" fill="none" stroke="' +
+                           (i % 2 ? c : a) + '" stroke-width="7" stroke-linecap="round" opacity="' + (0.5 - i * 0.1) + '"/>';
+                }
+                out += '<circle cx="232" cy="52" r="7" fill="none" stroke="' + a + '" stroke-width="3" opacity="0.6"/>' +
+                       '<circle cx="262" cy="34" r="5" fill="none" stroke="' + c + '" stroke-width="3" opacity="0.6"/>' +
+                       '<circle cx="306" cy="64" r="9" fill="none" stroke="' + a + '" stroke-width="3" opacity="0.45"/>';
+            } else if (kind === "road") {
+                out += '<polygon points="238,170 300,58 330,58 340,170" fill="#3a3f4a" opacity="0.55"/>' +
+                       '<polygon points="286,170 312,58 318,58 306,170" fill="#ffffff" opacity="0.75"/>' +
+                       '<circle cx="216" cy="40" r="17" fill="#ffe066" opacity="0.9"/>';
+            } else if (kind === "field") {
+                for (i = 0; i < 4; i++) {
+                    out += '<rect x="' + (196 + i * 38) + '" y="0" width="19" height="170" fill="#3fae4a" opacity="' +
+                           (i % 2 ? 0.16 : 0.30) + '"/>';
+                }
+                out += '<circle cx="282" cy="88" r="40" fill="none" stroke="#ffffff" stroke-width="5" opacity="0.65"/>' +
+                       '<line x1="282" y1="0" x2="282" y2="170" stroke="#ffffff" stroke-width="5" opacity="0.5"/>';
+            } else if (kind === "castle") {
+                out += '<g fill="' + c + '" opacity="0.38">' +
+                       '<rect x="216" y="72" width="34" height="98" rx="4"/>' +
+                       '<rect x="292" y="56" width="38" height="114" rx="4"/>' +
+                       '<rect x="250" y="104" width="42" height="66" rx="4"/></g>' +
+                       '<g fill="' + a + '" opacity="0.55">' +
+                       '<rect x="216" y="58" width="9" height="16"/><rect x="229" y="58" width="9" height="16"/><rect x="241" y="58" width="9" height="16"/>' +
+                       '<rect x="292" y="42" width="10" height="16"/><rect x="306" y="42" width="10" height="16"/><rect x="320" y="42" width="10" height="16"/></g>' +
+                       '<polygon points="311,42 311,22 332,28 311,34" fill="#ff5a5f" opacity="0.9"/>';
+            } else if (kind === "blocks") {
+                var blocksAt = [[214, 122, 44, 34], [262, 122, 44, 34], [238, 86, 44, 34], [288, 86, 36, 34], [262, 50, 44, 34]];
+                blocksAt.forEach(function (bl, idx) {
+                    out += '<rect x="' + bl[0] + '" y="' + bl[1] + '" width="' + bl[2] + '" height="' + bl[3] +
+                           '" rx="7" fill="' + [a, c, "#ffb800", "#2fbf71", "#ff5ca8"][idx % 5] + '" opacity="0.42"/>';
+                });
+            } else if (kind === "letters") {
+                var glyphs = [["A", 228, 58, 40], ["7", 282, 44, 34], ["?", 316, 96, 44], ["B", 244, 122, 36], ["9", 300, 146, 32]];
+                glyphs.forEach(function (g, idx) {
+                    out += '<text x="' + g[1] + '" y="' + g[2] + '" font-family="ui-rounded, system-ui, sans-serif" font-weight="800" font-size="' +
+                           g[3] + '" fill="' + (idx % 2 ? c : a) + '" opacity="0.38" transform="rotate(' + (idx % 2 ? 9 : -8) +
+                           " " + g[1] + " " + g[2] + ')">' + g[0] + "</text>";
+                });
+            } else if (kind === "target") {
+                [52, 38, 24].forEach(function (r, idx) {
+                    out += '<circle cx="286" cy="84" r="' + r + '" fill="none" stroke="' +
+                           (idx % 2 ? "#ffffff" : a) + '" stroke-width="9" opacity="0.55"/>';
+                });
+                out += '<circle cx="286" cy="84" r="9" fill="' + a + '" opacity="0.85"/>';
+            } else if (kind === "table") {
+                out += '<rect x="198" y="46" width="132" height="86" rx="20" fill="#1f9d74" opacity="0.42"/>' +
+                       '<rect x="210" y="58" width="108" height="62" rx="14" fill="none" stroke="#ffffff" stroke-width="4" opacity="0.55"/>' +
+                       '<circle cx="212" cy="60" r="8" fill="#33231a" opacity="0.55"/><circle cx="316" cy="60" r="8" fill="#33231a" opacity="0.55"/>' +
+                       '<circle cx="212" cy="118" r="8" fill="#33231a" opacity="0.55"/><circle cx="316" cy="118" r="8" fill="#33231a" opacity="0.55"/>';
+            } else if (kind === "lab") {
+                var bubbles = [[226, 118, 16], [262, 88, 22], [302, 116, 13], [286, 46, 10], [238, 48, 8], [322, 74, 7]];
+                bubbles.forEach(function (bb, idx) {
+                    out += '<circle cx="' + bb[0] + '" cy="' + bb[1] + '" r="' + bb[2] + '" fill="' +
+                           (idx % 2 ? c : a) + '" opacity="0.30"/>' +
+                           '<circle cx="' + (bb[0] - bb[2] * 0.35) + '" cy="' + (bb[1] - bb[2] * 0.35) + '" r="' +
+                           (bb[2] * 0.28) + '" fill="#ffffff" opacity="0.75"/>';
+                });
+            } else if (kind === "burst") {
+                for (i = 0; i < 12; i++) {
+                    var ang = i / 12 * Math.PI * 2;
+                    out += '<line x1="' + (272 + Math.cos(ang) * 44) + '" y1="' + (86 + Math.sin(ang) * 44) +
+                           '" x2="' + (272 + Math.cos(ang) * 74) + '" y2="' + (86 + Math.sin(ang) * 74) +
+                           '" stroke="' + (i % 2 ? "#ffb800" : a) + '" stroke-width="7" stroke-linecap="round" opacity="0.5"/>';
+                }
+            } else if (kind === "rainbow") {
+                ["#ff5a5f", "#ffb800", "#2fbf71", "#2f7bff", "#7c5cff"].forEach(function (col, idx) {
+                    out += '<path d="M' + (206 + idx * 11) + ' 150 A' + (74 - idx * 11) + " " + (74 - idx * 11) +
+                           ' 0 0 1 ' + (354 - idx * 11) + ' 150" fill="none" stroke="' + col +
+                           '" stroke-width="10" opacity="0.5"/>';
+                });
+            } else if (kind === "sky") {
+                out += '<rect x="252" y="0" width="42" height="62" rx="6" fill="#2fbf71" opacity="0.55"/>' +
+                       '<rect x="246" y="52" width="54" height="18" rx="6" fill="#27a35f" opacity="0.65"/>' +
+                       '<rect x="252" y="122" width="42" height="48" rx="6" fill="#2fbf71" opacity="0.55"/>' +
+                       '<rect x="246" y="110" width="54" height="18" rx="6" fill="#27a35f" opacity="0.65"/>';
+            } else if (kind === "warehouse") {
+                [[216, 108], [268, 108], [242, 56]].forEach(function (cr, idx) {
+                    out += '<rect x="' + cr[0] + '" y="' + cr[1] + '" width="50" height="50" rx="6" fill="' +
+                           (idx % 2 ? c : a) + '" opacity="0.36"/>' +
+                           '<path d="M' + cr[0] + " " + cr[1] + " L" + (cr[0] + 50) + " " + (cr[1] + 50) +
+                           " M" + (cr[0] + 50) + " " + cr[1] + " L" + cr[0] + " " + (cr[1] + 50) +
+                           '" stroke="#ffffff" stroke-width="4" opacity="0.5"/>';
+                });
+            } else if (kind === "maze") {
+                out += '<path d="M204 146 V44 h64 v52 h-34 v30 h58 V64 h40" fill="none" stroke="' + a +
+                       '" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" opacity="0.34"/>' +
+                       '<circle cx="204" cy="146" r="8" fill="#ffe066" opacity="0.95"/>' +
+                       '<circle cx="332" cy="64" r="8" fill="' + c + '" opacity="0.8"/>';
+            }
+            return out;
+        }
+
+        function angryScene() {
+            return '<svg viewBox="0 0 340 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+                '<rect width="340" height="170" fill="#8fdcff"/>' +
+                '<circle cx="316" cy="26" r="17" fill="#ffd65a"/>' +
+                '<g fill="#ffffff" opacity="0.95">' +
+                '<ellipse cx="238" cy="30" rx="30" ry="12"/><ellipse cx="258" cy="22" rx="20" ry="11"/>' +
+                '<ellipse cx="176" cy="52" rx="24" ry="10"/></g>' +
+                '<path d="M0 132 Q90 96 180 124 T340 118 V170 H0 Z" fill="#7ed957"/>' +
+                '<path d="M0 148 Q110 122 220 142 T340 140 V170 H0 Z" fill="#43a83e"/>' +
+                /* dotted flight arc */
+                '<g fill="#ffffff">' +
+                '<circle cx="196" cy="104" r="3.4"/><circle cx="212" cy="84" r="3.4"/><circle cx="230" cy="68" r="3.4"/></g>' +
+                /* slingshot */
+                '<path d="M182 148 L178 116 M182 148 L192 118" stroke="#96622c" stroke-width="7" stroke-linecap="round" fill="none"/>' +
+                /* the red bird, mid-flight */
+                '<g>' +
+                '<path d="M238 52c1.4-4.4 5.6-7.4 10.4-7.8-1.2 3-1.2 6 .4 8.8" fill="#8f1d2c"/>' +
+                '<path d="M226 66l-12-6 3 10-5 3 11 3Z" fill="#8f1d2c"/>' +
+                '<circle cx="246" cy="62" r="19" fill="#e63946"/>' +
+                '<ellipse cx="250" cy="71" rx="11" ry="8" fill="#ffe8d6"/>' +
+                '<path d="M261 57l14 4.6L261 67Z" fill="#ffb800"/>' +
+                '<circle cx="254" cy="55" r="5.4" fill="#ffffff"/><circle cx="256" cy="55.6" r="2.4" fill="#33231a"/>' +
+                '<path d="M240 46l17 4.6" stroke="#33231a" stroke-width="4" stroke-linecap="round"/>' +
+                '<ellipse cx="234" cy="64" rx="8" ry="4.6" fill="#b3263a" transform="rotate(-24 234 64)"/></g>' +
+                /* pig tower */
+                '<g stroke-linejoin="round">' +
+                '<rect x="282" y="98" width="13" height="46" rx="3" fill="#c98a4b" stroke="#96622c" stroke-width="2.4"/>' +
+                '<rect x="318" y="98" width="13" height="46" rx="3" fill="#c98a4b" stroke="#96622c" stroke-width="2.4"/>' +
+                '<rect x="276" y="86" width="62" height="12" rx="3" fill="#a8e2ff" stroke="#5fb6dd" stroke-width="2.4"/>' +
+                '<rect x="290" y="58" width="12" height="28" rx="3" fill="#a8e2ff" stroke="#5fb6dd" stroke-width="2.4"/>' +
+                '<rect x="314" y="58" width="12" height="28" rx="3" fill="#a8e2ff" stroke="#5fb6dd" stroke-width="2.4"/>' +
+                '<rect x="284" y="46" width="48" height="12" rx="3" fill="#9aa5b5" stroke="#66738a" stroke-width="2.4"/></g>' +
+                /* the pig, waiting */
+                '<g>' +
+                '<circle cx="307" cy="128" r="15" fill="#6fce57" stroke="#2f8a34" stroke-width="2.4"/>' +
+                '<ellipse cx="307" cy="131" rx="6.4" ry="4.6" fill="#8fdc7a" stroke="#2f8a34" stroke-width="1.8"/>' +
+                '<circle cx="304.6" cy="131" r="1.3" fill="#2f8a34"/><circle cx="309.4" cy="131" r="1.3" fill="#2f8a34"/>' +
+                '<circle cx="301" cy="122" r="3.2" fill="#ffffff"/><circle cx="313" cy="122" r="3.2" fill="#ffffff"/>' +
+                '<circle cx="300.2" cy="122.4" r="1.6" fill="#33231a"/><circle cx="312.2" cy="122.4" r="1.6" fill="#33231a"/></g>' +
+                "</svg>";
+        }
+
+        function sceneSvg(game) {
+            if (game.icon === "angry") return angryScene();
+            var kind = SCENE_KIND[game.icon] || "hills";
+            var a = game.color;
+            var c = categoryStyle(game.category).from;
+            return '<svg viewBox="0 0 340 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+                '<rect width="340" height="170" fill="' + a + '" opacity="0.10"/>' +
+                '<circle cx="306" cy="28" r="30" fill="' + c + '" opacity="0.20"/>' +
+                '<g fill="#ffffff" opacity="0.55">' +
+                '<ellipse cx="226" cy="34" rx="30" ry="12"/><ellipse cx="248" cy="26" rx="20" ry="11"/></g>' +
+                '<path d="M120 170 Q210 118 340 142 V170 Z" fill="' + a + '" opacity="0.16"/>' +
+                '<path d="M170 170 Q260 132 340 152 V170 Z" fill="' + c + '" opacity="0.18"/>' +
+                sceneBackdrop(kind, a, c) +
+                '<g transform="translate(224 24) scale(3.6)" fill="none" stroke="' + a +
+                '" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" opacity="0.8" style="color:' + a + '">' +
+                (ICONS[game.icon] || ICONS.tiles) + "</g></svg>";
+        }
+
 
         var sections = document.getElementById("sections");
         var empty = document.getElementById("empty");
@@ -1543,6 +2026,12 @@
             a.style.setProperty("--accent", game.color);
             paintCategory(a, game.category);
             a.style.setProperty("--i", Math.min(index, 14));
+            a.setAttribute("data-scene", SCENE_KIND[game.icon] || "hills");
+
+            var scene = document.createElement("span");
+            scene.className = "card-scene";
+            scene.setAttribute("aria-hidden", "true");
+            scene.innerHTML = sceneSvg(game);
 
             var icon = document.createElement("span");
             icon.className = "icon";
@@ -1590,6 +2079,7 @@
             body.appendChild(titleRow);
             body.appendChild(p);
             body.appendChild(foot);
+            a.appendChild(scene);
             a.appendChild(icon);
             a.appendChild(body);
             a.addEventListener("click", function () { pushRecent(game); });
@@ -1686,7 +2176,7 @@
                 if (activeCategory !== "All" && activeCategory !== "Favorites" && g.category !== activeCategory) return false;
                 if (!q) return true;
                 var haystack = g.title + " " + g.desc + " " + g.category +
-                    (g.isNew ? " new" : "") + (g.nightmare ? " difficulty levels nightmare hard" : "");
+                    (g.isNew ? " new" : "") + (g.nightmare ? " difficulty levels nightmare hard" : "") + (g.icon === "angry" ? " slingshot pig tower launch" : "");
                 return haystack.toLowerCase().indexOf(q) !== -1;
             });
 
@@ -1949,7 +2439,7 @@
             var dark = document.documentElement.getAttribute("data-theme") === "dark";
             themeToggle.setAttribute("aria-pressed", dark ? "true" : "false");
             themeToggle.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
-            document.getElementById("themeColor").setAttribute("content", dark ? "#17102b" : "#fff6e9");
+            document.getElementById("themeColor").setAttribute("content", dark ? "#141e63" : "#5ec8ff");
         }
         function toggleTheme() {
             var root = document.documentElement;
@@ -2039,22 +2529,6 @@
         }
         document.getElementById("footerCount").textContent =
             gameCount(GAMES) + " games · " + nightmareCount + " with Nightmare levels · 0 downloads";
-
-        /* Marquee ribbon: game names in category colors, looped twice. */
-        var ribbonTrack = document.getElementById("ribbonTrack");
-        var ribbonColors = ["c1", "c2", "c3", "c4"];
-        for (var copy = 0; copy < 2; copy++) {
-            GAMES.forEach(function (g, i) {
-                var item = document.createElement("span");
-                item.className = ribbonColors[CATEGORY_ORDER.indexOf(g.category) % 4] || "";
-                item.textContent = g.title.toUpperCase();
-                var sep = document.createElement("span");
-                sep.className = "dot-sep";
-                sep.textContent = "✦";
-                ribbonTrack.appendChild(item);
-                ribbonTrack.appendChild(sep);
-            });
-        }
 
         /* "Surprise me!" rolls through titles with a confetti burst, then plays. */
         var surprise = document.getElementById("surprise");
