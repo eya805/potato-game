@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f1226">
+<title>لوّن الشبكة — لعبة ألغاز</title>
+<style>
+  :root{
+    --bg:#0f1226;
+    --bg2:#171b38;
+    --card:rgba(255,255,255,.06);
+    --card-border:rgba(255,255,255,.12);
+    --text:#f4f6ff;
+    --muted:#aab3d6;
+    --accent:#ffd166;
+    --good:#34d399;
+    --bad:#fb7185;
+    --radius:18px;
+    --cell-font:16px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
+    background:
+      radial-gradient(900px 500px at 85% -10%,rgba(168,85,247,.28),transparent 60%),
+      radial-gradient(800px 480px at 10% 0%,rgba(59,130,246,.25),transparent 60%),
+      linear-gradient(180deg,var(--bg),var(--bg2));
+    color:var(--text);
+    min-height:100vh;
+    padding:14px 12px 34px;
+  }
+  .wrap{max-width:640px;margin:0 auto}
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+  .back{
+    color:var(--text);text-decoration:none;font-weight:700;font-size:.95rem;
+    background:var(--card);border:1px solid var(--card-border);
+    padding:9px 14px;border-radius:999px;transition:background .2s,transform .15s;
+  }
+  .back:hover{background:rgba(255,255,255,.13)}
+  .back:active{transform:scale(.97)}
+  .icon-btn{
+    font:inherit;font-weight:700;color:var(--text);cursor:pointer;
+    background:var(--card);border:1px solid var(--card-border);
+    padding:9px 14px;border-radius:999px;transition:background .2s,transform .15s;
+  }
+  .icon-btn:hover{background:rgba(255,255,255,.13)}
+  .icon-btn:active{transform:scale(.97)}
+  h1{
+    margin:6px 0 2px;text-align:center;font-size:clamp(2rem,8vw,3rem);line-height:1.15;
+    background:linear-gradient(90deg,#ef4444,#f97316,#eab308,#22c55e,#3b82f6,#a855f7);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .subtitle{text-align:center;color:var(--muted);margin:0 0 14px;font-size:1rem}
+  .card{
+    background:var(--card);border:1px solid var(--card-border);
+    border-radius:var(--radius);padding:14px 16px;margin-bottom:14px;
+    box-shadow:0 10px 30px rgba(0,0,0,.25);
+  }
+  .howto{margin:0;padding-inline-start:1.2em;line-height:1.9;color:#e6eaff;font-size:.97rem}
+  .howto b{color:var(--accent)}
+  .diff-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .diff-btn{
+    font:inherit;font-weight:800;cursor:pointer;color:var(--muted);
+    background:rgba(255,255,255,.05);border:2px solid var(--card-border);
+    border-radius:14px;padding:10px 16px;min-height:52px;transition:all .18s;
+  }
+  .diff-btn small{display:block;font-weight:600;font-size:.78rem;margin-top:2px}
+  .diff-btn:hover{color:var(--text);border-color:rgba(255,255,255,.35)}
+  .diff-btn.active{color:#141830;background:var(--accent);border-color:var(--accent)}
+  .diff-btn.active small{color:#4a3d00}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+  .stat{
+    background:rgba(0,0,0,.25);border:1px solid var(--card-border);
+    border-radius:14px;padding:8px 4px;text-align:center;
+  }
+  .stat .label{font-size:.75rem;color:var(--muted);font-weight:700}
+  .stat .value{font-size:1.25rem;font-weight:900;line-height:1.3;font-variant-numeric:tabular-nums}
+  .stat .value.warn{color:var(--bad)}
+  .progress{height:12px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;margin-bottom:14px}
+  .progress-fill{
+    height:100%;width:0%;border-radius:999px;
+    background:linear-gradient(90deg,#ef4444,#f97316,#eab308,#22c55e,#3b82f6,#a855f7);
+    transition:width .45s ease;
+  }
+  .message{
+    display:none;text-align:center;font-weight:900;font-size:1.15rem;line-height:1.7;
+    border-radius:var(--radius);padding:14px 16px;margin-bottom:14px;
+  }
+  .message.show{display:block;animation:pop .35s ease}
+  .message.win{background:rgba(52,211,153,.16);border:2px solid var(--good)}
+  .message.lose{background:rgba(251,113,133,.14);border:2px solid var(--bad)}
+  .message .stars{font-size:1.5rem;letter-spacing:4px}
+  @keyframes pop{from{transform:scale(.94);opacity:0}to{transform:scale(1);opacity:1}}
+  .board-shell{display:flex;justify-content:center;margin-bottom:14px}
+  #board{
+    direction:ltr;
+    display:grid;gap:2px;
+    width:min(94vw,540px);aspect-ratio:1/1;
+    background:rgba(0,0,0,.35);border:1px solid var(--card-border);
+    border-radius:16px;padding:6px;
+    box-shadow:0 16px 40px rgba(0,0,0,.35);
+  }
+  .cell{
+    border-radius:22%;
+    display:flex;align-items:center;justify-content:center;
+    color:rgba(255,255,255,.55);font-size:var(--cell-font);line-height:1;
+    user-select:none;
+    transition:background-color .4s ease,transform .25s ease,box-shadow .25s ease,filter .25s ease;
+  }
+  .cell.flooded{
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.45);
+    filter:saturate(1.15) brightness(1.06);
+    color:rgba(255,255,255,.9);
+  }
+  .cell.origin{box-shadow:inset 0 0 0 3px #fff,0 0 0 2px rgba(255,255,255,.35)}
+  .cell.preview{
+    box-shadow:inset 0 0 0 3px #fff;
+    transform:scale(1.12);filter:brightness(1.25);z-index:1;
+  }
+  .cell.just-added{animation:pulse .45s ease}
+  @keyframes pulse{
+    0%{transform:scale(.55);filter:brightness(1.7)}
+    60%{transform:scale(1.18)}
+    100%{transform:scale(1)}
+  }
+  .palette-label{text-align:center;color:var(--muted);font-weight:700;margin:0 0 8px}
+  .palette{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:14px}
+  .color-btn{
+    font:inherit;cursor:pointer;border:3px solid transparent;border-radius:16px;
+    min-height:64px;padding:6px 2px;color:#fff;font-weight:900;font-size:.85rem;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    text-shadow:0 1px 3px rgba(0,0,0,.45);
+    transition:transform .15s,border-color .15s,filter .15s,opacity .15s;
+  }
+  .color-btn .sym{font-size:1.25rem;line-height:1.1}
+  .color-btn .key{
+    font-size:.68rem;font-weight:700;background:rgba(0,0,0,.28);
+    border-radius:999px;padding:1px 7px;
+  }
+  .color-btn:hover:not(:disabled){transform:translateY(-3px);filter:brightness(1.12)}
+  .color-btn:active:not(:disabled){transform:scale(.95)}
+  .color-btn.current{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.35),0 8px 18px rgba(0,0,0,.35)}
+  .color-btn:disabled{opacity:.45;cursor:default}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .action-btn{
+    font:inherit;font-weight:900;cursor:pointer;border-radius:14px;
+    padding:12px 18px;min-height:52px;border:2px solid var(--card-border);
+    background:rgba(255,255,255,.07);color:var(--text);transition:all .15s;
+  }
+  .action-btn:hover:not(:disabled){background:rgba(255,255,255,.14)}
+  .action-btn:active:not(:disabled){transform:scale(.97)}
+  .action-btn:disabled{opacity:.4;cursor:default}
+  .action-btn.primary{background:var(--accent);border-color:var(--accent);color:#141830}
+  .action-btn.primary:hover{background:#ffdd8f}
+  .hint{text-align:center;color:var(--muted);font-size:.88rem;min-height:1.4em;margin:10px 0 0}
+  footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:18px}
+  button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  @media (max-width:520px){
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .palette{gap:6px}
+    .color-btn{min-height:58px;font-size:.76rem;border-radius:13px}
+    .color-btn .key{display:none}
+    .diff-btn{padding:9px 11px}
+    .card{padding:12px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="back" href="../index.html">➜ رجوع لكل الألعاب</a>
+    <button class="icon-btn" id="muteBtn" type="button" aria-pressed="false">🔊 الصوت شغال</button>
+  </div>
+
+  <h1>🎨 لوّن الشبكة</h1>
+  <p class="subtitle">اغمر الشبكة كلها بلون واحد قبل ما الحركات تخلص!</p>
+
+  <div class="card">
+    <ul class="howto">
+      <li>منطقتك بتبدأ من الخلية اللي عليها <b>إطار أبيض</b> في الركن الشمال فوق.</li>
+      <li>اختار لون من الألوان اللي تحت، فمنطقتك هتتلوّن بيه و<b>هتبلع</b> كل الخلايا اللي جنبها من نفس اللون.</li>
+      <li>اكسب لما تلوّن <b>الشبكة كلها</b> قبل ما عدد الحركات يخلص. جرّب تخطط لكذا خطوة قدّام!</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="diff-row" id="diffRow" role="group" aria-label="مستوى الصعوبة"></div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="label">الحركات</div><div class="value" id="movesVal">0 / 0</div></div>
+    <div class="stat"><div class="label">اللي فاضل</div><div class="value" id="leftVal">0</div></div>
+    <div class="stat"><div class="label">اتلوّن</div><div class="value" id="pctVal">0%</div></div>
+    <div class="stat"><div class="label">أفضل فوز</div><div class="value" id="bestVal">—</div></div>
+  </div>
+  <div class="progress" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+
+  <div class="message" id="message" role="status" aria-live="polite"></div>
+
+  <div class="board-shell">
+    <div id="board" role="img" aria-label="شبكة الألوان"></div>
+  </div>
+
+  <p class="palette-label">اختار لون 👇 (أو دوس رقم من 1 لـ 6 على الكيبورد)</p>
+  <div class="palette" id="palette"></div>
+
+  <div class="actions">
+    <button class="action-btn primary" id="newBtn" type="button">🎲 لعبة جديدة</button>
+    <button class="action-btn" id="restartBtn" type="button">↺ إعادة نفس اللوحة</button>
+    <button class="action-btn" id="undoBtn" type="button">⤺ تراجع (3)</button>
+  </div>
+  <p class="hint" id="hint" aria-live="polite"></p>
+
+  <footer>لعبة أوفلاين بالكامل — بتشتغل من غير نت 🎮</footer>
+</div>
+
+<script>
+"use strict";
+
+/* ===== الثوابت ===== */
+var COLORS = [
+  { name: "أحمر",    value: "#ef4444", sym: "●" },
+  { name: "برتقالي", value: "#f97316", sym: "▲" },
+  { name: "أصفر",    value: "#eab308", sym: "■" },
+  { name: "أخضر",    value: "#22c55e", sym: "◆" },
+  { name: "أزرق",    value: "#3b82f6", sym: "★" },
+  { name: "بنفسجي",  value: "#a855f7", sym: "♥" }
+];
+var DIFFS = [
+  { size: 10, label: "سهل",   baseLimit: 20 },
+  { size: 14, label: "متوسط", baseLimit: 25 },
+  { size: 18, label: "صعب",   baseLimit: 32 }
+];
+var MAX_UNDOS = 3;
+
+/* ===== الحالة ===== */
+var size = 14;
+var baseLimit = 25;
+var grid = [];          // ألوان الخلايا (أرقام 0-5)
+var initialGrid = [];   // نسخة البداية عشان الإعادة
+var flooded = [];       // هل الخلية ضمن منطقتك؟
+var currentColor = 0;
+var moves = 0;
+var limit = 25;
+var gameOver = false;
+var won = false;
+var history = [];       // لقطات للتراجع
+var undosLeft = MAX_UNDOS;
+var muted = false;
+try { muted = localStorage.getItem("colorFloodMuted") === "1"; } catch (e) {}
+
+/* ===== عناصر الصفحة ===== */
+var boardEl = document.getElementById("board");
+var paletteEl = document.getElementById("palette");
+var diffRowEl = document.getElementById("diffRow");
+var movesVal = document.getElementById("movesVal");
+var leftVal = document.getElementById("leftVal");
+var pctVal = document.getElementById("pctVal");
+var bestVal = document.getElementById("bestVal");
+var progressFill = document.getElementById("progressFill");
+var messageEl = document.getElementById("message");
+var hintEl = document.getElementById("hint");
+var undoBtn = document.getElementById("undoBtn");
+var muteBtn = document.getElementById("muteBtn");
+var cellEls = [];
+var paletteBtns = [];
+
+/* ===== أدوات الشبكة ===== */
+function idx(r, c) { return r * size + c; }
+
+function neighbors(i) {
+  var r = Math.floor(i / size), c = i % size, out = [];
+  if (r > 0) out.push(i - size);
+  if (r < size - 1) out.push(i + size);
+  if (c > 0) out.push(i - 1);
+  if (c < size - 1) out.push(i + 1);
+  return out;
+}
+
+/* المنطقة المبدئية: كل الخلايا المتصلة بالركن الشمال فوق من نفس لونه */
+function computeInitialFlood(g) {
+  var f = new Array(size * size).fill(false);
+  var startColor = g[0];
+  var stack = [0];
+  f[0] = true;
+  while (stack.length) {
+    var cur = stack.pop();
+    var ns = neighbors(cur);
+    for (var k = 0; k < ns.length; k++) {
+      var n = ns[k];
+      if (!f[n] && g[n] === startColor) { f[n] = true; stack.push(n); }
+    }
+  }
+  return f;
+}
+
+/* ابلع الخلايا المجاورة من اللون المختار (وما يتصل بها من نفس اللون).
+   بيرجع قائمة الخلايا الجديدة اللي انضمت. بيعدّل f في مكانها. */
+function absorb(g, f, color) {
+  var added = [];
+  var stack = [];
+  for (var i = 0; i < f.length; i++) if (f[i]) stack.push(i);
+  while (stack.length) {
+    var cur = stack.pop();
+    var ns = neighbors(cur);
+    for (var k = 0; k < ns.length; k++) {
+      var n = ns[k];
+      if (!f[n] && g[n] === color) {
+        f[n] = true;
+        added.push(n);
+        stack.push(n);
+      }
+    }
+  }
+  return added;
+}
+
+function countFlooded(f) {
+  var n = 0;
+  for (var i = 0; i < f.length; i++) if (f[i]) n++;
+  return n;
+}
+
+/* حلّال جشع: في كل خطوة بيختار اللون اللي بيبلع أكتر خلايا.
+   لو الحلّال ده خلّص اللوحة في N حركة، يبقى اللوحة أكيد قابلة للحل في N.
+   بيشتغل على "الحدود" بس (الخلايا اللي جنب المنطقة) عشان يبقى سريع. */
+function greedySolveLength(g) {
+  var f = computeInitialFlood(g);
+  var floodedCount = countFlooded(f);
+  var total = size * size;
+  var cur = g[0];
+  var frontier = {};
+  var i, k, ns;
+  for (i = 0; i < total; i++) {
+    if (!f[i]) continue;
+    ns = neighbors(i);
+    for (k = 0; k < ns.length; k++) if (!f[ns[k]]) frontier[ns[k]] = true;
+  }
+  var steps = 0;
+  while (floodedCount < total && steps < 200) {
+    var bestColor = -1, bestGain = -1, bestCells = null;
+    for (var color = 0; color < COLORS.length; color++) {
+      if (color === cur) continue;
+      /* كل الخلايا المتصلة بالحدود من اللون ده */
+      var seen = {}, cells = [], stack = [];
+      for (var key in frontier) {
+        var start = +key;
+        if (g[start] === color && !seen[start]) { seen[start] = true; stack.push(start); }
+      }
+      while (stack.length) {
+        var cell = stack.pop();
+        cells.push(cell);
+        ns = neighbors(cell);
+        for (k = 0; k < ns.length; k++) {
+          var n = ns[k];
+          if (!f[n] && !seen[n] && g[n] === color) { seen[n] = true; stack.push(n); }
+        }
+      }
+      if (cells.length > bestGain) {
+        bestGain = cells.length; bestColor = color; bestCells = cells;
+      }
+    }
+    if (bestColor < 0 || bestGain <= 0) break; // المفروض ما يحصلش
+    for (i = 0; i < bestCells.length; i++) {
+      f[bestCells[i]] = true;
+      delete frontier[bestCells[i]];
+    }
+    floodedCount += bestCells.length;
+    for (i = 0; i < bestCells.length; i++) {
+      ns = neighbors(bestCells[i]);
+      for (k = 0; k < ns.length; k++) if (!f[ns[k]]) frontier[ns[k]] = true;
+    }
+    cur = bestColor;
+    steps++;
+  }
+  return steps;
+}
+
+/* توليد لوحة مضمونة الحل ضمن الحد:
+   بنجرّب لوحات عشوائية لحد ما نلاقي واحدة الحلّال الجشع يخلّصها
+   قبل الحد بهامش مريح، ولو ما لقيناش بنزوّد الحد على قد الحل. */
+function generateBoard() {
+  var best = null, bestSteps = Infinity;
+  for (var attempt = 0; attempt < 60; attempt++) {
+    var g = [];
+    for (var i = 0; i < size * size; i++) {
+      g.push(Math.floor(Math.random() * COLORS.length));
+    }
+    var steps = greedySolveLength(g);
+    if (steps < bestSteps) { bestSteps = steps; best = g; }
+    if (steps <= baseLimit - 3) {
+      return { grid: g, limit: baseLimit };
+    }
+  }
+  return { grid: best, limit: Math.max(baseLimit, bestSteps + 4) };
+}
+
+/* ===== الصوت (متولّد بالكامل، من غير ملفات) ===== */
+var audioCtx = null;
+function tone(freq, dur, type, delay, vol) {
+  if (muted) return;
+  try {
+    if (!audioCtx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      audioCtx = new AC();
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    var t = audioCtx.currentTime + (delay || 0);
+    var osc = audioCtx.createOscillator();
+    var gain = audioCtx.createGain();
+    osc.type = type || "sine";
+    osc.frequency.setValueAtTime(freq, t);
+    gain.gain.setValueAtTime(vol || 0.12, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    osc.connect(gain).connect(audioCtx.destination);
+    osc.start(t);
+    osc.stop(t + dur + 0.02);
+  } catch (e) { /* الصوت اختياري */ }
+}
+function soundPick(gained) {
+  var base = 320 + Math.min(gained, 40) * 9;
+  tone(base, 0.14, "triangle", 0, 0.14);
+  tone(base * 1.5, 0.16, "sine", 0.06, 0.1);
+}
+function soundWin() {
+  [523, 659, 784, 1047].forEach(function (f, i) {
+    tone(f, 0.28, "triangle", i * 0.13, 0.15);
+  });
+}
+function soundLose() {
+  [392, 330, 262].forEach(function (f, i) {
+    tone(f, 0.3, "sine", i * 0.17, 0.13);
+  });
+}
+
+/* ===== أفضل نتيجة ===== */
+function bestKey() { return "colorFloodBest" + size; }
+function loadBest() {
+  try {
+    var v = parseInt(localStorage.getItem(bestKey()), 10);
+    return isNaN(v) ? null : v;
+  } catch (e) { return null; }
+}
+function saveBest(v) {
+  try { localStorage.setItem(bestKey(), String(v)); } catch (e) {}
+}
+
+/* ===== الرسم ===== */
+function buildBoard() {
+  boardEl.innerHTML = "";
+  boardEl.style.gridTemplateColumns = "repeat(" + size + ",1fr)";
+  boardEl.style.gridTemplateRows = "repeat(" + size + ",1fr)";
+  document.documentElement.style.setProperty(
+    "--cell-font", size <= 10 ? "17px" : (size <= 14 ? "13px" : "10px")
+  );
+  cellEls = [];
+  for (var i = 0; i < size * size; i++) {
+    var d = document.createElement("div");
+    d.className = "cell";
+    boardEl.appendChild(d);
+    cellEls.push(d);
+  }
+}
+
+function render(justAdded) {
+  var addedSet = {};
+  (justAdded || []).forEach(function (i) { addedSet[i] = true; });
+  for (var i = 0; i < grid.length; i++) {
+    var el = cellEls[i];
+    el.style.backgroundColor = COLORS[grid[i]].value;
+    el.textContent = COLORS[grid[i]].sym;
+    el.classList.toggle("flooded", !!flooded[i]);
+    el.classList.toggle("origin", i === 0);
+    el.classList.remove("preview");
+    if (addedSet[i]) {
+      el.classList.remove("just-added");
+      void el.offsetWidth; // إعادة تشغيل الأنيميشن
+      el.classList.add("just-added");
+    }
+  }
+  var floodedCount = countFlooded(flooded);
+  var pct = floodedCount / (size * size) * 100;
+  var pctText = (Math.floor(pct * 10) / 10).toString().replace(/\.0$/, "");
+  movesVal.textContent = moves + " / " + limit;
+  var left = limit - moves;
+  leftVal.textContent = left;
+  leftVal.classList.toggle("warn", left <= 5 && !gameOver);
+  pctVal.textContent = pctText + "%";
+  var best = loadBest();
+  bestVal.textContent = best === null ? "—" : best;
+  progressFill.style.width = pct + "%";
+  paletteBtns.forEach(function (btn, i) {
+    btn.classList.toggle("current", i === currentColor);
+    btn.disabled = gameOver;
+    btn.setAttribute("aria-pressed", i === currentColor ? "true" : "false");
+  });
+  undoBtn.textContent = "⤺ تراجع (" + undosLeft + ")";
+  undoBtn.disabled = won || undosLeft <= 0 || history.length === 0;
+}
+
+function showMessage(html, kind) {
+  messageEl.innerHTML = html;
+  messageEl.className = "message show " + kind;
+}
+function hideMessage() {
+  messageEl.className = "message";
+  messageEl.innerHTML = "";
+}
+function setHint(text) { hintEl.textContent = text || ""; }
+
+/* ===== منطق اللعب ===== */
+function startFromGrid(g, lim) {
+  grid = g.slice();
+  initialGrid = g.slice();
+  limit = lim;
+  flooded = computeInitialFlood(grid);
+  currentColor = grid[0];
+  moves = 0;
+  gameOver = false;
+  won = false;
+  history = [];
+  undosLeft = MAX_UNDOS;
+  hideMessage();
+  setHint("");
+  buildBoard();
+  render([]);
+}
+
+function newGame() {
+  var made = generateBoard();
+  startFromGrid(made.grid, made.limit);
+}
+
+function restartSame() {
+  var lim = limit;
+  startFromGrid(initialGrid, lim);
+  setHint("نفس اللوحة من الأول — جرّب خطة مختلفة!");
+}
+
+function pickColor(color) {
+  if (gameOver) return;
+  if (color === currentColor) {
+    setHint("ده لون منطقتك الحالي أصلًا، اختار لون تاني 😉");
+    tone(200, 0.12, "square", 0, 0.05);
+    return;
+  }
+  history.push({
+    grid: grid.slice(),
+    flooded: flooded.slice(),
+    moves: moves,
+    currentColor: currentColor
+  });
+  if (history.length > 60) history.shift();
+
+  currentColor = color;
+  for (var i = 0; i < grid.length; i++) if (flooded[i]) grid[i] = color;
+  var added = absorb(grid, flooded, color);
+  moves++;
+  setHint("");
+
+  var total = size * size;
+  var floodedCount = countFlooded(flooded);
+  if (floodedCount >= total) {
+    gameOver = true;
+    won = true;
+    var prevBest = loadBest();
+    var isRecord = prevBest === null || moves < prevBest;
+    if (isRecord) saveBest(moves);
+    var ratio = moves / limit;
+    var stars = ratio <= 0.6 ? "⭐⭐⭐" : (ratio <= 0.85 ? "⭐⭐" : "⭐");
+    showMessage(
+      "<div class=\"stars\">" + stars + "</div>" +
+      "🎉 برافو عليك! لوّنت الشبكة كلها في " + moves + " حركة" +
+      (isRecord ? " — وده رقم قياسي جديد ليك! 🏆" : "") +
+      "<br>العب تاني وحاول تكسّر رقمك.",
+      "win"
+    );
+    soundWin();
+  } else if (moves >= limit) {
+    gameOver = true;
+    var pct = Math.floor(floodedCount / total * 100);
+    showMessage(
+      "😅 خلصت الحركات! كنت لوّنت " + pct + "% من الشبكة، كان فاضل حتة صغيرة." +
+      (undosLeft > 0 && history.length
+        ? "<br>ممكن تتراجع خطوة وتجرّب لون تاني، أو تبدأ لعبة جديدة."
+        : "<br>ابدأ لعبة جديدة وحاول تاني!"),
+      "lose"
+    );
+    soundLose();
+  } else {
+    soundPick(added.length);
+    if (added.length === 0) {
+      setHint("اللون ده ما بلعش حاجة جديدة… بص على اللي حوالين منطقتك 👀");
+    }
+  }
+  render(added);
+}
+
+function undo() {
+  if (won || undosLeft <= 0 || history.length === 0) return;
+  var snap = history.pop();
+  grid = snap.grid;
+  flooded = snap.flooded;
+  moves = snap.moves;
+  currentColor = snap.currentColor;
+  undosLeft--;
+  gameOver = false;
+  hideMessage();
+  setHint("رجعنا خطوة لورا، فكّر كويس المرة دي 🤔");
+  tone(440, 0.12, "sine", 0, 0.08);
+  render([]);
+}
+
+/* معاينة: إيه اللي هيتبلع لو اخترت اللون ده؟ */
+function previewColor(color) {
+  clearPreview();
+  if (gameOver || color === currentColor) return;
+  var trialF = flooded.slice();
+  var added = absorb(grid, trialF, color);
+  added.forEach(function (i) { cellEls[i].classList.add("preview"); });
+}
+function clearPreview() {
+  cellEls.forEach(function (el) { el.classList.remove("preview"); });
+}
+
+/* ===== بناء أزرار الصعوبة والألوان ===== */
+DIFFS.forEach(function (d) {
+  var btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "diff-btn" + (d.size === size ? " active" : "");
+  btn.innerHTML = d.label + "<small>" + d.size + "×" + d.size +
+    " — " + d.baseLimit + " حركة</small>";
+  btn.addEventListener("click", function () {
+    size = d.size;
+    baseLimit = d.baseLimit;
+    diffRowEl.querySelectorAll(".diff-btn").forEach(function (b) {
+      b.classList.remove("active");
+    });
+    btn.classList.add("active");
+    tone(520, 0.1, "triangle", 0, 0.08);
+    newGame();
+  });
+  diffRowEl.appendChild(btn);
+});
+
+COLORS.forEach(function (c, i) {
+  var btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "color-btn";
+  btn.style.backgroundColor = c.value;
+  btn.setAttribute("aria-label", "اختيار اللون " + c.name);
+  btn.innerHTML = "<span class=\"sym\">" + c.sym + "</span>" + c.name +
+    "<span class=\"key\">" + (i + 1) + "</span>";
+  btn.addEventListener("click", function () { clearPreview(); pickColor(i); });
+  btn.addEventListener("pointerenter", function () { previewColor(i); });
+  btn.addEventListener("pointerleave", clearPreview);
+  btn.addEventListener("focus", function () { previewColor(i); });
+  btn.addEventListener("blur", clearPreview);
+  paletteEl.appendChild(btn);
+  paletteBtns.push(btn);
+});
+
+/* ===== أحداث عامة ===== */
+document.getElementById("newBtn").addEventListener("click", function () {
+  tone(587, 0.1, "triangle", 0, 0.08);
+  newGame();
+});
+document.getElementById("restartBtn").addEventListener("click", restartSame);
+undoBtn.addEventListener("click", undo);
+
+function renderMute() {
+  muteBtn.textContent = muted ? "🔇 الصوت مقفول" : "🔊 الصوت شغال";
+  muteBtn.setAttribute("aria-pressed", muted ? "true" : "false");
+}
+muteBtn.addEventListener("click", function () {
+  muted = !muted;
+  try { localStorage.setItem("colorFloodMuted", muted ? "1" : "0"); } catch (e) {}
+  renderMute();
+  if (!muted) tone(660, 0.12, "triangle", 0, 0.1);
+});
+renderMute();
+
+var ARABIC_DIGITS = { "١": 0, "٢": 1, "٣": 2, "٤": 3, "٥": 4, "٦": 5 };
+document.addEventListener("keydown", function (e) {
+  if (e.metaKey || e.ctrlKey || e.altKey) {
+    if ((e.ctrlKey || e.metaKey) && (e.key === "z" || e.key === "Z")) {
+      e.preventDefault();
+      undo();
+    }
+    return;
+  }
+  if (e.key >= "1" && e.key <= "6") {
+    pickColor(parseInt(e.key, 10) - 1);
+  } else if (Object.prototype.hasOwnProperty.call(ARABIC_DIGITS, e.key)) {
+    pickColor(ARABIC_DIGITS[e.key]);
+  } else if (e.key === "u" || e.key === "U") {
+    undo();
+  }
+});
+
+/* ===== البداية ===== */
+newGame();
+</script>
+</body>
+</html>

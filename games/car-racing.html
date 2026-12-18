@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>سباق العربيات</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --bg: #0d1220;
+    --panel: #171f33;
+    --panel-2: #1f2a44;
+    --text: #f2f5ff;
+    --muted: #9fb0d0;
+    --accent: #ffb703;
+    --accent-2: #38b6ff;
+    --danger: #ff5470;
+    --border: #2b3a5c;
+  }
+  html, body { min-height: 100%; }
+  body {
+    font-family: system-ui, "Segoe UI", Tahoma, Arial, sans-serif;
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(56,182,255,.16), transparent 60%),
+      radial-gradient(700px 450px at 10% 110%, rgba(255,183,3,.10), transparent 60%),
+      var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px 12px 28px;
+    overscroll-behavior: none;
+  }
+  .wrap { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 10px; }
+
+  header.topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .back {
+    color: var(--text); text-decoration: none; font-weight: 700; font-size: 15px;
+    background: var(--panel); border: 1px solid var(--border);
+    padding: 8px 14px; border-radius: 999px; white-space: nowrap;
+    transition: background .15s ease, transform .15s ease;
+  }
+  .back:hover { background: var(--panel-2); transform: translateY(-1px); }
+  h1 { font-size: clamp(22px, 6vw, 30px); font-weight: 900; letter-spacing: .2px; text-align: center; flex: 1; }
+  h1 .flag { font-size: .9em; }
+  .icon-btns { display: flex; gap: 6px; }
+  .icon-btn {
+    width: 42px; height: 42px; border-radius: 12px; cursor: pointer;
+    background: var(--panel); color: var(--text);
+    border: 1px solid var(--border); font-size: 18px; line-height: 1;
+    display: flex; align-items: center; justify-content: center;
+    transition: background .15s ease, transform .1s ease;
+    touch-action: manipulation; user-select: none;
+  }
+  .icon-btn:hover { background: var(--panel-2); }
+  .icon-btn:active { transform: scale(.94); }
+  .icon-btn:disabled { opacity: .4; cursor: default; }
+
+  .hud { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .hud .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 7px 4px 8px; text-align: center;
+  }
+  .hud .label { font-size: 12px; color: var(--muted); font-weight: 700; }
+  .hud .value { font-size: clamp(17px, 5vw, 22px); font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1.25; }
+  .hud .value.coins { color: var(--accent); }
+  .hud .value.speed { color: var(--accent-2); }
+  .hud .value.lives { color: var(--danger); letter-spacing: 2px; font-size: clamp(15px, 4.5vw, 19px); }
+
+  .stage {
+    position: relative; width: 100%;
+    border-radius: 18px; overflow: hidden;
+    border: 1px solid var(--border);
+    box-shadow: 0 18px 44px rgba(0,0,0,.5);
+    background: #12351f;
+  }
+  canvas {
+    display: block; width: 100%; height: auto;
+    aspect-ratio: 420 / 640;
+    max-height: min(78vh, 760px);
+    margin: 0 auto;
+    touch-action: none;
+    user-select: none; -webkit-user-select: none;
+  }
+  @media (min-width: 560px) {
+    canvas { width: auto; height: min(74vh, 720px); }
+  }
+
+  .overlay {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 12px; text-align: center; padding: 24px;
+    background: linear-gradient(180deg, rgba(9,13,24,.55), rgba(9,13,24,.82));
+    backdrop-filter: blur(2px);
+    transition: opacity .2s ease;
+  }
+  .overlay.hidden { opacity: 0; pointer-events: none; }
+  .overlay h2 { font-size: clamp(28px, 8vw, 40px); font-weight: 900; }
+  .overlay p { color: #d7e1f5; font-size: 16px; line-height: 1.9; max-width: 360px; }
+  .overlay .final { font-size: 19px; font-weight: 800; line-height: 1.9; }
+  .overlay .final b { color: var(--accent); font-variant-numeric: tabular-nums; }
+  .overlay .new-best {
+    display: none; background: var(--accent); color: #231a00; font-weight: 900;
+    padding: 4px 16px; border-radius: 999px; font-size: 15px;
+  }
+  .big-btn {
+    margin-top: 4px; cursor: pointer; border: none;
+    background: linear-gradient(180deg, #ffc933, #ff9e00);
+    color: #231a00; font-family: inherit;
+    font-size: 21px; font-weight: 900;
+    padding: 14px 44px; border-radius: 999px;
+    box-shadow: 0 10px 26px rgba(255,158,0,.35);
+    transition: transform .12s ease, box-shadow .12s ease;
+    touch-action: manipulation; user-select: none;
+  }
+  .big-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(255,158,0,.45); }
+  .big-btn:active { transform: scale(.96); }
+
+  .controls { display: flex; gap: 12px; }
+  .steer-btn {
+    flex: 1; cursor: pointer; user-select: none; -webkit-user-select: none;
+    touch-action: none;
+    background: var(--panel); color: var(--text);
+    border: 1px solid var(--border); border-radius: 16px;
+    padding: 16px 0 13px; font-family: inherit;
+    font-size: 17px; font-weight: 900;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    transition: background .1s ease, transform .08s ease;
+  }
+  .steer-btn .arrow { font-size: 30px; line-height: 1; color: var(--accent-2); }
+  .steer-btn.pressed { background: var(--panel-2); transform: scale(.97); }
+  .steer-btn.pressed .arrow { color: var(--accent); }
+
+  .help {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 12px 16px; color: var(--muted); font-size: 14.5px; line-height: 2;
+  }
+  .help b { color: var(--text); }
+  .help .best-line { color: var(--accent); font-weight: 800; }
+  kbd {
+    background: var(--panel-2); border: 1px solid var(--border); border-bottom-width: 3px;
+    border-radius: 6px; padding: 0 7px; font-family: inherit; font-size: 13px; color: var(--text);
+    direction: ltr; display: inline-block;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="topbar">
+    <a class="back" href="../index.html">→ الرجوع للألعاب</a>
+    <h1><span class="flag">🏁</span> سباق العربيات</h1>
+    <div class="icon-btns">
+      <button class="icon-btn" id="pauseBtn" title="إيقاف مؤقت (P)" aria-label="إيقاف مؤقت">⏸️</button>
+      <button class="icon-btn" id="muteBtn" title="الصوت (M)" aria-label="كتم الصوت">🔊</button>
+      <button class="icon-btn" id="restartBtn" title="ابدأ من جديد (R)" aria-label="ابدأ من جديد">🔄</button>
+    </div>
+  </header>
+
+  <div class="hud">
+    <div class="card"><div class="label">النقاط</div><div class="value" id="scoreVal">0</div></div>
+    <div class="card"><div class="label">العملات 🪙</div><div class="value coins" id="coinsVal">0</div></div>
+    <div class="card"><div class="label">السرعة كم/س</div><div class="value speed" id="speedVal">0</div></div>
+    <div class="card"><div class="label">القلوب</div><div class="value lives" id="livesVal">♥♥♥</div></div>
+  </div>
+
+  <div class="stage" id="stage">
+    <canvas id="game" width="840" height="1280" aria-label="لعبة سباق العربيات"></canvas>
+    <div class="overlay" id="overlay">
+      <h2 id="overlayTitle">🏎️ سباق العربيات</h2>
+      <div class="new-best" id="newBest">🎉 رقم قياسي جديد!</div>
+      <p id="overlayText">زوّغ من العربيات اللي في الطريق، ولمّ العملات الذهبية على قد ما تقدر. كل ما تمشي أكتر، سرعتك هتزيد والطريق هيبقى أصعب. معاك ٣ قلوب، خلي بالك منهم!</p>
+      <div class="final" id="finalStats" style="display:none"></div>
+      <button class="big-btn" id="startBtn">يلا بينا! 🚦</button>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="steer-btn" id="rightBtn" aria-label="اتحرك يمين"><span class="arrow">▶</span>يمين</button>
+    <button class="steer-btn" id="leftBtn" aria-label="اتحرك شمال"><span class="arrow">◀</span>شمال</button>
+  </div>
+
+  <div class="help">
+    <b>إزاي تلعب؟</b><br>
+    • على الكمبيوتر: الأسهم <kbd>←</kbd> <kbd>→</kbd> أو <kbd>A</kbd> و<kbd>D</kbd> عشان تزوّغ يمين وشمال.<br>
+    • على الموبايل: اسحب صباعك على الشاشة، أو دوس على زراري «يمين» و«شمال» تحت.<br>
+    • <kbd>مسافة</kbd> للبدء أو الاستكمال، <kbd>P</kbd> للإيقاف المؤقت، <kbd>M</kbd> للصوت، <kbd>R</kbd> للبدء من جديد.<br>
+    • كل عملة بـ<b>٥٠ نقطة</b>، والنقاط بتزيد مع المسافة اللي بتقطعها. الخبطة بتضيّع قلب، ولو خلصت القلوب التلاتة اللعبة بتخلص.<br>
+    <span class="best-line" id="bestLine"></span>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------- ثوابت ----------
+  var W = 420, H = 640;
+  var ROAD_X = 54, ROAD_W = W - ROAD_X * 2;
+  var LANES = 4;
+  var LANE_W = ROAD_W / LANES;
+  var CAR_W = 46, CAR_H = 80;
+  var PLAYER_Y = H - 118;
+  var BEST_KEY = "potato-car-racing-best";
+  var MUTE_KEY = "potato-car-racing-muted";
+
+  var canvas = document.getElementById("game");
+  var ctx = canvas.getContext("2d");
+  var overlay = document.getElementById("overlay");
+  var overlayTitle = document.getElementById("overlayTitle");
+  var overlayText = document.getElementById("overlayText");
+  var finalStats = document.getElementById("finalStats");
+  var newBestBadge = document.getElementById("newBest");
+  var startBtn = document.getElementById("startBtn");
+  var pauseBtn = document.getElementById("pauseBtn");
+  var muteBtn = document.getElementById("muteBtn");
+  var restartBtn = document.getElementById("restartBtn");
+  var leftBtn = document.getElementById("leftBtn");
+  var rightBtn = document.getElementById("rightBtn");
+  var scoreVal = document.getElementById("scoreVal");
+  var coinsVal = document.getElementById("coinsVal");
+  var speedVal = document.getElementById("speedVal");
+  var livesVal = document.getElementById("livesVal");
+  var bestLine = document.getElementById("bestLine");
+
+  // ---------- تخزين آمن (يشتغل حتى من file://) ----------
+  function storeGet(key) {
+    try { return window.localStorage.getItem(key); } catch (e) { return null; }
+  }
+  function storeSet(key, value) {
+    try { window.localStorage.setItem(key, value); } catch (e) { /* تجاهل */ }
+  }
+
+  var best = parseInt(storeGet(BEST_KEY), 10);
+  if (isNaN(best) || best < 0) best = 0;
+  var muted = storeGet(MUTE_KEY) === "1";
+
+  // ---------- حالة اللعبة ----------
+  var state = "ready"; // ready | playing | paused | over
+  var player, traffic, coinsArr, roadOffset, speed, distance, coinCount;
+  var lives, invulnTimer, shakeTimer, spawnTimer, coinTimer, elapsed, slowTimer;
+  var keys = { left: false, right: false };
+  var btnHeld = { left: false, right: false };
+  var dragTargetX = null;
+  var score = 0;
+
+  var TRAFFIC_COLORS = ["#ff5470", "#38b6ff", "#7c5cff", "#2ed573", "#ff8c42", "#e8e8f0", "#ffcf3f", "#4dd0c4"];
+
+  function laneCenter(lane) { return ROAD_X + LANE_W * lane + LANE_W / 2; }
+  function rand(min, max) { return min + Math.random() * (max - min); }
+  function clamp(v, min, max) { return v < min ? min : (v > max ? max : v); }
+
+  function reset() {
+    player = { x: laneCenter(1) + LANE_W / 2, vx: 0, tilt: 0 };
+    traffic = [];
+    coinsArr = [];
+    roadOffset = 0;
+    speed = 270;           // بكسل/ثانية
+    distance = 0;          // بالمتر تقريبًا
+    coinCount = 0;
+    lives = 3;
+    invulnTimer = 0;
+    shakeTimer = 0;
+    spawnTimer = 0.7;
+    coinTimer = 1.6;
+    elapsed = 0;
+    slowTimer = 0;
+    score = 0;
+    dragTargetX = null;
+    updateHud();
+  }
+
+  // ---------- الصوت (WebAudio بس، من غير ملفات) ----------
+  var audioCtx = null, engineOsc = null, engineGain = null;
+
+  function ensureAudio() {
+    if (audioCtx) {
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return;
+    }
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try { audioCtx = new AC(); } catch (e) { audioCtx = null; }
+  }
+
+  function beep(freq, dur, type, vol, slideTo, delay) {
+    if (muted || !audioCtx) return;
+    var t = audioCtx.currentTime + (delay || 0);
+    var osc = audioCtx.createOscillator();
+    var gain = audioCtx.createGain();
+    osc.type = type || "sine";
+    osc.frequency.setValueAtTime(freq, t);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), t + dur);
+    gain.gain.setValueAtTime(vol || 0.12, t);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(gain).connect(audioCtx.destination);
+    osc.start(t);
+    osc.stop(t + dur + 0.02);
+  }
+
+  function noiseBurst(dur, vol) {
+    if (muted || !audioCtx) return;
+    var len = Math.floor(audioCtx.sampleRate * dur);
+    var buffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+    var data = buffer.getChannelData(0);
+    for (var i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    var src = audioCtx.createBufferSource();
+    src.buffer = buffer;
+    var filter = audioCtx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = 700;
+    var gain = audioCtx.createGain();
+    gain.gain.value = vol;
+    src.connect(filter).connect(gain).connect(audioCtx.destination);
+    src.start();
+  }
+
+  function soundCoin() { beep(988, 0.09, "square", 0.05); beep(1319, 0.16, "square", 0.05, null, 0.07); }
+  function soundCrash() { noiseBurst(0.35, 0.35); beep(160, 0.35, "sawtooth", 0.14, 45); }
+  function soundStart() { beep(523, 0.12, "square", 0.06); beep(659, 0.12, "square", 0.06, null, 0.12); beep(784, 0.22, "square", 0.07, null, 0.24); }
+  function soundOver() { beep(392, 0.22, "triangle", 0.12); beep(330, 0.22, "triangle", 0.12, null, 0.2); beep(262, 0.45, "triangle", 0.12, null, 0.4); }
+  function soundNearMiss() { beep(1400, 0.08, "sine", 0.03, 900); }
+
+  function startEngine() {
+    if (muted || !audioCtx || engineOsc) return;
+    engineOsc = audioCtx.createOscillator();
+    engineGain = audioCtx.createGain();
+    engineOsc.type = "sawtooth";
+    engineOsc.frequency.value = 60;
+    engineGain.gain.value = 0.012;
+    var filter = audioCtx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = 320;
+    engineOsc.connect(filter).connect(engineGain).connect(audioCtx.destination);
+    engineOsc.start();
+  }
+
+  function stopEngine() {
+    if (engineOsc) {
+      try { engineOsc.stop(); } catch (e) { /* تجاهل */ }
+      engineOsc = null;
+      engineGain = null;
+    }
+  }
+
+  function updateMuteBtn() {
+    muteBtn.textContent = muted ? "🔇" : "🔊";
+    muteBtn.title = muted ? "تشغيل الصوت (M)" : "كتم الصوت (M)";
+  }
+
+  // ---------- واجهة ----------
+  function updateHud() {
+    scoreVal.textContent = score;
+    coinsVal.textContent = coinCount;
+    speedVal.textContent = state === "playing" || state === "paused" ? Math.round(speed * 0.32) : 0;
+    var hearts = "";
+    for (var i = 0; i < 3; i++) hearts += i < lives ? "♥" : "♡";
+    livesVal.textContent = hearts;
+    bestLine.textContent = best > 0 ? "🏆 أحسن نتيجة ليك لحد دلوقتي: " + best + " نقطة" : "";
+  }
+
+  function showOverlay(title, text, btnLabel, showFinal) {
+    overlayTitle.textContent = title;
+    overlayText.textContent = text;
+    overlayText.style.display = text ? "" : "none";
+    finalStats.style.display = showFinal ? "" : "none";
+    startBtn.textContent = btnLabel;
+    overlay.classList.remove("hidden");
+  }
+
+  function hideOverlay() { overlay.classList.add("hidden"); }
+
+  function startGame() {
+    ensureAudio();
+    reset();
+    state = "playing";
+    hideOverlay();
+    newBestBadge.style.display = "none";
+    pauseBtn.textContent = "⏸️";
+    soundStart();
+    startEngine();
+    updateHud();
+  }
+
+  function pauseGame() {
+    if (state !== "playing") return;
+    state = "paused";
+    stopEngine();
+    pauseBtn.textContent = "▶️";
+    showOverlay("⏸️ استراحة", "اللعبة واقفة دلوقتي. خد نفسك وكمل لما تبقى جاهز!", "كمّل اللعب ▶️", false);
+    updateHud();
+  }
+
+  function resumeGame() {
+    if (state !== "paused") return;
+    ensureAudio();
+    state = "playing";
+    hideOverlay();
+    pauseBtn.textContent = "⏸️";
+    startEngine();
+    updateHud();
+  }
+
+  function gameOver() {
+    state = "over";
+    stopEngine();
+    soundOver();
+    var isNewBest = score > best;
+    if (isNewBest) {
+      best = score;
+      storeSet(BEST_KEY, String(best));
+    }
+    newBestBadge.style.display = isNewBest ? "" : "none";
+    finalStats.innerHTML =
+      "نقاطك: <b>" + score + "</b><br>" +
+      "العملات اللي لميتها: <b>" + coinCount + " 🪙</b><br>" +
+      "أحسن نتيجة: <b>" + best + "</b>";
+    showOverlay("💥 خلصت القلوب!", "", "العب تاني 🔄", true);
+    updateHud();
+  }
+
+  // ---------- توليد العربيات والعملات ----------
+  function spawnTraffic() {
+    // اختار حارة فاضية نسبيًا عشان دايمًا يبقى فيه مخرج
+    var freeLanes = [];
+    for (var lane = 0; lane < LANES; lane++) {
+      var blocked = false;
+      for (var i = 0; i < traffic.length; i++) {
+        if (traffic[i].lane === lane && traffic[i].y < 170) { blocked = true; break; }
+      }
+      if (!blocked) freeLanes.push(lane);
+    }
+    if (!freeLanes.length) return;
+
+    var count = (elapsed > 35 && Math.random() < 0.35 && freeLanes.length >= 3) ? 2 : 1;
+    for (var c = 0; c < count; c++) {
+      var idx = Math.floor(Math.random() * freeLanes.length);
+      var chosen = freeLanes.splice(idx, 1)[0];
+      traffic.push({
+        lane: chosen,
+        x: laneCenter(chosen),
+        y: -CAR_H - rand(0, 60) - c * rand(30, 90),
+        ownSpeed: rand(85, 155),
+        color: TRAFFIC_COLORS[Math.floor(Math.random() * TRAFFIC_COLORS.length)],
+        passed: false
+      });
+    }
+  }
+
+  function spawnCoins() {
+    var lane = Math.floor(Math.random() * LANES);
+    var n = 3 + Math.floor(Math.random() * 3); // ٣ لـ ٥ عملات ورا بعض
+    for (var i = 0; i < n; i++) {
+      coinsArr.push({ x: laneCenter(lane), y: -40 - i * 52, r: 13, spin: Math.random() * Math.PI * 2 });
+    }
+  }
+
+  // ---------- التحديث ----------
+  function update(dt) {
+    if (state === "ready" || state === "over") {
+      roadOffset = (roadOffset + 55 * dt) % 64;
+      return;
+    }
+    if (state !== "playing") return;
+
+    elapsed += dt;
+    // السرعة بتزيد بالتدريج مع الوقت
+    var targetSpeed = Math.min(640, 270 + elapsed * 6.5);
+    if (slowTimer > 0) {
+      slowTimer -= dt;
+      targetSpeed = Math.min(targetSpeed, 240);
+    }
+    speed += (targetSpeed - speed) * Math.min(1, dt * 1.6);
+    roadOffset = (roadOffset + speed * dt) % 64;
+    distance += speed * dt / 46;
+    score = Math.floor(distance) + coinCount * 50;
+
+    if (invulnTimer > 0) invulnTimer -= dt;
+    if (shakeTimer > 0) shakeTimer -= dt;
+
+    // حركة اللاعب
+    var steer = 0;
+    if (keys.left || btnHeld.left) steer -= 1;
+    if (keys.right || btnHeld.right) steer += 1;
+    var maxSteerSpeed = 430;
+    if (steer !== 0) {
+      dragTargetX = null;
+      player.vx += steer * 2600 * dt;
+    } else if (dragTargetX !== null) {
+      var diff = dragTargetX - player.x;
+      player.vx = clamp(diff * 14, -maxSteerSpeed * 1.35, maxSteerSpeed * 1.35);
+      if (Math.abs(diff) < 2) player.vx = 0;
+    } else {
+      player.vx *= Math.pow(0.0001, dt); // فرملة ناعمة
+      if (Math.abs(player.vx) < 4) player.vx = 0;
+    }
+    player.vx = clamp(player.vx, -maxSteerSpeed * 1.35, maxSteerSpeed * 1.35);
+    player.x += player.vx * dt;
+    var minX = ROAD_X + CAR_W / 2 + 3;
+    var maxX = ROAD_X + ROAD_W - CAR_W / 2 - 3;
+    if (player.x < minX) { player.x = minX; player.vx = 0; }
+    if (player.x > maxX) { player.x = maxX; player.vx = 0; }
+    player.tilt += ((player.vx / maxSteerSpeed) * 0.13 - player.tilt) * Math.min(1, dt * 10);
+
+    // توليد
+    spawnTimer -= dt;
+    if (spawnTimer <= 0) {
+      spawnTraffic();
+      var density = clamp(1.25 - elapsed * 0.006, 0.62, 1.25);
+      spawnTimer = rand(0.75, 1.25) * density * (300 / speed + 0.45);
+    }
+    coinTimer -= dt;
+    if (coinTimer <= 0) {
+      spawnCoins();
+      coinTimer = rand(2.4, 4.2);
+    }
+
+    // العربيات اللي في الطريق
+    var i, car;
+    for (i = traffic.length - 1; i >= 0; i--) {
+      car = traffic[i];
+      car.y += (speed - car.ownSpeed) * dt;
+      if (!car.passed && car.y - CAR_H / 2 > PLAYER_Y + CAR_H / 2) {
+        car.passed = true;
+        // مكافأة صوتية لو عدّيت جنب عربية على آخر لحظة
+        if (Math.abs(car.x - player.x) < LANE_W * 0.95) soundNearMiss();
+      }
+      if (car.y - CAR_H / 2 > H + 30) {
+        traffic.splice(i, 1);
+        continue;
+      }
+      // تصادم
+      if (invulnTimer <= 0 &&
+          Math.abs(car.x - player.x) < CAR_W - 12 &&
+          Math.abs(car.y - PLAYER_Y) < CAR_H - 14) {
+        crash(car);
+        if (state !== "playing") return;
+      }
+    }
+
+    // العملات
+    for (i = coinsArr.length - 1; i >= 0; i--) {
+      var coin = coinsArr[i];
+      coin.y += speed * dt;
+      coin.spin += dt * 6;
+      if (coin.y > H + 30) { coinsArr.splice(i, 1); continue; }
+      if (Math.abs(coin.x - player.x) < CAR_W / 2 + coin.r - 4 &&
+          Math.abs(coin.y - PLAYER_Y) < CAR_H / 2 + coin.r - 6) {
+        coinsArr.splice(i, 1);
+        coinCount++;
+        score = Math.floor(distance) + coinCount * 50;
+        soundCoin();
+      }
+    }
+
+    if (engineOsc) {
+      engineOsc.frequency.value = 52 + speed * 0.11 + Math.abs(player.vx) * 0.015;
+    }
+    updateHud();
+  }
+
+  function crash(hitCar) {
+    lives--;
+    shakeTimer = 0.45;
+    soundCrash();
+    updateHud();
+    if (lives <= 0) {
+      gameOver();
+      return;
+    }
+    // فترة حماية قصيرة ونشيل العربيات القريبة عشان تعرف تكمل
+    invulnTimer = 2.2;
+    slowTimer = 1.1;
+    traffic = traffic.filter(function (car) {
+      return car !== hitCar && Math.abs(car.y - PLAYER_Y) > 190;
+    });
+  }
+
+  // ---------- الرسم ----------
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function drawCar(x, y, color, isPlayer, tilt) {
+    ctx.save();
+    ctx.translate(x, y);
+    if (tilt) ctx.rotate(tilt);
+
+    // ظل
+    ctx.fillStyle = "rgba(0,0,0,.35)";
+    roundRect(-CAR_W / 2 + 3, -CAR_H / 2 + 6, CAR_W, CAR_H, 13);
+    ctx.fill();
+
+    // عجل
+    ctx.fillStyle = "#14161c";
+    var wheelW = 9, wheelH = 18;
+    roundRect(-CAR_W / 2 - 3, -CAR_H / 2 + 10, wheelW, wheelH, 3); ctx.fill();
+    roundRect(CAR_W / 2 - 6, -CAR_H / 2 + 10, wheelW, wheelH, 3); ctx.fill();
+    roundRect(-CAR_W / 2 - 3, CAR_H / 2 - 28, wheelW, wheelH, 3); ctx.fill();
+    roundRect(CAR_W / 2 - 6, CAR_H / 2 - 28, wheelW, wheelH, 3); ctx.fill();
+
+    // جسم العربية
+    var grad = ctx.createLinearGradient(-CAR_W / 2, 0, CAR_W / 2, 0);
+    grad.addColorStop(0, color);
+    grad.addColorStop(0.5, shade(color, 38));
+    grad.addColorStop(1, color);
+    ctx.fillStyle = grad;
+    roundRect(-CAR_W / 2, -CAR_H / 2, CAR_W, CAR_H, 13);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(0,0,0,.35)";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // كبوت وشنطة
+    ctx.fillStyle = "rgba(255,255,255,.10)";
+    roundRect(-CAR_W / 2 + 5, -CAR_H / 2 + 5, CAR_W - 10, 13, 6); ctx.fill();
+    roundRect(-CAR_W / 2 + 5, CAR_H / 2 - 15, CAR_W - 10, 10, 5); ctx.fill();
+
+    // إزاز أمامي وخلفي (اتجاه السير لفوق)
+    ctx.fillStyle = "#bfe6ff";
+    roundRect(-CAR_W / 2 + 6, -CAR_H / 2 + 20, CAR_W - 12, 13, 5); ctx.fill();
+    ctx.fillStyle = "#8fc7e8";
+    roundRect(-CAR_W / 2 + 6, CAR_H / 2 - 30, CAR_W - 12, 10, 5); ctx.fill();
+
+    // سقف
+    ctx.fillStyle = shade(color, -18);
+    roundRect(-CAR_W / 2 + 5, -13, CAR_W - 10, 26, 7); ctx.fill();
+
+    if (isPlayer) {
+      // خطين سباق على السقف والكبوت
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(-11, -CAR_H / 2 + 3, 7, CAR_H - 6);
+      ctx.fillRect(4, -CAR_H / 2 + 3, 7, CAR_H - 6);
+      ctx.fillStyle = "rgba(191,230,255,.9)";
+      roundRect(-CAR_W / 2 + 6, -CAR_H / 2 + 20, CAR_W - 12, 13, 5); ctx.fill();
+      ctx.fillStyle = shade(color, -18);
+      roundRect(-CAR_W / 2 + 5, -13, CAR_W - 10, 26, 7); ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(-11, -13, 7, 26);
+      ctx.fillRect(4, -13, 7, 26);
+    }
+
+    // فوانيس
+    ctx.fillStyle = "#fff6c9";
+    ctx.beginPath(); ctx.arc(-CAR_W / 2 + 9, -CAR_H / 2 + 5, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(CAR_W / 2 - 9, -CAR_H / 2 + 5, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#ff3b30";
+    roundRect(-CAR_W / 2 + 4, CAR_H / 2 - 7, 11, 5, 2); ctx.fill();
+    roundRect(CAR_W / 2 - 15, CAR_H / 2 - 7, 11, 5, 2); ctx.fill();
+
+    ctx.restore();
+  }
+
+  // تفتيح/تغميق لون سداسي
+  function shade(hex, amt) {
+    var n = parseInt(hex.slice(1), 16);
+    var r = clamp((n >> 16) + amt, 0, 255);
+    var g = clamp(((n >> 8) & 0xff) + amt, 0, 255);
+    var b = clamp((n & 0xff) + amt, 0, 255);
+    return "rgb(" + r + "," + g + "," + b + ")";
+  }
+
+  function drawCoin(coin) {
+    var squash = Math.abs(Math.cos(coin.spin)) * 0.75 + 0.25;
+    ctx.save();
+    ctx.translate(coin.x, coin.y);
+    ctx.scale(squash, 1);
+    ctx.fillStyle = "rgba(0,0,0,.3)";
+    ctx.beginPath(); ctx.arc(2, 3, coin.r, 0, Math.PI * 2); ctx.fill();
+    var grad = ctx.createRadialGradient(-4, -4, 2, 0, 0, coin.r);
+    grad.addColorStop(0, "#ffe98a");
+    grad.addColorStop(0.65, "#ffc933");
+    grad.addColorStop(1, "#e08a00");
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc(0, 0, coin.r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#b96e00";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = "#a86400";
+    ctx.font = "bold 15px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("★", 0, 1);
+    ctx.restore();
+  }
+
+  function draw() {
+    var scaleX = canvas.width / W;
+    var scaleY = canvas.height / H;
+    ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
+
+    if (shakeTimer > 0) {
+      var mag = shakeTimer * 14;
+      ctx.translate(rand(-mag, mag), rand(-mag, mag));
+    }
+
+    // جناب الطريق (نجيلة)
+    var grass = ctx.createLinearGradient(0, 0, W, 0);
+    grass.addColorStop(0, "#0f3d22");
+    grass.addColorStop(0.5, "#175c33");
+    grass.addColorStop(1, "#0f3d22");
+    ctx.fillStyle = grass;
+    ctx.fillRect(-20, -20, W + 40, H + 40);
+
+    // شجر/نقط على الجناب بتتحرك مع الطريق
+    ctx.fillStyle = "rgba(0,0,0,.22)";
+    var treeGap = 96;
+    var treeOff = (roadOffset * 1.0) % treeGap;
+    for (var ty = -treeGap + treeOff; ty < H + treeGap; ty += treeGap) {
+      ctx.beginPath(); ctx.arc(24, ty, 15, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(W - 24, ty + treeGap / 2, 15, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = "#1e7a44";
+    for (var ty2 = -treeGap + treeOff; ty2 < H + treeGap; ty2 += treeGap) {
+      ctx.beginPath(); ctx.arc(24, ty2 - 3, 12, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(W - 24, ty2 + treeGap / 2 - 3, 12, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // الأسفلت
+    var asphalt = ctx.createLinearGradient(ROAD_X, 0, ROAD_X + ROAD_W, 0);
+    asphalt.addColorStop(0, "#2c3038");
+    asphalt.addColorStop(0.5, "#3a3f4a");
+    asphalt.addColorStop(1, "#2c3038");
+    ctx.fillStyle = asphalt;
+    ctx.fillRect(ROAD_X, -20, ROAD_W, H + 40);
+
+    // حواجز حمرا وبيضا على الحواف
+    var blockH = 32;
+    var blockOff = roadOffset % (blockH * 2);
+    for (var by = -blockH * 2 + blockOff, idx = 0; by < H + blockH; by += blockH, idx++) {
+      ctx.fillStyle = idx % 2 === 0 ? "#e63946" : "#f1faee";
+      ctx.fillRect(ROAD_X - 9, by, 9, blockH);
+      ctx.fillRect(ROAD_X + ROAD_W, by, 9, blockH);
+    }
+
+    // خطوط الحارات المتقطعة
+    ctx.fillStyle = "rgba(255,255,255,.75)";
+    var dashH = 34, dashGap = 30;
+    var dashOff = roadOffset % (dashH + dashGap);
+    for (var lane = 1; lane < LANES; lane++) {
+      var lx = ROAD_X + LANE_W * lane - 3;
+      for (var dy = -(dashH + dashGap) + dashOff; dy < H; dy += dashH + dashGap) {
+        roundRect(lx, dy, 6, dashH, 3);
+        ctx.fill();
+      }
+    }
+
+    // العملات
+    for (var i = 0; i < coinsArr.length; i++) drawCoin(coinsArr[i]);
+
+    // عربيات الطريق
+    for (var j = 0; j < traffic.length; j++) {
+      drawCar(traffic[j].x, traffic[j].y, traffic[j].color, false, 0);
+    }
+
+    // عربية اللاعب (بترعش وقت الحماية بعد الخبطة)
+    var blink = invulnTimer > 0 && Math.floor(invulnTimer * 9) % 2 === 0;
+    if (!blink) {
+      // نور الفوانيس
+      var light = ctx.createRadialGradient(player.x, PLAYER_Y - CAR_H / 2 - 46, 6, player.x, PLAYER_Y - CAR_H / 2 - 46, 86);
+      light.addColorStop(0, "rgba(255,244,180,.28)");
+      light.addColorStop(1, "rgba(255,244,180,0)");
+      ctx.fillStyle = light;
+      ctx.beginPath();
+      ctx.arc(player.x, PLAYER_Y - CAR_H / 2 - 46, 86, 0, Math.PI * 2);
+      ctx.fill();
+      drawCar(player.x, PLAYER_Y, "#ffb703", true, player.tilt);
+    }
+
+    // وميض أحمر خفيف لحظة الخبطة
+    if (shakeTimer > 0.28) {
+      ctx.fillStyle = "rgba(255,45,70," + ((shakeTimer - 0.28) * 0.55) + ")";
+      ctx.fillRect(-20, -20, W + 40, H + 40);
+    }
+  }
+
+  // ---------- حلقة اللعبة ----------
+  var lastTime = null;
+  function loop(timestamp) {
+    if (lastTime === null) lastTime = timestamp;
+    var dt = (timestamp - lastTime) / 1000;
+    lastTime = timestamp;
+    if (dt > 0.05) dt = 0.05; // حماية من القفزات بعد تبديل التبويبات
+    if (dt < 0) dt = 0;
+    update(dt);
+    draw();
+    window.requestAnimationFrame(loop);
+  }
+
+  // ---------- مقاس الكانفس (حدة عالية على الشاشات الحديثة) ----------
+  function fitCanvas() {
+    var rect = canvas.getBoundingClientRect();
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = Math.max(2, Math.round(rect.width * dpr));
+    var h = Math.max(2, Math.round(rect.height * dpr));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+  }
+  window.addEventListener("resize", fitCanvas);
+  window.addEventListener("orientationchange", function () { setTimeout(fitCanvas, 60); });
+
+  // ---------- التحكم ----------
+  function isGameKey(e) {
+    return ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", " ", "Spacebar"].indexOf(e.key) !== -1;
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (isGameKey(e)) e.preventDefault();
+    var k = e.key.toLowerCase();
+    if (e.key === "ArrowLeft" || k === "a") keys.left = true;
+    else if (e.key === "ArrowRight" || k === "d") keys.right = true;
+    else if (e.key === " " || e.key === "Enter") {
+      if (state === "ready" || state === "over") startGame();
+      else if (state === "paused") resumeGame();
+    }
+    else if (k === "p" || e.key === "Escape") {
+      if (state === "playing") pauseGame();
+      else if (state === "paused") resumeGame();
+    }
+    else if (k === "m") toggleMute();
+    else if (k === "r") startGame();
+  });
+
+  document.addEventListener("keyup", function (e) {
+    var k = e.key.toLowerCase();
+    if (e.key === "ArrowLeft" || k === "a") keys.left = false;
+    else if (e.key === "ArrowRight" || k === "d") keys.right = false;
+  });
+
+  // سحب على الشاشة
+  var dragging = false;
+  function pointerToLogicalX(e) {
+    var rect = canvas.getBoundingClientRect();
+    return (e.clientX - rect.left) / rect.width * W;
+  }
+  canvas.addEventListener("pointerdown", function (e) {
+    e.preventDefault();
+    ensureAudio();
+    if (state !== "playing") return;
+    dragging = true;
+    dragTargetX = pointerToLogicalX(e);
+    if (canvas.setPointerCapture) {
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* تجاهل */ }
+    }
+  });
+  canvas.addEventListener("pointermove", function (e) {
+    if (!dragging) return;
+    e.preventDefault();
+    dragTargetX = pointerToLogicalX(e);
+  });
+  function endDrag(e) {
+    if (e) e.preventDefault();
+    dragging = false;
+    dragTargetX = null;
+  }
+  canvas.addEventListener("pointerup", endDrag);
+  canvas.addEventListener("pointercancel", endDrag);
+  canvas.addEventListener("touchmove", function (e) { e.preventDefault(); }, { passive: false });
+
+  // زراري اليمين والشمال
+  function bindSteer(btn, side) {
+    function press(e) {
+      e.preventDefault();
+      ensureAudio();
+      btnHeld[side] = true;
+      btn.classList.add("pressed");
+    }
+    function release(e) {
+      if (e) e.preventDefault();
+      btnHeld[side] = false;
+      btn.classList.remove("pressed");
+    }
+    btn.addEventListener("pointerdown", press);
+    btn.addEventListener("pointerup", release);
+    btn.addEventListener("pointercancel", release);
+    btn.addEventListener("pointerleave", release);
+    btn.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  }
+  bindSteer(leftBtn, "left");
+  bindSteer(rightBtn, "right");
+
+  // أزرار الواجهة
+  startBtn.addEventListener("click", function () {
+    if (state === "paused") resumeGame();
+    else startGame();
+  });
+  pauseBtn.addEventListener("click", function () {
+    ensureAudio();
+    if (state === "playing") pauseGame();
+    else if (state === "paused") resumeGame();
+  });
+  restartBtn.addEventListener("click", function () { startGame(); });
+
+  function toggleMute() {
+    muted = !muted;
+    storeSet(MUTE_KEY, muted ? "1" : "0");
+    updateMuteBtn();
+    if (muted) stopEngine();
+    else {
+      ensureAudio();
+      if (state === "playing") startEngine();
+    }
+  }
+  muteBtn.addEventListener("click", toggleMute);
+
+  // إيقاف تلقائي لو التبويب اتخبى
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden && state === "playing") pauseGame();
+  });
+
+  // ---------- البداية ----------
+  reset();
+  updateMuteBtn();
+  updateHud();
+  fitCanvas();
+  window.requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

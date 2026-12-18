@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>متاهة البطاطس 🥔</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
+    background:radial-gradient(1000px 600px at 50% -10%,#2a2f5c 0%,#141830 55%,#0c0f22 100%);
+    color:#eef0ff;min-height:100vh;padding:14px 12px 30px;
+  }
+  .wrap{max-width:620px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+  a.back{color:#b9c2ff;text-decoration:none;background:#1c2142;border:1px solid #323a6e;
+    padding:7px 14px;border-radius:999px;font-size:14px;font-weight:700}
+  a.back:hover{border-color:#5b6cff;color:#fff}
+  h1{margin:4px 0 2px;text-align:center;font-size:clamp(26px,6vw,38px);line-height:1.25}
+  .sub{text-align:center;color:#9aa3c7;margin:0 0 14px;font-size:15px}
+  .hud{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+  .chip{background:#1a1f3e;border:1px solid #2c3464;border-radius:14px;padding:8px 4px;text-align:center}
+  .chip .lab{display:block;font-size:11px;color:#8f98c4;margin-bottom:2px}
+  .chip .val{display:block;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
+  .diffs{display:flex;gap:8px;justify-content:center;margin-bottom:10px;flex-wrap:wrap}
+  .diffs button,.controls button{
+    font-family:inherit;cursor:pointer;border-radius:999px;border:1px solid #323a6e;
+    background:#1c2142;color:#dfe4ff;padding:9px 18px;font-size:15px;font-weight:700;
+    transition:background .15s,border-color .15s,transform .1s;touch-action:manipulation}
+  .diffs button:hover,.controls button:hover{border-color:#5b6cff}
+  .diffs button:active,.controls button:active{transform:scale(.96)}
+  .diffs button.active{background:#5b6cff;border-color:#5b6cff;color:#fff}
+  .controls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0 4px}
+  .controls button.primary{background:#ffb020;border-color:#ffb020;color:#3a2400}
+  .controls button:disabled{opacity:.45;cursor:default;transform:none}
+  .stage{position:relative;max-width:560px;margin:0 auto}
+  canvas{display:block;width:100%;aspect-ratio:1/1;background:#12162e;border:2px solid #323a6e;
+    border-radius:18px;touch-action:none;box-shadow:0 18px 44px rgba(0,0,0,.45)}
+  .overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+    background:rgba(8,10,26,.72);border-radius:18px;z-index:3;padding:18px;text-align:center}
+  .overlay.show{display:flex}
+  .panel{background:#1c2142;border:1px solid #3a4278;border-radius:20px;padding:24px 26px;max-width:340px;width:100%;
+    box-shadow:0 16px 40px rgba(0,0,0,.5)}
+  .panel h2{margin:0 0 8px;font-size:27px}
+  .panel p{margin:5px 0;color:#c3c9ec;line-height:1.8}
+  .panel .bigstars{font-size:40px;letter-spacing:6px;margin:6px 0;color:#ffd23f;text-shadow:0 2px 10px rgba(255,210,63,.45)}
+  .panel .bigstars .off{color:#454d80;text-shadow:none}
+  .panel button{font-family:inherit;cursor:pointer;margin-top:14px;background:#ffb020;border:none;color:#3a2400;
+    font-size:17px;font-weight:800;padding:12px 30px;border-radius:999px;touch-action:manipulation}
+  .panel button:active{transform:scale(.96)}
+  .dpad{direction:ltr;display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(3,64px);
+    gap:6px;justify-content:center;margin:16px auto 4px;user-select:none;-webkit-user-select:none}
+  .dpad button{font-size:26px;border-radius:16px;border:1px solid #323a6e;background:#1c2142;color:#eef0ff;
+    cursor:pointer;touch-action:none;padding:0;line-height:1}
+  .dpad button:active,.dpad button.held{background:#5b6cff;border-color:#5b6cff}
+  .dpad .empty{visibility:hidden}
+  .how{background:#161b38;border:1px solid #272f5c;border-radius:16px;padding:14px 18px;margin-top:18px;
+    color:#c3c9ec;line-height:2;font-size:14.5px}
+  .how b{color:#fff}
+  .how ul{margin:4px 0;padding-inline-start:20px}
+  @media (max-width:420px){
+    .hud{grid-template-columns:repeat(2,1fr)}
+    .dpad{grid-template-columns:repeat(3,58px);grid-template-rows:repeat(3,58px)}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="back" href="../index.html">→ كل الألعاب</a>
+    <span style="color:#8f98c4;font-size:13px">أوفلاين ١٠٠٪</span>
+  </div>
+  <h1>🥔 متاهة البطاطس</h1>
+  <p class="sub">ساعد البطاطس توصل لعلم النهاية 🏁 واجمع النجوم في الطريق ⭐</p>
+
+  <div class="hud">
+    <div class="chip"><span class="lab">⏱️ الوقت</span><span class="val" id="hudTime">0:00</span></div>
+    <div class="chip"><span class="lab">👣 الحركات</span><span class="val" id="hudMoves">0</span></div>
+    <div class="chip"><span class="lab">⭐ النجوم</span><span class="val" id="hudStars">0/3</span></div>
+    <div class="chip"><span class="lab">🏆 أفضل وقت</span><span class="val" id="hudBest">—</span></div>
+  </div>
+
+  <div class="diffs" id="diffs">
+    <button data-diff="easy">سهل 🌱</button>
+    <button data-diff="medium" class="active">متوسط 🔥</button>
+    <button data-diff="hard">صعب 💀</button>
+  </div>
+
+  <div class="stage">
+    <canvas id="game" dir="ltr" aria-label="لوحة المتاهة"></canvas>
+    <div class="overlay" id="pauseOverlay">
+      <div class="panel">
+        <h2>⏸️ إيقاف مؤقت</h2>
+        <p>خد نفسك… البطاطس مستنياك.</p>
+        <button id="resumeBtn">كمّل لعب ▶️</button>
+      </div>
+    </div>
+    <div class="overlay" id="winOverlay">
+      <div class="panel">
+        <h2>🎉 وصلت!</h2>
+        <div class="bigstars" id="winStars">★★★</div>
+        <p id="winText"></p>
+        <p id="winBest"></p>
+        <button id="againBtn">متاهة جديدة 🔄</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="newBtn" class="primary">متاهة جديدة 🔄</button>
+    <button id="pauseBtn">إيقاف ⏸️</button>
+    <button id="hintBtn">تلميح 💡 (3)</button>
+    <button id="muteBtn">الصوت 🔊</button>
+  </div>
+
+  <div class="dpad" id="dpad" aria-label="أزرار الاتجاهات">
+    <span class="empty"></span>
+    <button data-dir="0" aria-label="فوق">⬆️</button>
+    <span class="empty"></span>
+    <button data-dir="3" aria-label="شمال">⬅️</button>
+    <button data-dir="2" aria-label="تحت">⬇️</button>
+    <button data-dir="1" aria-label="يمين">➡️</button>
+  </div>
+
+  <div class="how">
+    <b>إزاي تلعب؟</b>
+    <ul>
+      <li>حرّك البطاطس بـ<b>الأسهم أو WASD</b>، أو <b>اسحب على الشاشة</b>، أو استخدم <b>أزرار الاتجاهات</b>.</li>
+      <li>هدفك توصل ل<b>علم النهاية 🏁</b> في الركن اللي تحت على اليمين، ولو جمعت <b>النجوم التلاتة ⭐</b> تقييمك هيبقى أعلى.</li>
+      <li>زر <b>التلميح 💡</b> بيوريك الطريق الصح لثواني، بس ليك <b>3 مرات بس</b> وكل مرة بتزوّد <b>5 ثواني</b> على وقتك.</li>
+      <li>كل متاهة بتتولّد جديدة، ودايمًا ليها حل. الوقت بيبدأ من أول حركة.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ===== Pure maze logic (no DOM) — also testable in Node =====
+   Directions: 0 = north, 1 = east, 2 = south, 3 = west.
+   Each cell: {x, y, walls:[N,E,S,W]}. A "perfect" maze is generated
+   with the iterative recursive-backtracker, so exactly one path
+   exists between any two cells — always solvable. */
+var DIRS = [
+  {dx: 0, dy: -1, opp: 2},
+  {dx: 1, dy: 0,  opp: 3},
+  {dx: 0, dy: 1,  opp: 0},
+  {dx: -1, dy: 0, opp: 1}
+];
+
+function generateMaze(n, rng) {
+  rng = rng || Math.random;
+  var cells = [];
+  for (var y = 0; y < n; y++) {
+    for (var x = 0; x < n; x++) {
+      cells.push({x: x, y: y, walls: [true, true, true, true], visited: false});
+    }
+  }
+  var idx = function (x, y) { return y * n + x; };
+  var stack = [cells[0]];
+  cells[0].visited = true;
+  while (stack.length) {
+    var cur = stack[stack.length - 1];
+    var options = [];
+    for (var d = 0; d < 4; d++) {
+      var nx = cur.x + DIRS[d].dx, ny = cur.y + DIRS[d].dy;
+      if (nx >= 0 && ny >= 0 && nx < n && ny < n && !cells[idx(nx, ny)].visited) {
+        options.push(d);
+      }
+    }
+    if (!options.length) { stack.pop(); continue; }
+    var dir = options[Math.floor(rng() * options.length)];
+    var next = cells[idx(cur.x + DIRS[dir].dx, cur.y + DIRS[dir].dy)];
+    cur.walls[dir] = false;
+    next.walls[DIRS[dir].opp] = false;
+    next.visited = true;
+    stack.push(next);
+  }
+  cells.forEach(function (c) { delete c.visited; });
+  return cells;
+}
+
+/* Breadth-first search; returns array of {x,y} from start to goal, or null. */
+function findPath(cells, n, start, goal) {
+  var idx = function (x, y) { return y * n + x; };
+  var prev = new Array(n * n).fill(-1);
+  var seen = new Array(n * n).fill(false);
+  var queue = [idx(start.x, start.y)];
+  seen[queue[0]] = true;
+  while (queue.length) {
+    var cur = queue.shift();
+    var cx = cur % n, cy = Math.floor(cur / n);
+    if (cx === goal.x && cy === goal.y) break;
+    for (var d = 0; d < 4; d++) {
+      if (cells[cur].walls[d]) continue;
+      var nx = cx + DIRS[d].dx, ny = cy + DIRS[d].dy;
+      if (nx < 0 || ny < 0 || nx >= n || ny >= n) continue;
+      var ni = idx(nx, ny);
+      if (!seen[ni]) { seen[ni] = true; prev[ni] = cur; queue.push(ni); }
+    }
+  }
+  var goalIdx = idx(goal.x, goal.y);
+  if (!seen[goalIdx]) return null;
+  var path = [];
+  for (var at = goalIdx; at !== -1; at = prev[at]) {
+    path.push({x: at % n, y: Math.floor(at / n)});
+  }
+  return path.reverse();
+}
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = {generateMaze: generateMaze, findPath: findPath, DIRS: DIRS};
+}
+
+/* ===== Browser game ===== */
+if (typeof document !== "undefined") {
+(function () {
+  var DIFFS = {
+    easy:   {n: 11, par: 60,  label: "سهل"},
+    medium: {n: 15, par: 105, label: "متوسط"},
+    hard:   {n: 21, par: 190, label: "صعب"}
+  };
+  var canvas = document.getElementById("game");
+  var ctx = canvas.getContext("2d");
+  var hudTime = document.getElementById("hudTime");
+  var hudMoves = document.getElementById("hudMoves");
+  var hudStars = document.getElementById("hudStars");
+  var hudBest = document.getElementById("hudBest");
+  var pauseBtn = document.getElementById("pauseBtn");
+  var hintBtn = document.getElementById("hintBtn");
+  var muteBtn = document.getElementById("muteBtn");
+  var pauseOverlay = document.getElementById("pauseOverlay");
+  var winOverlay = document.getElementById("winOverlay");
+
+  var diffKey = "medium";
+  var n = DIFFS[diffKey].n;
+  var cells = [];
+  var start = {x: 0, y: 0};
+  var goal = {x: 0, y: 0};
+  var stars = [];           // {x, y, taken, phase}
+  var starsGot = 0;
+  var player = {x: 0, y: 0};        // current cell
+  var pos = {x: 0.5, y: 0.5};       // smooth position, in cell units
+  var fromPos = {x: 0.5, y: 0.5};
+  var toPos = {x: 0.5, y: 0.5};
+  var moving = false, moveT = 0;
+  var MOVE_TIME = 0.13;             // seconds per cell
+  var queuedDir = -1, heldDir = -1;
+  var facing = 1;                   // 1 = looking right, -1 = left
+  var trail = {};                   // "x,y" -> true, visited cells
+  var moves = 0;
+  var paused = false, won = false;
+  var timerStarted = false, elapsedBase = 0, timerStart = 0, penalty = 0;
+  var hintsLeft = 3, hintPath = null, hintUntil = 0;
+  var bumpAt = 0, bumpDir = -1;
+  var sparkles = [];
+  var lastTs = 0;
+
+  /* ---------- sound (WebAudio, generated only) ---------- */
+  var audioCtx = null, muted = false;
+  try { muted = localStorage.getItem("maze-muted") === "1"; } catch (e) {}
+  function beep(freq, dur, type, vol, delay) {
+    if (muted) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      var t = audioCtx.currentTime + (delay || 0);
+      var osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.type = type || "sine";
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(vol || 0.12, t);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(t); osc.stop(t + dur + 0.02);
+    } catch (e) {}
+  }
+  function sndStep() { beep(320 + Math.random() * 60, 0.05, "triangle", 0.035); }
+  function sndBump() { beep(110, 0.09, "square", 0.05); }
+  function sndStar() { beep(880, 0.12, "sine", 0.14); beep(1318, 0.18, "sine", 0.14, 0.09); }
+  function sndHint() { beep(660, 0.12, "sine", 0.1); beep(990, 0.16, "sine", 0.1, 0.1); }
+  function sndWin() {
+    [523, 659, 784, 1046].forEach(function (f, i) { beep(f, 0.22, "triangle", 0.15, i * 0.13); });
+  }
+  function refreshMuteBtn() { muteBtn.textContent = muted ? "الصوت 🔇" : "الصوت 🔊"; }
+
+  /* ---------- helpers ---------- */
+  function fmtTime(sec) {
+    sec = Math.max(0, Math.floor(sec));
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return m + ":" + (s < 10 ? "0" : "") + s;
+  }
+  function elapsed() {
+    var e = elapsedBase + penalty;
+    if (timerStarted && !paused && !won) e += (performance.now() - timerStart) / 1000;
+    return e;
+  }
+  function bestKey() { return "maze-best-" + diffKey; }
+  function loadBest() {
+    try {
+      var v = parseFloat(localStorage.getItem(bestKey()));
+      return isFinite(v) && v > 0 ? v : null;
+    } catch (e) { return null; }
+  }
+  function refreshHud() {
+    hudTime.textContent = fmtTime(elapsed());
+    hudMoves.textContent = moves;
+    hudStars.textContent = starsGot + "/3";
+    var b = loadBest();
+    hudBest.textContent = b === null ? "—" : fmtTime(b);
+    hintBtn.textContent = "تلميح 💡 (" + hintsLeft + ")";
+    hintBtn.disabled = hintsLeft <= 0 || won;
+  }
+
+  /* ---------- new game ---------- */
+  function placeStars() {
+    stars = [];
+    // Prefer cells far from the start (by true maze distance) and spread apart.
+    var dist = {};
+    var pathCells = [];
+    var queue = [{x: start.x, y: start.y, d: 0}];
+    dist[start.x + "," + start.y] = 0;
+    while (queue.length) {
+      var cur = queue.shift();
+      pathCells.push(cur);
+      var cell = cells[cur.y * n + cur.x];
+      for (var d = 0; d < 4; d++) {
+        if (cell.walls[d]) continue;
+        var nx = cur.x + DIRS[d].dx, ny = cur.y + DIRS[d].dy;
+        var key = nx + "," + ny;
+        if (dist[key] === undefined) {
+          dist[key] = cur.d + 1;
+          queue.push({x: nx, y: ny, d: cur.d + 1});
+        }
+      }
+    }
+    var candidates = pathCells.filter(function (c) {
+      return c.d >= n * 0.9 &&
+        !(c.x === goal.x && c.y === goal.y) &&
+        !(c.x === start.x && c.y === start.y);
+    });
+    // Shuffle candidates.
+    for (var i = candidates.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = candidates[i]; candidates[i] = candidates[j]; candidates[j] = tmp;
+    }
+    var minGap = Math.max(3, Math.floor(n / 3));
+    for (var k = 0; k < candidates.length && stars.length < 3; k++) {
+      var c = candidates[k], ok = true;
+      for (var s = 0; s < stars.length; s++) {
+        if (Math.abs(stars[s].x - c.x) + Math.abs(stars[s].y - c.y) < minGap) { ok = false; break; }
+      }
+      if (ok) stars.push({x: c.x, y: c.y, taken: false, phase: Math.random() * Math.PI * 2});
+    }
+    // Fallback: fill from any far cell if spacing was too strict.
+    for (var m = 0; m < candidates.length && stars.length < 3; m++) {
+      var c2 = candidates[m];
+      var dup = stars.some(function (st) { return st.x === c2.x && st.y === c2.y; });
+      if (!dup) stars.push({x: c2.x, y: c2.y, taken: false, phase: Math.random() * Math.PI * 2});
+    }
+  }
+
+  function newGame() {
+    n = DIFFS[diffKey].n;
+    cells = generateMaze(n);
+    start = {x: 0, y: 0};
+    goal = {x: n - 1, y: n - 1};
+    player = {x: start.x, y: start.y};
+    pos = {x: start.x + 0.5, y: start.y + 0.5};
+    fromPos = {x: pos.x, y: pos.y};
+    toPos = {x: pos.x, y: pos.y};
+    moving = false; moveT = 0; queuedDir = -1; heldDir = -1; facing = 1;
+    trail = {}; trail[start.x + "," + start.y] = true;
+    moves = 0; starsGot = 0;
+    paused = false; won = false;
+    timerStarted = false; elapsedBase = 0; penalty = 0;
+    hintsLeft = 3; hintPath = null; hintUntil = 0;
+    sparkles = [];
+    placeStars();
+    pauseOverlay.classList.remove("show");
+    winOverlay.classList.remove("show");
+    pauseBtn.textContent = "إيقاف ⏸️";
+    refreshHud();
+  }
+
+  /* ---------- movement ---------- */
+  function tryMove(dir) {
+    if (paused || won || dir < 0) return;
+    if (moving) { queuedDir = dir; return; }
+    var cell = cells[player.y * n + player.x];
+    if (cell.walls[dir]) {
+      bumpAt = performance.now(); bumpDir = dir;
+      sndBump();
+      return;
+    }
+    if (!timerStarted) { timerStarted = true; timerStart = performance.now(); }
+    player = {x: player.x + DIRS[dir].dx, y: player.y + DIRS[dir].dy};
+    if (dir === 1) facing = 1;
+    if (dir === 3) facing = -1;
+    fromPos = {x: pos.x, y: pos.y};
+    toPos = {x: player.x + 0.5, y: player.y + 0.5};
+    moving = true; moveT = 0;
+    moves++;
+    sndStep();
+    refreshHud();
+  }
+  function onArrive() {
+    trail[player.x + "," + player.y] = true;
+    for (var i = 0; i < stars.length; i++) {
+      var st = stars[i];
+      if (!st.taken && st.x === player.x && st.y === player.y) {
+        st.taken = true; starsGot++;
+        sndStar();
+        for (var p = 0; p < 14; p++) {
+          sparkles.push({
+            x: pos.x, y: pos.y,
+            vx: (Math.random() - 0.5) * 3.2, vy: (Math.random() - 0.7) * 3.2,
+            life: 0.55 + Math.random() * 0.3
+          });
+        }
+        refreshHud();
+      }
+    }
+    if (player.x === goal.x && player.y === goal.y) { win(); return; }
+    var next = queuedDir >= 0 ? queuedDir : heldDir;
+    queuedDir = -1;
+    if (next >= 0) tryMove(next);
+  }
+  function win() {
+    won = true;
+    elapsedBase = elapsed() - penalty;
+    var total = elapsed();
+    sndWin();
+    var par = DIFFS[diffKey].par;
+    var rating = 1;
+    if (starsGot === 3) rating++;
+    if (total <= par) rating++;
+    var starHtml = "";
+    for (var i = 0; i < 3; i++) {
+      starHtml += i < rating ? "★" : '<span class="off">★</span>';
+    }
+    document.getElementById("winStars").innerHTML = starHtml;
+    document.getElementById("winText").textContent =
+      "خلصت متاهة الـ" + DIFFS[diffKey].label + " في " + fmtTime(total) +
+      " وبـ" + moves + " حركة، وجمعت " + starsGot + " من 3 نجوم ⭐";
+    var prevBest = loadBest();
+    var bestMsg;
+    if (prevBest === null || total < prevBest) {
+      try { localStorage.setItem(bestKey(), String(total)); } catch (e) {}
+      bestMsg = "🏆 ده أسرع وقت ليك في المستوى ده!";
+    } else {
+      bestMsg = "أفضل وقت ليك: " + fmtTime(prevBest);
+    }
+    document.getElementById("winBest").textContent = bestMsg;
+    winOverlay.classList.add("show");
+    refreshHud();
+  }
+
+  /* ---------- pause / hint ---------- */
+  function setPaused(p) {
+    if (won) return;
+    if (p === paused) return;
+    if (p) {
+      if (timerStarted) elapsedBase += (performance.now() - timerStart) / 1000;
+      paused = true;
+      pauseOverlay.classList.add("show");
+      pauseBtn.textContent = "استكمال ▶️";
+    } else {
+      paused = false;
+      if (timerStarted) timerStart = performance.now();
+      pauseOverlay.classList.remove("show");
+      pauseBtn.textContent = "إيقاف ⏸️";
+    }
+  }
+  function useHint() {
+    if (paused || won || hintsLeft <= 0) return;
+    var path = findPath(cells, n, player, goal);
+    if (!path) return;
+    hintsLeft--;
+    penalty += 5;
+    hintPath = path;
+    hintUntil = performance.now() + 2600;
+    sndHint();
+    refreshHud();
+  }
+
+  /* ---------- drawing ---------- */
+  function resize() {
+    var size = canvas.clientWidth;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(size * dpr);
+    canvas.height = Math.round(size * dpr);
+  }
+  function drawStarShape(cx, cy, r, rot) {
+    ctx.beginPath();
+    for (var i = 0; i < 10; i++) {
+      var rad = i % 2 === 0 ? r : r * 0.45;
+      var a = rot + (i * Math.PI) / 5 - Math.PI / 2;
+      var px = cx + Math.cos(a) * rad, py = cy + Math.sin(a) * rad;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+  }
+  function drawPotato(cx, cy, r, now) {
+    var wob = moving ? Math.sin(now / 55) * 0.09 : Math.sin(now / 420) * 0.03;
+    var squash = moving ? 1 + Math.abs(Math.sin(now / 55)) * 0.08 : 1;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(wob);
+    ctx.scale(facing, 1);
+    // shadow
+    ctx.fillStyle = "rgba(0,0,0,.35)";
+    ctx.beginPath(); ctx.ellipse(0, r * 0.85, r * 0.8, r * 0.28, 0, 0, Math.PI * 2); ctx.fill();
+    // body
+    var grad = ctx.createRadialGradient(-r * 0.35, -r * 0.45, r * 0.2, 0, 0, r * 1.25);
+    grad.addColorStop(0, "#f2c879");
+    grad.addColorStop(0.65, "#dda14e");
+    grad.addColorStop(1, "#b97c2e");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, r * 0.92, r * squash, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(90,55,10,.55)";
+    ctx.lineWidth = Math.max(1.5, r * 0.09);
+    ctx.stroke();
+    // spots
+    ctx.fillStyle = "rgba(146,94,32,.55)";
+    [[-0.5, 0.35, 0.13], [0.45, 0.55, 0.11], [-0.62, -0.25, 0.1], [0.15, -0.68, 0.09]].forEach(function (s) {
+      ctx.beginPath();
+      ctx.ellipse(s[0] * r, s[1] * r, s[2] * r, s[2] * r * 0.75, 0.5, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    // sprout
+    ctx.strokeStyle = "#5da85a";
+    ctx.lineWidth = Math.max(2, r * 0.14);
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(0, -r * 0.95);
+    ctx.quadraticCurveTo(r * 0.12, -r * 1.3, r * 0.42, -r * 1.32);
+    ctx.stroke();
+    ctx.fillStyle = "#74c46e";
+    ctx.beginPath();
+    ctx.ellipse(r * 0.48, -r * 1.32, r * 0.3, r * 0.16, -0.5, 0, Math.PI * 2);
+    ctx.fill();
+    // eyes
+    var look = moving ? r * 0.1 : 0;
+    [-0.3, 0.3].forEach(function (ex) {
+      ctx.fillStyle = "#fff";
+      ctx.beginPath(); ctx.ellipse(ex * r, -r * 0.18, r * 0.19, r * 0.23, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#2b1c08";
+      ctx.beginPath(); ctx.arc(ex * r + look, -r * 0.16, r * 0.1, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fff";
+      ctx.beginPath(); ctx.arc(ex * r + look + r * 0.035, -r * 0.2, r * 0.035, 0, Math.PI * 2); ctx.fill();
+    });
+    // cheeks + smile
+    ctx.fillStyle = "rgba(255,120,120,.5)";
+    [-0.58, 0.58].forEach(function (ex) {
+      ctx.beginPath(); ctx.ellipse(ex * r, r * 0.22, r * 0.17, r * 0.11, 0, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.strokeStyle = "#6b4210";
+    ctx.lineWidth = Math.max(1.8, r * 0.1);
+    ctx.beginPath();
+    ctx.arc(0, r * 0.18, r * 0.3, Math.PI * 0.15, Math.PI * 0.85);
+    ctx.stroke();
+    ctx.restore();
+  }
+  function draw(now) {
+    var size = canvas.clientWidth;
+    if (!size) return;
+    var dpr = canvas.width / size;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var pad = Math.max(8, size * 0.022);
+    var board = size - pad * 2;
+    var cell = board / n;
+    var ox = pad, oy = pad;
+
+    ctx.clearRect(0, 0, size, size);
+    // floor
+    var floorGrad = ctx.createLinearGradient(0, 0, size, size);
+    floorGrad.addColorStop(0, "#171d3d");
+    floorGrad.addColorStop(1, "#10142c");
+    ctx.fillStyle = floorGrad;
+    ctx.fillRect(0, 0, size, size);
+
+    // checker + trail + start/goal tint
+    for (var y = 0; y < n; y++) {
+      for (var x = 0; x < n; x++) {
+        if ((x + y) % 2 === 0) {
+          ctx.fillStyle = "rgba(255,255,255,.028)";
+          ctx.fillRect(ox + x * cell, oy + y * cell, cell, cell);
+        }
+        if (trail[x + "," + y]) {
+          ctx.fillStyle = "rgba(255,176,32,.14)";
+          ctx.beginPath();
+          ctx.arc(ox + (x + 0.5) * cell, oy + (y + 0.5) * cell, cell * 0.13, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+    ctx.fillStyle = "rgba(94,234,160,.16)";
+    ctx.fillRect(ox + goal.x * cell + 1, oy + goal.y * cell + 1, cell - 2, cell - 2);
+    ctx.fillStyle = "rgba(91,108,255,.18)";
+    ctx.fillRect(ox + start.x * cell + 1, oy + start.y * cell + 1, cell - 2, cell - 2);
+
+    // hint path
+    if (hintPath && now < hintUntil) {
+      var fade = Math.min(1, (hintUntil - now) / 600);
+      ctx.strokeStyle = "rgba(94,234,255," + (0.85 * fade) + ")";
+      ctx.lineWidth = Math.max(3, cell * 0.2);
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.setLineDash([cell * 0.34, cell * 0.26]);
+      ctx.beginPath();
+      hintPath.forEach(function (p, i) {
+        var px = ox + (p.x + 0.5) * cell, py = oy + (p.y + 0.5) * cell;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // stars
+    stars.forEach(function (st) {
+      if (st.taken) return;
+      var bob = Math.sin(now / 380 + st.phase) * cell * 0.06;
+      var cx = ox + (st.x + 0.5) * cell, cy = oy + (st.y + 0.5) * cell + bob;
+      ctx.fillStyle = "rgba(255,210,63,.22)";
+      ctx.beginPath(); ctx.arc(cx, cy, cell * 0.4, 0, Math.PI * 2); ctx.fill();
+      drawStarShape(cx, cy, cell * 0.33, Math.sin(now / 600 + st.phase) * 0.25);
+      ctx.fillStyle = "#ffd23f";
+      ctx.fill();
+      ctx.strokeStyle = "#c9930a";
+      ctx.lineWidth = Math.max(1, cell * 0.045);
+      ctx.stroke();
+    });
+
+    // exit flag
+    var fx = ox + (goal.x + 0.5) * cell, fy = oy + (goal.y + 0.5) * cell;
+    var wave = Math.sin(now / 240) * cell * 0.05;
+    ctx.strokeStyle = "#e8ecff";
+    ctx.lineWidth = Math.max(2, cell * 0.09);
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(fx - cell * 0.12, fy + cell * 0.34);
+    ctx.lineTo(fx - cell * 0.12, fy - cell * 0.36);
+    ctx.stroke();
+    ctx.fillStyle = "#2ee06f";
+    ctx.beginPath();
+    ctx.moveTo(fx - cell * 0.12, fy - cell * 0.36);
+    ctx.quadraticCurveTo(fx + cell * 0.16, fy - cell * 0.34 + wave, fx + cell * 0.4, fy - cell * 0.24 + wave);
+    ctx.quadraticCurveTo(fx + cell * 0.16, fy - cell * 0.12 + wave, fx - cell * 0.12, fy - cell * 0.08);
+    ctx.closePath();
+    ctx.fill();
+
+    // walls (drawn once per edge: north & west of each cell, plus outer border)
+    ctx.strokeStyle = "#7d8bff";
+    ctx.lineWidth = Math.max(2.5, cell * 0.13);
+    ctx.lineCap = "round";
+    ctx.shadowColor = "rgba(91,108,255,.55)";
+    ctx.shadowBlur = Math.max(4, cell * 0.22);
+    ctx.beginPath();
+    for (var wy = 0; wy < n; wy++) {
+      for (var wx = 0; wx < n; wx++) {
+        var c = cells[wy * n + wx];
+        var x0 = ox + wx * cell, y0 = oy + wy * cell;
+        if (c.walls[0]) { ctx.moveTo(x0, y0); ctx.lineTo(x0 + cell, y0); }
+        if (c.walls[3]) { ctx.moveTo(x0, y0); ctx.lineTo(x0, y0 + cell); }
+        if (wy === n - 1 && c.walls[2]) { ctx.moveTo(x0, y0 + cell); ctx.lineTo(x0 + cell, y0 + cell); }
+        if (wx === n - 1 && c.walls[1]) { ctx.moveTo(x0 + cell, y0); ctx.lineTo(x0 + cell, y0 + cell); }
+      }
+    }
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // sparkles
+    sparkles.forEach(function (sp) {
+      ctx.fillStyle = "rgba(255,210,63," + Math.max(0, Math.min(1, sp.life * 1.8)) + ")";
+      drawStarShape(ox + sp.x * cell, oy + sp.y * cell, cell * 0.13, sp.life * 6);
+      ctx.fill();
+    });
+
+    // potato (with a little bump shake when hitting a wall)
+    var bumpOff = {x: 0, y: 0};
+    var sinceBump = now - bumpAt;
+    if (sinceBump < 160 && bumpDir >= 0) {
+      var amt = Math.sin((sinceBump / 160) * Math.PI) * 0.09;
+      bumpOff.x = DIRS[bumpDir].dx * amt;
+      bumpOff.y = DIRS[bumpDir].dy * amt;
+    }
+    drawPotato(
+      ox + (pos.x + bumpOff.x) * cell,
+      oy + (pos.y + bumpOff.y) * cell,
+      cell * 0.37,
+      now
+    );
+  }
+
+  /* ---------- main loop ---------- */
+  function frame(ts) {
+    var dt = Math.min(0.05, lastTs ? (ts - lastTs) / 1000 : 0.016);
+    lastTs = ts;
+    if (!paused) {
+      if (moving) {
+        moveT += dt / MOVE_TIME;
+        var t = Math.min(1, moveT);
+        var e = t * t * (3 - 2 * t); // smoothstep
+        pos.x = fromPos.x + (toPos.x - fromPos.x) * e;
+        pos.y = fromPos.y + (toPos.y - fromPos.y) * e;
+        if (t >= 1) {
+          moving = false;
+          pos.x = toPos.x; pos.y = toPos.y;
+          onArrive();
+        }
+      }
+      sparkles = sparkles.filter(function (sp) {
+        sp.x += sp.vx * dt; sp.y += sp.vy * dt;
+        sp.vy += 4.5 * dt; sp.life -= dt;
+        return sp.life > 0;
+      });
+      if (timerStarted && !won) hudTime.textContent = fmtTime(elapsed());
+    }
+    draw(ts);
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- input ---------- */
+  var KEY_DIRS = {
+    ArrowUp: 0, KeyW: 0,
+    ArrowRight: 1, KeyD: 1,
+    ArrowDown: 2, KeyS: 2,
+    ArrowLeft: 3, KeyA: 3
+  };
+  document.addEventListener("keydown", function (e) {
+    if (e.code === "Space" || e.code.indexOf("Arrow") === 0) e.preventDefault();
+    if (e.code === "KeyP" || e.code === "Escape") { setPaused(!paused); return; }
+    if (e.code === "KeyR") { newGame(); return; }
+    if (e.code === "KeyH") { useHint(); return; }
+    if (e.code === "KeyM") { toggleMute(); return; }
+    var dir = KEY_DIRS[e.code];
+    if (dir !== undefined) {
+      heldDir = dir;
+      if (!e.repeat) tryMove(dir);
+      else if (!moving) tryMove(dir);
+    }
+  });
+  document.addEventListener("keyup", function (e) {
+    var dir = KEY_DIRS[e.code];
+    if (dir !== undefined && heldDir === dir) heldDir = -1;
+  });
+
+  // Swipe on canvas
+  var touchStart = null;
+  canvas.addEventListener("pointerdown", function (e) {
+    touchStart = {x: e.clientX, y: e.clientY};
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener("pointermove", function (e) {
+    if (!touchStart) return;
+    var dx = e.clientX - touchStart.x, dy = e.clientY - touchStart.y;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+    var dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0);
+    tryMove(dir);
+    touchStart = {x: e.clientX, y: e.clientY}; // allow continuous swiping
+  });
+  ["pointerup", "pointercancel"].forEach(function (ev) {
+    canvas.addEventListener(ev, function () { touchStart = null; });
+  });
+  canvas.addEventListener("touchmove", function (e) { e.preventDefault(); }, {passive: false});
+
+  // D-pad (press & hold to keep moving)
+  document.querySelectorAll("#dpad button").forEach(function (btn) {
+    var dir = parseInt(btn.getAttribute("data-dir"), 10);
+    btn.addEventListener("pointerdown", function (e) {
+      e.preventDefault();
+      btn.classList.add("held");
+      heldDir = dir;
+      tryMove(dir);
+    });
+    ["pointerup", "pointerleave", "pointercancel"].forEach(function (ev) {
+      btn.addEventListener(ev, function () {
+        btn.classList.remove("held");
+        if (heldDir === dir) heldDir = -1;
+      });
+    });
+    btn.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  });
+
+  /* ---------- buttons ---------- */
+  function toggleMute() {
+    muted = !muted;
+    try { localStorage.setItem("maze-muted", muted ? "1" : "0"); } catch (e) {}
+    refreshMuteBtn();
+    if (!muted) sndHint();
+  }
+  document.getElementById("newBtn").addEventListener("click", newGame);
+  document.getElementById("againBtn").addEventListener("click", newGame);
+  document.getElementById("resumeBtn").addEventListener("click", function () { setPaused(false); });
+  pauseBtn.addEventListener("click", function () { setPaused(!paused); });
+  hintBtn.addEventListener("click", useHint);
+  muteBtn.addEventListener("click", toggleMute);
+  document.querySelectorAll("#diffs button").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      diffKey = btn.getAttribute("data-diff");
+      document.querySelectorAll("#diffs button").forEach(function (b) {
+        b.classList.toggle("active", b === btn);
+      });
+      newGame();
+    });
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden && timerStarted && !won) setPaused(true);
+  });
+  window.addEventListener("resize", resize);
+  window.addEventListener("orientationchange", function () { setTimeout(resize, 60); });
+
+  refreshMuteBtn();
+  newGame();
+  resize();
+  requestAnimationFrame(frame);
+})();
+}
+</script>
+</body>
+</html>

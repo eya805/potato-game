@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>برج البطاطس 🥔</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+    background: radial-gradient(1200px 700px at 50% -10%, #2b2140 0%, #171126 55%, #100b1e 100%);
+    color: #fff7e8;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px 12px 20px;
+    overflow-x: hidden;
+    touch-action: manipulation;
+  }
+  header {
+    width: min(560px, 100%);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .back {
+    color: #ffd98a;
+    text-decoration: none;
+    font-weight: 700;
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(255,217,138,.35);
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+  .back:active { transform: scale(.97); }
+  h1 {
+    font-size: clamp(24px, 6vw, 34px);
+    margin: 0;
+    text-align: center;
+    text-shadow: 0 3px 0 rgba(0,0,0,.35);
+    letter-spacing: .2px;
+  }
+  .controls { display: flex; gap: 8px; }
+  .icon-btn {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,.25);
+    background: rgba(255,255,255,.08);
+    color: #fff;
+    font-size: 19px;
+    cursor: pointer;
+    display: grid; place-items: center;
+    padding: 0;
+  }
+  .icon-btn:active { transform: scale(.94); }
+  .hud {
+    width: min(560px, 100%);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 6px 0 10px;
+  }
+  .stat {
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 16px;
+    padding: 8px 6px;
+    text-align: center;
+  }
+  .stat .label { font-size: 13px; color: #cfc3ec; }
+  .stat .value { font-size: 24px; font-weight: 900; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .stage {
+    position: relative;
+    width: min(560px, 100%);
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: min(66dvh, 620px);
+    min-height: 420px;
+    border-radius: 22px;
+    border: 1px solid rgba(255,255,255,.16);
+    box-shadow: 0 18px 50px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.04);
+    background: linear-gradient(#241a3f, #171126);
+    touch-action: none;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .overlay {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 12px;
+    text-align: center;
+    padding: 24px;
+    background: rgba(13, 8, 28, .72);
+    backdrop-filter: blur(3px);
+    border-radius: 22px;
+    z-index: 3;
+  }
+  .overlay[hidden] { display: none; }
+  .overlay .big { font-size: clamp(28px, 8vw, 42px); font-weight: 900; margin: 0; }
+  .overlay p { margin: 0; color: #e9defc; font-size: 17px; line-height: 1.7; max-width: 420px; }
+  .overlay .final { font-size: 20px; color: #ffd98a; font-weight: 800; }
+  .primary {
+    border: 0;
+    background: linear-gradient(180deg, #ffcf5c, #f59e2e);
+    color: #4a2a00;
+    font-size: 20px;
+    font-weight: 900;
+    padding: 14px 34px;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 8px 0 #b96a12, 0 16px 30px rgba(0,0,0,.35);
+    font-family: inherit;
+  }
+  .primary:active { transform: translateY(5px); box-shadow: 0 3px 0 #b96a12; }
+  .hint {
+    width: min(560px, 100%);
+    color: #cfc3ec;
+    font-size: 15px;
+    line-height: 1.8;
+    text-align: center;
+    margin: 12px 0 0;
+  }
+  .hint b { color: #ffd98a; }
+  kbd {
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.25);
+    border-bottom-width: 3px;
+    border-radius: 6px;
+    padding: 0 7px;
+    font-family: inherit;
+    font-size: 13px;
+  }
+  @media (max-width: 420px) {
+    .stat .value { font-size: 20px; }
+    canvas { min-height: 400px; }
+    .back { padding: 7px 10px; font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="back" href="../index.html">→ كل الألعاب</a>
+  <h1>🥔 برج البطاطس</h1>
+  <div class="controls">
+    <button class="icon-btn" id="pauseBtn" type="button" aria-label="إيقاف مؤقت" title="إيقاف مؤقت (P)">⏸️</button>
+    <button class="icon-btn" id="restartBtn" type="button" aria-label="ابدأ من جديد" title="من جديد (R)">↻</button>
+    <button class="icon-btn" id="muteBtn" type="button" aria-label="كتم الصوت" title="الصوت (M)">🔊</button>
+  </div>
+</header>
+
+<div class="hud" aria-live="polite">
+  <div class="stat"><div class="label">النقاط ⭐</div><div class="value" id="scoreVal">0</div></div>
+  <div class="stat"><div class="label">الارتفاع 🗼</div><div class="value" id="heightVal">0</div></div>
+  <div class="stat"><div class="label">الأفضل 🏆</div><div class="value" id="bestVal">0</div></div>
+</div>
+
+<div class="stage">
+  <canvas id="game" aria-label="لعبة برج البطاطس"></canvas>
+
+  <div class="overlay" id="startOverlay">
+    <p class="big">ابنِ أعلى برج بطاطس! 🥔</p>
+    <p>البطاطساية بتتحرك يمين وشمال فوق البرج. دوس في الوقت الصح عشان تنزّلها، والجزء الزيادة هيتقطع ويقع. كل ما تعلى، السرعة تزيد!</p>
+    <button class="primary" id="startBtn" type="button">يلا نلعب ▶</button>
+  </div>
+
+  <div class="overlay" id="pauseOverlay" hidden>
+    <p class="big">استراحة ☕</p>
+    <p>البرج مستنيك… متخافش، مش هيقع لوحده.</p>
+    <button class="primary" id="resumeBtn" type="button">كمّل لعب ▶</button>
+  </div>
+
+  <div class="overlay" id="overOverlay" hidden>
+    <p class="big">البرج وقع! 💥</p>
+    <p class="final" id="finalText"></p>
+    <p id="overText"></p>
+    <button class="primary" id="againBtn" type="button">العب تاني ↻</button>
+  </div>
+</div>
+
+<p class="hint">
+  <b>إزاي تلعب؟</b> دوس على الشاشة أو اضغط <kbd>مسافة</kbd> عشان تنزّل البطاطساية.
+  لو نزلتها مظبوطة على اللي تحتها بالمللي هتاخد <b>بونص ⭐</b> والبطاطساية تكبر حتة صغيرة.
+  <kbd>P</kbd> إيقاف · <kbd>R</kbd> من جديد · <kbd>M</kbd> كتم الصوت
+</p>
+
+<script>
+(function () {
+  "use strict";
+
+  var canvas = document.getElementById("game");
+  var ctx = canvas.getContext("2d");
+  var scoreVal = document.getElementById("scoreVal");
+  var heightVal = document.getElementById("heightVal");
+  var bestVal = document.getElementById("bestVal");
+  var startOverlay = document.getElementById("startOverlay");
+  var pauseOverlay = document.getElementById("pauseOverlay");
+  var overOverlay = document.getElementById("overOverlay");
+  var finalText = document.getElementById("finalText");
+  var overText = document.getElementById("overText");
+  var pauseBtn = document.getElementById("pauseBtn");
+  var muteBtn = document.getElementById("muteBtn");
+
+  var BLOCK_H = 36;
+  var PERFECT_TOL = 7;
+  var BEST_KEY = "potato-stack-best";
+  var MUTE_KEY = "potato-stack-muted";
+
+  var W = 0, H = 0, prevW = 0;
+  var state = "ready"; // ready | playing | paused | falling | over
+  var stack = [];        // {x, w, hue, perfect}
+  var current = null;    // {x, w, dir, hue}
+  var debris = [];       // falling trimmed pieces {x, y, w, vy, vx, rot, vr, hue}
+  var particles = [];    // sparkles {x, y, vx, vy, life, maxLife, color, size}
+  var floaters = [];     // floating texts {x, y, text, life, color}
+  var cameraY = 0, cameraTarget = 0;
+  var score = 0, combo = 0, best = 0, muted = false;
+  var shake = 0;
+  var lastTime = 0;
+  var stars = [];
+
+  function storeGet(key) {
+    try { return window.localStorage.getItem(key); } catch (e) { return null; }
+  }
+  function storeSet(key, val) {
+    try { window.localStorage.setItem(key, val); } catch (e) { /* private mode etc. */ }
+  }
+
+  best = parseInt(storeGet(BEST_KEY) || "0", 10) || 0;
+  muted = storeGet(MUTE_KEY) === "1";
+  bestVal.textContent = best;
+  muteBtn.textContent = muted ? "🔇" : "🔊";
+
+  /* ---------------- sound (WebAudio, generated) ---------------- */
+  var audioCtx = null;
+  function ensureAudio() {
+    if (muted) return null;
+    try {
+      if (!audioCtx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    } catch (e) { return null; }
+  }
+  function tone(freq, dur, type, vol, delay, slideTo) {
+    var ac = ensureAudio();
+    if (!ac) return;
+    var t = ac.currentTime + (delay || 0);
+    var osc = ac.createOscillator();
+    var gain = ac.createGain();
+    osc.type = type || "sine";
+    osc.frequency.setValueAtTime(freq, t);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), t + dur);
+    gain.gain.setValueAtTime(vol || 0.15, t);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(gain); gain.connect(ac.destination);
+    osc.start(t); osc.stop(t + dur + 0.02);
+  }
+  function sfx(name) {
+    if (muted) return;
+    if (name === "drop") { tone(180, 0.14, "sine", 0.22, 0, 70); tone(90, 0.1, "triangle", 0.12); }
+    else if (name === "trim") { tone(320, 0.12, "square", 0.06, 0, 140); tone(150, 0.16, "sine", 0.18, 0.02, 65); }
+    else if (name === "perfect") {
+      var base = 523 + Math.min(combo, 8) * 40;
+      tone(base, 0.12, "sine", 0.16);
+      tone(base * 1.25, 0.12, "sine", 0.16, 0.07);
+      tone(base * 1.5, 0.2, "sine", 0.18, 0.14);
+    }
+    else if (name === "over") {
+      tone(392, 0.22, "triangle", 0.16);
+      tone(311, 0.22, "triangle", 0.16, 0.18);
+      tone(233, 0.45, "triangle", 0.18, 0.36, 110);
+    }
+    else if (name === "click") { tone(660, 0.06, "sine", 0.1); }
+  }
+
+  /* ---------------- sizing ---------------- */
+  function resize() {
+    var rect = canvas.getBoundingClientRect();
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    prevW = W;
+    W = Math.max(280, rect.width);
+    H = Math.max(360, rect.height);
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (prevW && prevW !== W) {
+      var shift = (W - prevW) / 2;
+      stack.forEach(function (b) { b.x += shift; });
+      if (current) current.x = clamp(current.x + shift, 4, Math.max(4, W - current.w - 4));
+      debris.forEach(function (d) { d.x += shift; });
+    }
+    makeStars();
+  }
+  function makeStars() {
+    stars = [];
+    var seed = 1234567;
+    function rnd() { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
+    for (var i = 0; i < 70; i++) {
+      stars.push({ x: rnd(), y: rnd(), r: 0.8 + rnd() * 1.8, tw: rnd() * Math.PI * 2 });
+    }
+  }
+  function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+
+  /* ---------------- game setup ---------------- */
+  function initialWidth() { return clamp(W * 0.44, 120, 210); }
+
+  function reset() {
+    var w = initialWidth();
+    stack = [{ x: (W - w) / 2, w: w, hue: 38, perfect: false }];
+    debris = []; particles = []; floaters = [];
+    score = 0; combo = 0; shake = 0;
+    cameraY = 0; cameraTarget = 0;
+    spawnCurrent(w);
+    updateHud();
+  }
+
+  function spawnCurrent(w) {
+    var fromLeft = stack.length % 2 === 1;
+    current = {
+      x: fromLeft ? 4 : Math.max(4, W - w - 4),
+      w: w,
+      dir: fromLeft ? 1 : -1,
+      hue: 30 + (stack.length * 7) % 22
+    };
+  }
+
+  function speed() {
+    // px/sec — gentle at first, spicy later
+    return Math.min(150 + stack.length * 13, 560);
+  }
+
+  function updateHud() {
+    scoreVal.textContent = score;
+    heightVal.textContent = Math.max(0, stack.length - 1);
+    bestVal.textContent = best;
+  }
+
+  function startGame() {
+    reset();
+    state = "playing";
+    startOverlay.hidden = true;
+    overOverlay.hidden = true;
+    pauseOverlay.hidden = true;
+    pauseBtn.textContent = "⏸️";
+    sfx("click");
+  }
+
+  function togglePause(force) {
+    if (state !== "playing" && state !== "paused") return;
+    var toPause = typeof force === "boolean" ? force : state === "playing";
+    state = toPause ? "paused" : "playing";
+    pauseOverlay.hidden = !toPause;
+    pauseBtn.textContent = toPause ? "▶️" : "⏸️";
+  }
+
+  function gameOver() {
+    state = "over";
+    sfx("over");
+    var height = Math.max(0, stack.length - 1);
+    var isRecord = score > best;
+    if (isRecord) { best = score; storeSet(BEST_KEY, String(best)); }
+    updateHud();
+    finalText.textContent = "النقاط: " + score + " ⭐ · الارتفاع: " + height + " 🥔";
+    overText.textContent = isRecord
+      ? "رقم قياسي جديد! إنت رسميًا مهندس بطاطس 🏆"
+      : (height >= 15 ? "برج محترم! حاول تكسّر الرقم القياسي (" + best + ") المرة الجاية."
+        : height >= 7 ? "مش وحش خالص! ركّز في التوقيت وهتعلى أكتر."
+        : "البرج كان قصير حبتين… دوس في الوقت الصح وهتظبط معاك!");
+    window.setTimeout(function () {
+      if (state === "over") overOverlay.hidden = false;
+    }, 650);
+  }
+
+  /* ---------------- core action ---------------- */
+  function drop() {
+    if (state === "ready") { startGame(); return; }
+    if (state === "over") { if (!overOverlay.hidden) startGame(); return; }
+    if (state !== "playing" || !current) return;
+
+    var top = stack[stack.length - 1];
+    var left = Math.max(current.x, top.x);
+    var right = Math.min(current.x + current.w, top.x + top.w);
+    var overlap = right - left;
+    var level = stack.length; // world level of the new block
+    var worldY = level * BLOCK_H;
+
+    if (overlap <= 0) {
+      // total miss — the whole potato tumbles down
+      debris.push({
+        x: current.x, y: worldY, w: current.w,
+        vx: current.dir * 60, vy: 0,
+        rot: 0, vr: current.dir * 2.4, hue: current.hue
+      });
+      current = null;
+      shake = 10;
+      state = "falling";
+      window.setTimeout(gameOver, 700);
+      return;
+    }
+
+    var diff = current.x - top.x;
+    var isPerfect = Math.abs(diff) <= PERFECT_TOL && Math.abs(current.w - top.w) <= PERFECT_TOL + 4;
+
+    if (isPerfect) {
+      combo++;
+      var grown = Math.min(current.w + 6, initialWidth());
+      var newX = clamp(top.x - (grown - top.w) / 2, 4, Math.max(4, W - grown - 4));
+      stack.push({ x: newX, w: grown, hue: current.hue, perfect: true });
+      var bonus = 2 + combo; // 1 for the block + growing perfect bonus
+      score += bonus;
+      addFloater(newX + grown / 2, worldY + BLOCK_H + 14,
+        combo > 1 ? "مظبوطة ×" + combo + "! +" + bonus + " ⭐" : "مظبوطة! +" + bonus + " ⭐", "#ffd98a");
+      burst(newX + grown / 2, worldY + BLOCK_H / 2, "#ffd98a", 16 + combo * 3);
+      sfx("perfect");
+      spawnCurrent(grown);
+    } else {
+      combo = 0;
+      // trimmed overhang falls away
+      if (current.x < top.x) {
+        debris.push({ x: current.x, y: worldY, w: top.x - current.x, vx: -70, vy: 0, rot: 0, vr: -2.2, hue: current.hue });
+      } else if (current.x + current.w > top.x + top.w) {
+        debris.push({ x: top.x + top.w, y: worldY, w: current.x + current.w - (top.x + top.w), vx: 70, vy: 0, rot: 0, vr: 2.2, hue: current.hue });
+      }
+      stack.push({ x: left, w: overlap, hue: current.hue, perfect: false });
+      score += 1;
+      if (overlap < 34) addFloater(left + overlap / 2, worldY + BLOCK_H + 14, "على الحافة! 😬", "#ffb3a7");
+      sfx(overlap < current.w - 2 ? "trim" : "drop");
+      spawnCurrent(overlap);
+    }
+
+    // camera follows once the tower gets tall
+    var topWorldY = stack.length * BLOCK_H;
+    cameraTarget = Math.max(0, topWorldY - H * 0.52);
+    updateHud();
+  }
+
+  function burst(x, y, color, n) {
+    for (var i = 0; i < n; i++) {
+      var a = Math.random() * Math.PI * 2;
+      var sp = 40 + Math.random() * 150;
+      particles.push({
+        x: x, y: y,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp + 60,
+        life: 0, maxLife: 0.55 + Math.random() * 0.45,
+        color: color, size: 2 + Math.random() * 3
+      });
+    }
+  }
+  function addFloater(x, y, text, color) {
+    floaters.push({ x: x, y: y, text: text, color: color, life: 0 });
+  }
+
+  /* ---------------- update ---------------- */
+  function update(dt) {
+    cameraY += (cameraTarget - cameraY) * Math.min(1, dt * 5);
+    if (shake > 0) shake = Math.max(0, shake - dt * 26);
+
+    if (state === "playing" && current) {
+      current.x += current.dir * speed() * dt;
+      var maxX = Math.max(4, W - current.w - 4);
+      if (current.x >= maxX) { current.x = maxX; current.dir = -1; }
+      if (current.x <= 4) { current.x = 4; current.dir = 1; }
+    }
+
+    debris = debris.filter(function (d) {
+      d.vy -= 1500 * dt;
+      d.y += d.vy * dt;
+      d.x += d.vx * dt;
+      d.rot += d.vr * dt;
+      return d.y > cameraY - H;
+    });
+    particles = particles.filter(function (p) {
+      p.life += dt;
+      p.vy -= 320 * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      return p.life < p.maxLife;
+    });
+    floaters = floaters.filter(function (f) {
+      f.life += dt;
+      f.y += 42 * dt;
+      return f.life < 1.25;
+    });
+  }
+
+  /* ---------------- drawing ---------------- */
+  function worldToScreenY(worldY) {
+    return H - 56 - (worldY - cameraY);
+  }
+
+  function roundRectPath(x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.arcTo(x + w, y, x + w, y + r, r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+    ctx.lineTo(x + r, y + h);
+    ctx.arcTo(x, y + h, x, y + h - r, r);
+    ctx.lineTo(x, y + r);
+    ctx.arcTo(x, y, x + r, y, r);
+    ctx.closePath();
+  }
+
+  function drawPotato(x, yTop, w, hue, opts) {
+    opts = opts || {};
+    var h = BLOCK_H;
+    ctx.save();
+    if (opts.rot) {
+      ctx.translate(x + w / 2, yTop + h / 2);
+      ctx.rotate(opts.rot);
+      ctx.translate(-(x + w / 2), -(yTop + h / 2));
+    }
+    if (opts.glow) {
+      ctx.shadowColor = "rgba(255, 205, 80, .95)";
+      ctx.shadowBlur = 22;
+    }
+    var grad = ctx.createLinearGradient(x, yTop, x, yTop + h);
+    grad.addColorStop(0, "hsl(" + hue + ", 72%, 66%)");
+    grad.addColorStop(0.55, "hsl(" + hue + ", 68%, 55%)");
+    grad.addColorStop(1, "hsl(" + (hue - 6) + ", 62%, 42%)");
+    roundRectPath(x, yTop, w, h, Math.min(17, w / 2));
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "hsla(" + (hue - 10) + ", 55%, 30%, .65)";
+    ctx.stroke();
+
+    // clip details inside the potato body
+    roundRectPath(x, yTop, w, h, Math.min(17, w / 2));
+    ctx.clip();
+
+    // spots (deterministic per width/level so they don't jitter)
+    ctx.fillStyle = "hsla(" + (hue - 8) + ", 55%, 38%, .5)";
+    var seed = Math.round(w * 3 + (opts.seed || 0) * 97);
+    for (var i = 0; i < 5; i++) {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      var sx = x + 8 + (seed % 1000) / 1000 * Math.max(1, w - 16);
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      var sy = yTop + 6 + (seed % 1000) / 1000 * (h - 12);
+      ctx.beginPath();
+      ctx.ellipse(sx, sy, 3.4, 2.2, 0.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // shine
+    ctx.fillStyle = "rgba(255,255,255,.28)";
+    ctx.beginPath();
+    ctx.ellipse(x + w * 0.3, yTop + 8, Math.min(w * 0.22, 34), 5, -0.15, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (w >= 44) {
+      var cx = x + w / 2, cy = yTop + h / 2;
+      // blush
+      ctx.fillStyle = "rgba(255, 120, 120, .45)";
+      ctx.beginPath(); ctx.ellipse(cx - 17, cy + 5, 6, 3.6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(cx + 17, cy + 5, 6, 3.6, 0, 0, Math.PI * 2); ctx.fill();
+      // eyes
+      ctx.fillStyle = "#3a2410";
+      if (opts.dizzy) {
+        ctx.strokeStyle = "#3a2410"; ctx.lineWidth = 2.4; ctx.lineCap = "round";
+        [-9, 9].forEach(function (dx) {
+          ctx.beginPath();
+          ctx.moveTo(cx + dx - 3.5, cy - 6); ctx.lineTo(cx + dx + 3.5, cy + 1);
+          ctx.moveTo(cx + dx + 3.5, cy - 6); ctx.lineTo(cx + dx - 3.5, cy + 1);
+          ctx.stroke();
+        });
+      } else {
+        ctx.beginPath(); ctx.ellipse(cx - 9, cy - 3, 3.2, 4.4, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(cx + 9, cy - 3, 3.2, 4.4, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fff";
+        ctx.beginPath(); ctx.arc(cx - 10, cy - 5, 1.2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(cx + 8, cy - 5, 1.2, 0, Math.PI * 2); ctx.fill();
+      }
+      // mouth
+      ctx.strokeStyle = "#3a2410";
+      ctx.lineWidth = 2.4; ctx.lineCap = "round";
+      ctx.beginPath();
+      if (opts.dizzy) ctx.arc(cx, cy + 10, 5, Math.PI * 1.15, Math.PI * 1.85);
+      else ctx.arc(cx, cy + 3, 6, Math.PI * 0.15, Math.PI * 0.85);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function draw(now) {
+    ctx.clearRect(0, 0, W, H);
+
+    // sky
+    var sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, "#2b1f4d");
+    sky.addColorStop(0.6, "#1d1438");
+    sky.addColorStop(1, "#150e2a");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    // stars (parallax with camera)
+    stars.forEach(function (s) {
+      var sy = ((s.y * H + cameraY * 0.25) % H + H) % H;
+      var a = 0.35 + 0.4 * (0.5 + 0.5 * Math.sin(now / 700 + s.tw));
+      ctx.fillStyle = "rgba(255,240,200," + a.toFixed(3) + ")";
+      ctx.beginPath(); ctx.arc(s.x * W, sy, s.r, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // moon
+    ctx.fillStyle = "#ffe9b0";
+    ctx.beginPath(); ctx.arc(W - 52, 54, 24, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#2b1f4d";
+    ctx.beginPath(); ctx.arc(W - 63, 47, 20, 0, Math.PI * 2); ctx.fill();
+
+    ctx.save();
+    if (shake > 0) {
+      ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+    }
+
+    // ground / plate
+    var groundY = worldToScreenY(0);
+    if (groundY < H + 60) {
+      ctx.fillStyle = "#241743";
+      ctx.fillRect(0, groundY, W, H - groundY + 4);
+      ctx.fillStyle = "rgba(255,217,138,.5)";
+      ctx.fillRect(0, groundY, W, 3);
+      // serving plate under the tower
+      var base = stack[0];
+      if (base) {
+        ctx.fillStyle = "#e8e2f5";
+        ctx.beginPath();
+        ctx.ellipse(base.x + base.w / 2, groundY + 12, base.w * 0.78, 13, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#c9bfe6";
+        ctx.beginPath();
+        ctx.ellipse(base.x + base.w / 2, groundY + 10, base.w * 0.55, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // guide line showing where the moving potato will land
+    if (state === "playing" && current) {
+      var top = stack[stack.length - 1];
+      var guideTop = worldToScreenY(stack.length * BLOCK_H + BLOCK_H);
+      var landTop = worldToScreenY(stack.length * BLOCK_H);
+      ctx.save();
+      ctx.strokeStyle = "rgba(255,217,138,.35)";
+      ctx.setLineDash([5, 7]);
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(current.x, guideTop + BLOCK_H);
+      ctx.lineTo(current.x, landTop + BLOCK_H);
+      ctx.moveTo(current.x + current.w, guideTop + BLOCK_H);
+      ctx.lineTo(current.x + current.w, landTop + BLOCK_H);
+      ctx.stroke();
+      ctx.restore();
+      // landing shadow on top of tower
+      var lx = Math.max(current.x, top.x);
+      var rx = Math.min(current.x + current.w, top.x + top.w);
+      if (rx > lx) {
+        ctx.fillStyle = "rgba(0,0,0,.28)";
+        roundRectPath(lx, landTop - 5, rx - lx, 7, 3.5);
+        ctx.fill();
+      }
+    }
+
+    // tower
+    for (var i = 0; i < stack.length; i++) {
+      var b = stack[i];
+      var yTop = worldToScreenY((i + 1) * BLOCK_H);
+      if (yTop > H + BLOCK_H || yTop < -BLOCK_H * 2) continue;
+      drawPotato(b.x, yTop, b.w, b.hue, { seed: i, glow: b.perfect && i === stack.length - 1 });
+    }
+
+    // moving potato (hovers one block above its landing spot, gentle bob)
+    if (current && (state === "playing" || state === "paused" || state === "ready")) {
+      var bob = state === "playing" ? Math.sin(now / 260) * 3 : 0;
+      var cyTop = worldToScreenY(stack.length * BLOCK_H + BLOCK_H) + bob;
+      drawPotato(current.x, cyTop, current.w, current.hue, { seed: stack.length });
+    }
+
+    // falling debris
+    debris.forEach(function (d) {
+      drawPotato(d.x, worldToScreenY(d.y + BLOCK_H), d.w, d.hue, { rot: d.rot, dizzy: true, seed: 99 });
+    });
+
+    // particles
+    particles.forEach(function (p) {
+      var a = 1 - p.life / p.maxLife;
+      ctx.globalAlpha = a;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, worldToScreenY(p.y), p.size, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+
+    // floating texts
+    floaters.forEach(function (f) {
+      var a = f.life < 0.15 ? f.life / 0.15 : 1 - Math.max(0, (f.life - 0.7) / 0.55);
+      ctx.globalAlpha = clamp(a, 0, 1);
+      ctx.font = "900 21px system-ui, Tahoma, sans-serif";
+      ctx.textAlign = "center";
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = "rgba(20,10,40,.8)";
+      var fy = worldToScreenY(f.y);
+      ctx.strokeText(f.text, f.x, fy);
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.text, f.x, fy);
+    });
+    ctx.globalAlpha = 1;
+
+    ctx.restore();
+  }
+
+  function frame(t) {
+    if (!lastTime) lastTime = t;
+    var dt = Math.min((t - lastTime) / 1000, 0.05);
+    lastTime = t;
+    if (state !== "paused") update(dt);
+    draw(t);
+    window.requestAnimationFrame(frame);
+  }
+
+  /* ---------------- input ---------------- */
+  canvas.addEventListener("pointerdown", function (e) {
+    e.preventDefault();
+    ensureAudio();
+    drop();
+  });
+  canvas.addEventListener("touchstart", function (e) { e.preventDefault(); }, { passive: false });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.code === "Space" || e.code === "ArrowDown") {
+      e.preventDefault();
+      if (!e.repeat) { ensureAudio(); drop(); }
+    } else if (e.code === "KeyP" || e.code === "Escape") {
+      togglePause();
+    } else if (e.code === "KeyR") {
+      startGame();
+    } else if (e.code === "KeyM") {
+      toggleMute();
+    }
+  });
+  // stop page scroll on space/arrows even when focus is on a button
+  document.addEventListener("keyup", function (e) {
+    if (e.code === "Space") e.preventDefault();
+  });
+
+  function toggleMute() {
+    muted = !muted;
+    storeSet(MUTE_KEY, muted ? "1" : "0");
+    muteBtn.textContent = muted ? "🔇" : "🔊";
+    if (!muted) sfx("click");
+  }
+
+  document.getElementById("startBtn").addEventListener("click", startGame);
+  document.getElementById("againBtn").addEventListener("click", startGame);
+  document.getElementById("resumeBtn").addEventListener("click", function () { togglePause(false); });
+  document.getElementById("restartBtn").addEventListener("click", startGame);
+  pauseBtn.addEventListener("click", function () { togglePause(); });
+  muteBtn.addEventListener("click", toggleMute);
+
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden && state === "playing") togglePause(true);
+  });
+
+  var resizeTimer = null;
+  window.addEventListener("resize", function () {
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(resize, 60);
+  });
+  window.addEventListener("orientationchange", function () {
+    window.setTimeout(resize, 120);
+  });
+
+  /* ---------------- boot ---------------- */
+  resize();
+  reset();
+  state = "ready";
+  window.requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

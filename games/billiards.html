@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>بلياردو 🎱</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
+    background:radial-gradient(1200px 700px at 50% -10%,#1d2b52 0%,#0f1220 55%,#0a0d18 100%);
+    color:#eef0ff;min-height:100vh;padding:14px 12px 26px;
+  }
+  .wrap{max-width:1020px;margin:0 auto}
+  header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  h1{margin:0;font-size:clamp(24px,4.5vw,36px)}
+  h1 .sub{display:block;font-size:13px;font-weight:400;color:#9aa3c7;margin-top:2px}
+  .topbtns{display:flex;gap:8px;flex-wrap:wrap}
+  button,.backlink{
+    font:inherit;cursor:pointer;border:1px solid #2a3157;background:#1a1f38;color:#eef0ff;
+    border-radius:12px;padding:9px 16px;font-size:15px;text-decoration:none;display:inline-block;
+    transition:background .15s,border-color .15s,transform .1s;
+  }
+  button:hover,.backlink:hover{border-color:#5b6cff;background:#212850}
+  button:active{transform:scale(.97)}
+  button.active{background:#2e7d4f;border-color:#43b06f;font-weight:700}
+  .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:10px}
+  .card{background:#161b31;border:1px solid #262e52;border-radius:14px;padding:10px 14px;text-align:center}
+  .card .label{font-size:12px;color:#9aa3c7}
+  .card .value{font-size:24px;font-weight:800;line-height:1.25}
+  .card.turn{border-color:#43b06f;box-shadow:0 0 0 1px #43b06f inset}
+  .card .value.small{font-size:17px;padding-top:4px}
+  #msg{
+    text-align:center;font-size:clamp(15px,2.6vw,19px);font-weight:700;min-height:28px;
+    margin:4px 0 10px;color:#ffe9a8;
+  }
+  .tablebox{position:relative}
+  canvas{
+    display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:18px;
+    box-shadow:0 18px 50px rgba(0,0,0,.55);touch-action:none;cursor:crosshair;background:#5a3a1e;
+  }
+  .controls{
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px;
+    background:#161b31;border:1px solid #262e52;border-radius:16px;padding:14px 16px;
+  }
+  .powerbox{flex:1 1 260px;min-width:220px}
+  .powerbox label{display:flex;justify-content:space-between;font-size:14px;color:#c6cdf2;margin-bottom:6px}
+  .powerbox label b{color:#ffe9a8}
+  input[type=range]{width:100%;height:34px;accent-color:#e8b93c;cursor:pointer;margin:0}
+  .meter{height:12px;background:#0d1122;border:1px solid #2a3157;border-radius:999px;overflow:hidden;margin-top:2px}
+  .meter>div{height:100%;width:55%;border-radius:999px;background:linear-gradient(90deg,#43b06f,#e8b93c 60%,#e05252);transition:width .05s linear}
+  #shootBtn{
+    flex:0 0 auto;font-size:21px;font-weight:800;padding:16px 38px;border-radius:16px;
+    background:linear-gradient(180deg,#35a35f,#247a44);border-color:#43b06f;color:#fff;
+    box-shadow:0 8px 22px rgba(36,122,68,.45);
+  }
+  #shootBtn:hover{background:linear-gradient(180deg,#3db56a,#2a8a4f)}
+  #shootBtn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+  details{
+    margin-top:14px;background:#131830;border:1px solid #262e52;border-radius:14px;padding:12px 16px;
+    color:#c6cdf2;font-size:15px;line-height:1.9;
+  }
+  summary{cursor:pointer;font-weight:700;color:#eef0ff}
+  details ul{margin:6px 0 2px;padding-inline-start:22px}
+  .rotate-hint{display:none;text-align:center;color:#9aa3c7;font-size:13px;margin-top:8px}
+  @media (orientation:portrait) and (max-width:640px){
+    .rotate-hint{display:block}
+    #shootBtn{flex:1 1 100%;padding:15px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🎱 بلياردو
+      <span class="sub">دخّل الكرات في الجيوب واجمع نقط — أوفلاين تمامًا</span>
+    </h1>
+    <div class="topbtns">
+      <button id="mode1" class="active" type="button">👤 لاعب واحد</button>
+      <button id="mode2" type="button">👥 لاعبين</button>
+      <button id="newBtn" type="button">🔄 رصّة جديدة</button>
+      <button id="muteBtn" type="button" aria-label="كتم الصوت">🔊</button>
+      <a class="backlink" href="../index.html">🏠 كل الألعاب</a>
+    </div>
+  </header>
+
+  <div class="hud">
+    <div class="card" id="card1">
+      <div class="label" id="label1">نقطك</div>
+      <div class="value" id="score1">0</div>
+    </div>
+    <div class="card" id="card2">
+      <div class="label" id="label2">الضربات</div>
+      <div class="value" id="score2">0</div>
+    </div>
+    <div class="card">
+      <div class="label">كرات فاضلة</div>
+      <div class="value" id="ballsLeft">9</div>
+    </div>
+    <div class="card">
+      <div class="label">الدور</div>
+      <div class="value small" id="turnLabel">دورك</div>
+    </div>
+  </div>
+
+  <div id="msg">صوّب بالسحب على الطاولة، ظبط القوة، واضرب! 🎯</div>
+
+  <div class="tablebox">
+    <canvas id="game" width="960" height="540" aria-label="طاولة بلياردو"></canvas>
+  </div>
+  <div class="rotate-hint">📱 لفّ الموبايل بالعرض عشان الطاولة تبقى أكبر وأسهل في التصويب</div>
+
+  <div class="controls">
+    <div class="powerbox">
+      <label><span>💪 قوة الضربة</span><b id="powerVal">55%</b></label>
+      <input type="range" id="power" min="8" max="100" value="55" aria-label="قوة الضربة">
+      <div class="meter"><div id="powerBar"></div></div>
+    </div>
+    <button id="shootBtn" type="button">اضرب! 🎱</button>
+  </div>
+
+  <details>
+    <summary>📖 إزاي تلعب؟ والقوانين ببساطة</summary>
+    <ul>
+      <li><b>التصويب:</b> اسحب صباعك أو الماوس على الطاولة عشان تحدد اتجاه الضربة — الخط المنقّط بيوريك الكرة البيضاء هتروح فين وهتخبط في إيه. الأسهم يمين وشمال للتصويب الدقيق.</li>
+      <li><b>القوة:</b> ظبطها من السلايدر (أو الأسهم فوق وتحت)، وبعدين دوس «اضرب!» — أو دوس وافضل دايس على مسافة (Space) عشان تشحن وسيبها عشان تضرب.</li>
+      <li><b>النقط:</b> كل كرة تدخل جيب = نقطة. لو دخّلت كرة، بتلعب تاني (دور إضافي).</li>
+      <li><b>وضع اللاعبين:</b> بتتبدلوا الأدوار على نفس الجهاز، وكل واحد بيجمع نقطه، واللي نقطته أعلى لما الكرات تخلص يكسب.</li>
+      <li><b>الأخطاء (فاول):</b> لو الكرة البيضاء دخلت جيب، أو مضربتش أي كرة خالص — بتتخصم منك نقطة، والدور بيروح لصاحبك، وهو بيحط الكرة البيضاء بنفسه في أي مكان في النص الشمال من الطاولة (يدوس على المكان اللي يعجبه).</li>
+      <li>الكرات اللي دخلت بتتحسب حتى لو عملت فاول في نفس الضربة، بس مفيش دور إضافي.</li>
+      <li>اللعبة بتخلص لما الـ9 كرات كلهم يدخلوا الجيوب. في وضع اللاعب الواحد، حاول تخلصهم بأقل عدد ضربات!</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- الثوابت ---------- */
+var TW=960, TH=540;                 // مقاس الطاولة المنطقي
+var L=64, R=896, T=64, B=476;       // حدود منطقة اللعب (وش الباندة)
+var BR=13;                          // نصف قطر الكرة
+var POCKETS=[
+  {x:L,   y:T},   {x:480, y:T-7}, {x:R,   y:T},
+  {x:L,   y:B},   {x:480, y:B+7}, {x:R,   y:B}
+];
+var CAPTURE=27;                     // مسافة دخول الجيب
+var COLORS={1:"#f6c90e",2:"#2456d6",3:"#d63a2f",4:"#7b2d8e",5:"#f07d18",
+            6:"#1e8a4c",7:"#8e2f2f",8:"#1c1c22",9:"#f6c90e"};
+
+/* ---------- العناصر ---------- */
+var canvas=document.getElementById("game");
+var ctx=canvas.getContext("2d");
+var msgEl=document.getElementById("msg");
+var score1El=document.getElementById("score1"), score2El=document.getElementById("score2");
+var label1El=document.getElementById("label1"), label2El=document.getElementById("label2");
+var card1=document.getElementById("card1"), card2=document.getElementById("card2");
+var ballsLeftEl=document.getElementById("ballsLeft"), turnEl=document.getElementById("turnLabel");
+var powerEl=document.getElementById("power"), powerVal=document.getElementById("powerVal"),
+    powerBar=document.getElementById("powerBar");
+var shootBtn=document.getElementById("shootBtn");
+var mode1Btn=document.getElementById("mode1"), mode2Btn=document.getElementById("mode2");
+var muteBtn=document.getElementById("muteBtn");
+
+/* ---------- حالة اللعبة ---------- */
+var mode=1;                 // 1 = فردي, 2 = لاعبين
+var balls=[];               // balls[0] = البيضاء
+var state="aim";            // aim | rolling | place | over
+var aimAngle=0;             // اتجاه التصويب (راديان)
+var power=55;
+var turn=0;                 // 0 أو 1
+var scores=[0,0], shots=[0,0], fouls=[0,0];
+var shot={contact:false,pocketed:0,scratch:false};
+var placePos={x:240,y:270}, placeValid=true;
+var charging=false, chargeDir=1;
+var muted=false;
+var lastTime=0;
+
+/* ---------- الصوت ---------- */
+var AC=null, lastClick=0;
+function audio(){
+  if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ AC=null; } }
+  if(AC && AC.state==="suspended") AC.resume();
+  return AC;
+}
+function tone(freq,dur,type,vol,slideTo){
+  if(muted) return; var ac=audio(); if(!ac) return;
+  var o=ac.createOscillator(), g=ac.createGain(), t=ac.currentTime;
+  o.type=type||"sine"; o.frequency.setValueAtTime(freq,t);
+  if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+  g.gain.setValueAtTime(vol||0.15,t);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+dur+0.02);
+}
+function noiseBurst(dur,vol,freq){
+  if(muted) return; var ac=audio(); if(!ac) return;
+  var n=Math.max(1,(ac.sampleRate*dur)|0), buf=ac.createBuffer(1,n,ac.sampleRate),
+      d=buf.getChannelData(0), i;
+  for(i=0;i<n;i++) d[i]=(Math.random()*2-1)*(1-i/n);
+  var src=ac.createBufferSource(); src.buffer=buf;
+  var f=ac.createBiquadFilter(); f.type="bandpass"; f.frequency.value=freq||1800; f.Q.value=0.8;
+  var g=ac.createGain(); g.gain.value=vol;
+  src.connect(f); f.connect(g); g.connect(ac.destination); src.start();
+}
+function sndClick(intensity){
+  var now=performance.now(); if(now-lastClick<45) return; lastClick=now;
+  noiseBurst(0.05,Math.min(0.5,0.08+intensity*0.45),2400);
+}
+function sndCushion(intensity){ noiseBurst(0.07,Math.min(0.3,0.05+intensity*0.25),500); }
+function sndPocket(){ tone(320,0.22,"sine",0.22,90); noiseBurst(0.12,0.18,700); }
+function sndShoot(){ noiseBurst(0.05,0.3,3000); }
+function sndFoul(){ tone(220,0.25,"square",0.08,160); }
+function sndWin(){ [523,659,784,1047].forEach(function(f,i){
+  setTimeout(function(){ tone(f,0.28,"triangle",0.18); },i*130); }); }
+
+/* ---------- تجهيز الرصّة ---------- */
+function makeBall(x,y,num){
+  return {x:x,y:y,vx:0,vy:0,num:num,active:true};
+}
+function newRack(){
+  balls=[makeBall(240,270,0)];
+  var order=[1,9,2,8,5,3,7,4,6];           // ترتيب الألماسة 1-2-3-2-1
+  var rows=[1,2,3,2,1], apexX=648, idx=0, r, i;
+  for(r=0;r<rows.length;r++){
+    for(i=0;i<rows[r];i++){
+      var x=apexX+r*(BR*2*0.87+0.6);
+      var y=270+(i-(rows[r]-1)/2)*(BR*2+0.8);
+      balls.push(makeBall(x,y,order[idx++]));
+    }
+  }
+  scores=[0,0]; shots=[0,0]; fouls=[0,0]; turn=0;
+  state="aim"; aimAngle=0;
+  setMsg(mode===2 ? "رصّة جديدة! اللاعب الأول يبدأ — صوّب واضرب 🎯"
+                  : "رصّة جديدة! صوّب بالسحب على الطاولة واضرب 🎯");
+  updateHUD();
+}
+function cue(){ return balls[0]; }
+function ballsRemaining(){
+  var n=0; for(var i=1;i<balls.length;i++) if(balls[i].active) n++;
+  return n;
+}
+function playerName(p){ return mode===1 ? "إنت" : (p===0?"اللاعب الأول":"اللاعب الثاني"); }
+
+function setMsg(t){ msgEl.textContent=t; }
+function updateHUD(){
+  if(mode===1){
+    label1El.textContent="نقطك"; label2El.textContent="الضربات";
+    score1El.textContent=scores[0]; score2El.textContent=shots[0];
+    turnEl.textContent = state==="over" ? "خلصت 🏁" : "دورك";
+    card1.classList.add("turn"); card2.classList.remove("turn");
+  }else{
+    label1El.textContent="🔵 اللاعب الأول"; label2El.textContent="🔴 اللاعب الثاني";
+    score1El.textContent=scores[0]; score2El.textContent=scores[1];
+    turnEl.textContent = state==="over" ? "خلصت 🏁" : playerName(turn);
+    card1.classList.toggle("turn",turn===0 && state!=="over");
+    card2.classList.toggle("turn",turn===1 && state!=="over");
+  }
+  ballsLeftEl.textContent=ballsRemaining();
+  shootBtn.disabled = (state!=="aim");
+  shootBtn.textContent = state==="place" ? "حط الكرة البيضاء 👆" : "اضرب! 🎱";
+}
+
+/* ---------- الضرب ---------- */
+function shoot(){
+  if(state!=="aim" || !cue().active) return;
+  audio(); sndShoot();
+  var speed=200+power*9.5;
+  cue().vx=Math.cos(aimAngle)*speed;
+  cue().vy=Math.sin(aimAngle)*speed;
+  shot={contact:false,pocketed:0,scratch:false};
+  shots[turn]++;
+  state="rolling";
+  setMsg("الكرات بتتحرك… 👀");
+  updateHUD();
+}
+
+/* ---------- الفيزياء ---------- */
+function stepPhysics(dt){
+  var steps=Math.min(40,Math.max(1,Math.ceil(dt/(1/240))));
+  var h=dt/steps, s, i, j;
+  for(s=0;s<steps;s++){
+    for(i=0;i<balls.length;i++){
+      var b=balls[i]; if(!b.active) continue;
+      b.x+=b.vx*h; b.y+=b.vy*h;
+
+      /* دخول جيب؟ */
+      var pocketed=false;
+      for(j=0;j<POCKETS.length;j++){
+        var dx=b.x-POCKETS[j].x, dy=b.y-POCKETS[j].y;
+        if(dx*dx+dy*dy < CAPTURE*CAPTURE){ pocketed=true; break; }
+      }
+      if(pocketed){
+        b.active=false; b.vx=0; b.vy=0; sndPocket();
+        if(b.num===0){ shot.scratch=true; }
+        else{ shot.pocketed++; scores[turn]++; }
+        continue;
+      }
+
+      /* احتكاك */
+      var sp=Math.hypot(b.vx,b.vy);
+      if(sp>0){
+        var damp=Math.exp(-0.72*h);
+        var ns=sp*damp-46*h;
+        if(ns<=0){ b.vx=0; b.vy=0; }
+        else{ b.vx*=ns/sp; b.vy*=ns/sp; }
+      }
+
+      /* الباندات */
+      if(b.x<L+BR){ b.x=L+BR; if(b.vx<0){ sndCushion(Math.abs(b.vx)/900); b.vx=-b.vx*0.82; } }
+      if(b.x>R-BR){ b.x=R-BR; if(b.vx>0){ sndCushion(Math.abs(b.vx)/900); b.vx=-b.vx*0.82; } }
+      if(b.y<T+BR){ b.y=T+BR; if(b.vy<0){ sndCushion(Math.abs(b.vy)/900); b.vy=-b.vy*0.82; } }
+      if(b.y>B-BR){ b.y=B-BR; if(b.vy>0){ sndCushion(Math.abs(b.vy)/900); b.vy=-b.vy*0.82; } }
+    }
+
+    /* تصادم الكرات */
+    for(i=0;i<balls.length;i++){
+      var a=balls[i]; if(!a.active) continue;
+      for(j=i+1;j<balls.length;j++){
+        var c=balls[j]; if(!c.active) continue;
+        var ddx=c.x-a.x, ddy=c.y-a.y;
+        var dist2=ddx*ddx+ddy*ddy, minD=BR*2;
+        if(dist2>=minD*minD || dist2===0) continue;
+        var dist=Math.sqrt(dist2), nx=ddx/dist, ny=ddy/dist;
+        var overlap=(minD-dist)/2;
+        a.x-=nx*overlap; a.y-=ny*overlap;
+        c.x+=nx*overlap; c.y+=ny*overlap;
+        var rvx=c.vx-a.vx, rvy=c.vy-a.vy;
+        var vn=rvx*nx+rvy*ny;
+        if(vn<0){
+          var imp=-vn*0.96;                 /* كرات متساوية الكتلة */
+          a.vx-=imp*nx; a.vy-=imp*ny;
+          c.vx+=imp*nx; c.vy+=imp*ny;
+          sndClick(Math.min(1,-vn/700));
+          if(a.num===0 || c.num===0) shot.contact=true;
+        }
+      }
+    }
+  }
+
+  /* وقفت كلها؟ */
+  var moving=false;
+  for(i=0;i<balls.length;i++){
+    var bb=balls[i];
+    if(bb.active && Math.hypot(bb.vx,bb.vy)>7){ moving=true; break; }
+  }
+  if(!moving && state==="rolling"){
+    for(i=0;i<balls.length;i++){ balls[i].vx=0; balls[i].vy=0; }
+    resolveTurn();
+  }
+}
+
+function resolveTurn(){
+  var foul=shot.scratch || !shot.contact;
+  if(foul){
+    fouls[turn]++;
+    scores[turn]=Math.max(0,scores[turn]-1);
+    sndFoul();
+  }
+  if(ballsRemaining()===0){ endGame(foul); return; }
+
+  var who=playerName(turn);
+  if(foul){
+    var reason=shot.scratch ? "الكرة البيضاء دخلت جيب 😬" : "مضربتش أي كرة 😬";
+    if(mode===2) turn=1-turn;
+    state="place";
+    placePos={x:240,y:270};
+    setMsg("فاول على "+who+"! "+reason+" اتخصمت نقطة — "+
+           (mode===2?playerName(turn):"إنت")+" يحط الكرة البيضاء في النص الشمال ويدوس عليها 👆");
+  }else if(shot.pocketed>0){
+    state="aim";
+    setMsg("برافو يا "+who+"! 🎉 دخّلت "+shot.pocketed+
+           (shot.pocketed===1?" كرة":" كرات")+" — العب تاني!");
+  }else{
+    if(mode===2) turn=1-turn;
+    state="aim";
+    setMsg(mode===2 ? "مفيش كرة دخلت — الدور على "+playerName(turn)+" 🎯"
+                    : "مفيش كرة دخلت، جرّب تاني 🎯");
+  }
+  updateHUD();
+}
+
+function endGame(lastFoul){
+  state="over";
+  if(cue().active===false){ /* البيضاء برّه، مش مهم */ }
+  sndWin();
+  if(mode===1){
+    var stars=shots[0]<=12?"⭐⭐⭐":(shots[0]<=18?"⭐⭐":"⭐");
+    setMsg("خلصت الرصّة كلها! 🏆 نقطك "+scores[0]+" في "+shots[0]+" ضربة"+
+           (fouls[0]?" و"+fouls[0]+" فاول":"")+" "+stars+" — دوس «رصّة جديدة» والعب تاني");
+  }else{
+    var txt;
+    if(scores[0]>scores[1]) txt="🏆 اللاعب الأول كسب "+scores[0]+"–"+scores[1]+"! مبروك 🎉";
+    else if(scores[1]>scores[0]) txt="🏆 اللاعب الثاني كسب "+scores[1]+"–"+scores[0]+"! مبروك 🎉";
+    else txt="تعادل "+scores[0]+"–"+scores[1]+"! 🤝 ماتش قوي من الاتنين";
+    setMsg(txt+" — دوس «رصّة جديدة» لماتش تاني");
+  }
+  updateHUD();
+}
+
+/* ---------- وضع الكرة البيضاء بعد الفاول ---------- */
+function validPlace(x,y){
+  if(x<L+BR+2 || x>480-BR || y<T+BR+2 || y>B-BR-2) return false;
+  for(var i=1;i<balls.length;i++){
+    var b=balls[i]; if(!b.active) continue;
+    var dx=b.x-x, dy=b.y-y;
+    if(dx*dx+dy*dy < (BR*2+2)*(BR*2+2)) return false;
+  }
+  return true;
+}
+function tryPlace(x,y){
+  if(!validPlace(x,y)){
+    setMsg("المكان ده مش نافع — حطها في النص الشمال بعيد عن باقي الكرات 👆");
+    return;
+  }
+  var c=cue(); c.x=x; c.y=y; c.vx=0; c.vy=0; c.active=true;
+  state="aim"; aimAngle=0;
+  setMsg("تمام! دور "+playerName(turn)+" — صوّب واضرب 🎯");
+  updateHUD();
+}
+
+/* ---------- التصويب المتوقع ---------- */
+function aimPrediction(){
+  var c=cue(), dx=Math.cos(aimAngle), dy=Math.sin(aimAngle);
+  var bestT=Infinity, hitBall=null, i;
+  for(i=1;i<balls.length;i++){
+    var b=balls[i]; if(!b.active) continue;
+    var ox=b.x-c.x, oy=b.y-c.y;
+    var tca=ox*dx+oy*dy;
+    if(tca<0) continue;
+    var d2=ox*ox+oy*oy-tca*tca, rr=(BR*2)*(BR*2);
+    if(d2>rr) continue;
+    var t=tca-Math.sqrt(rr-d2);
+    if(t>0 && t<bestT){ bestT=t; hitBall=b; }
+  }
+  /* الباندة */
+  var tWall=Infinity;
+  if(dx>0.0001) tWall=Math.min(tWall,(R-BR-c.x)/dx);
+  if(dx<-0.0001) tWall=Math.min(tWall,(L+BR-c.x)/dx);
+  if(dy>0.0001) tWall=Math.min(tWall,(B-BR-c.y)/dy);
+  if(dy<-0.0001) tWall=Math.min(tWall,(T+BR-c.y)/dy);
+  if(tWall<bestT){ bestT=tWall; hitBall=null; }
+  return {x:c.x+dx*bestT, y:c.y+dy*bestT, ball:hitBall};
+}
+
+/* ---------- الرسم ---------- */
+function roundRect(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+function drawTable(){
+  /* الخشب */
+  var wood=ctx.createLinearGradient(0,0,0,TH);
+  wood.addColorStop(0,"#7a4a24"); wood.addColorStop(0.5,"#5f3a1c"); wood.addColorStop(1,"#4a2c14");
+  ctx.fillStyle=wood; roundRect(0,0,TW,TH,26); ctx.fill();
+  ctx.strokeStyle="rgba(0,0,0,.45)"; ctx.lineWidth=2; ctx.stroke();
+
+  /* الباندة */
+  ctx.fillStyle="#14663c"; roundRect(L-26,T-26,(R-L)+52,(B-T)+52,18); ctx.fill();
+  /* القماش */
+  var felt=ctx.createRadialGradient(480,270,120,480,270,620);
+  felt.addColorStop(0,"#1f9d5c"); felt.addColorStop(1,"#14713f");
+  ctx.fillStyle=felt; ctx.fillRect(L,T,R-L,B-T);
+  ctx.strokeStyle="rgba(0,0,0,.35)"; ctx.lineWidth=2; ctx.strokeRect(L,T,R-L,B-T);
+
+  /* خط البداية ونقطة النص */
+  ctx.strokeStyle="rgba(255,255,255,.28)"; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(272,T); ctx.lineTo(272,B); ctx.stroke();
+  ctx.beginPath(); ctx.arc(272,270,72,-Math.PI/2,Math.PI/2); ctx.stroke();
+  ctx.fillStyle="rgba(255,255,255,.5)";
+  [[480,270],[648,270],[240,270]].forEach(function(p){
+    ctx.beginPath(); ctx.arc(p[0],p[1],3.5,0,Math.PI*2); ctx.fill();
+  });
+
+  /* علامات الخشب */
+  ctx.fillStyle="#e8d9b0";
+  var i,x,y;
+  for(i=1;i<8;i++){ if(i===4) continue; x=L+(R-L)*i/8;
+    diamond(x,26); diamond(x,TH-26); }
+  for(i=1;i<4;i++){ y=T+(B-T)*i/4; diamond(26,y); diamond(TW-26,y); }
+
+  /* الجيوب */
+  POCKETS.forEach(function(p){
+    ctx.beginPath(); ctx.arc(p.x,p.y,27,0,Math.PI*2);
+    ctx.fillStyle="#2b1a0c"; ctx.fill();
+    ctx.beginPath(); ctx.arc(p.x,p.y,23,0,Math.PI*2);
+    var g=ctx.createRadialGradient(p.x-4,p.y-4,2,p.x,p.y,23);
+    g.addColorStop(0,"#2a2a30"); g.addColorStop(1,"#000");
+    ctx.fillStyle=g; ctx.fill();
+  });
+}
+function diamond(x,y){
+  ctx.beginPath();
+  ctx.moveTo(x,y-6); ctx.lineTo(x+4,y); ctx.lineTo(x,y+6); ctx.lineTo(x-4,y);
+  ctx.closePath(); ctx.fill();
+}
+function drawBall(b,ghost){
+  ctx.save();
+  if(ghost) ctx.globalAlpha=0.75;
+  /* ظل */
+  ctx.beginPath(); ctx.ellipse(b.x+3,b.y+5,BR*0.95,BR*0.8,0,0,Math.PI*2);
+  ctx.fillStyle="rgba(0,0,0,.35)"; ctx.fill();
+  /* جسم الكرة */
+  var base=b.num===0?"#f7f5ee":COLORS[b.num];
+  var g=ctx.createRadialGradient(b.x-5,b.y-6,2,b.x,b.y,BR+2);
+  g.addColorStop(0,"#ffffff"); g.addColorStop(0.35,base); g.addColorStop(1,shade(base));
+  ctx.beginPath(); ctx.arc(b.x,b.y,BR,0,Math.PI*2); ctx.fillStyle=g; ctx.fill();
+  ctx.strokeStyle="rgba(0,0,0,.35)"; ctx.lineWidth=1; ctx.stroke();
+  if(b.num>0){
+    /* دايرة الرقم */
+    ctx.beginPath(); ctx.arc(b.x,b.y,7.6,0,Math.PI*2);
+    ctx.fillStyle="#f7f5ee"; ctx.fill();
+    ctx.fillStyle="#1c1c22"; ctx.font="bold 10px system-ui,sans-serif";
+    ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.fillText(String(b.num),b.x,b.y+0.5);
+  }else{
+    ctx.beginPath(); ctx.arc(b.x+4,b.y-3,2,0,Math.PI*2);
+    ctx.fillStyle="rgba(214,58,47,.75)"; ctx.fill();
+  }
+  /* لمعة */
+  ctx.beginPath(); ctx.ellipse(b.x-5,b.y-6,4.2,2.8,-0.6,0,Math.PI*2);
+  ctx.fillStyle="rgba(255,255,255,.75)"; ctx.fill();
+  ctx.restore();
+}
+function shade(hex){
+  var n=parseInt(hex.slice(1),16);
+  var r=Math.max(0,(n>>16)-70), g=Math.max(0,((n>>8)&255)-70), b=Math.max(0,(n&255)-70);
+  return "rgb("+r+","+g+","+b+")";
+}
+function drawAim(){
+  var c=cue(); if(!c.active) return;
+  var p=aimPrediction();
+  ctx.save();
+  ctx.setLineDash([8,7]);
+  ctx.strokeStyle="rgba(255,255,255,.85)"; ctx.lineWidth=2;
+  ctx.beginPath();
+  ctx.moveTo(c.x+Math.cos(aimAngle)*(BR+3),c.y+Math.sin(aimAngle)*(BR+3));
+  ctx.lineTo(p.x,p.y); ctx.stroke();
+  ctx.setLineDash([]);
+  /* كرة شبحية عند نقطة الخبط */
+  ctx.beginPath(); ctx.arc(p.x,p.y,BR,0,Math.PI*2);
+  ctx.strokeStyle="rgba(255,255,255,.9)"; ctx.lineWidth=1.6; ctx.stroke();
+  if(p.ball){
+    var dx=p.ball.x-p.x, dy=p.ball.y-p.y, d=Math.hypot(dx,dy)||1;
+    ctx.strokeStyle="rgba(255,233,168,.95)"; ctx.lineWidth=2.4;
+    ctx.beginPath(); ctx.moveTo(p.ball.x,p.ball.y);
+    ctx.lineTo(p.ball.x+dx/d*56,p.ball.y+dy/d*56); ctx.stroke();
+  }
+  /* العصاية */
+  var pull=16+power*0.55;
+  var bx=c.x-Math.cos(aimAngle)*(BR+pull), by=c.y-Math.sin(aimAngle)*(BR+pull);
+  var ex=c.x-Math.cos(aimAngle)*(BR+pull+230), ey=c.y-Math.sin(aimAngle)*(BR+pull+230);
+  var px=-Math.sin(aimAngle), py=Math.cos(aimAngle);
+  ctx.beginPath();
+  ctx.moveTo(bx+px*2.2,by+py*2.2); ctx.lineTo(ex+px*5,ey+py*5);
+  ctx.lineTo(ex-px*5,ey-py*5); ctx.lineTo(bx-px*2.2,by-py*2.2);
+  ctx.closePath();
+  var cg=ctx.createLinearGradient(bx,by,ex,ey);
+  cg.addColorStop(0,"#e8c98f"); cg.addColorStop(0.75,"#b07c3f"); cg.addColorStop(1,"#4a2c14");
+  ctx.fillStyle=cg; ctx.fill();
+  ctx.beginPath(); ctx.arc(bx,by,3,0,Math.PI*2); ctx.fillStyle="#3a6fd8"; ctx.fill();
+  ctx.restore();
+}
+function draw(){
+  ctx.clearRect(0,0,TW,TH);
+  drawTable();
+  if(state==="aim") drawAim();
+  if(state==="place"){
+    /* منطقة الوضع المسموحة */
+    ctx.save();
+    ctx.fillStyle="rgba(255,255,255,.10)";
+    ctx.fillRect(L,T,480-L,B-T);
+    ctx.strokeStyle="rgba(255,255,255,.5)"; ctx.setLineDash([6,6]); ctx.lineWidth=2;
+    ctx.strokeRect(L+2,T+2,480-L-4,B-T-4);
+    ctx.restore();
+    drawBall({x:placePos.x,y:placePos.y,num:0},true);
+    if(!placeValid){
+      ctx.beginPath(); ctx.arc(placePos.x,placePos.y,BR+5,0,Math.PI*2);
+      ctx.strokeStyle="#e05252"; ctx.lineWidth=2.5; ctx.stroke();
+    }
+  }
+  for(var i=1;i<balls.length;i++) if(balls[i].active) drawBall(balls[i],false);
+  if(cue().active && state!=="place") drawBall(cue(),false);
+}
+
+/* ---------- الحلقة الرئيسية ---------- */
+function frame(ts){
+  var dt=Math.min(0.05,(ts-lastTime)/1000||0);
+  lastTime=ts;
+  if(charging && state==="aim"){
+    power+=chargeDir*dt*95;
+    if(power>=100){ power=100; chargeDir=-1; }
+    if(power<=8){ power=8; chargeDir=1; }
+    syncPowerUI();
+  }
+  if(state==="rolling") stepPhysics(dt);
+  draw();
+  requestAnimationFrame(frame);
+}
+
+/* ---------- التحكم ---------- */
+function canvasPos(e){
+  var r=canvas.getBoundingClientRect();
+  return { x:(e.clientX-r.left)/r.width*TW, y:(e.clientY-r.top)/r.height*TH };
+}
+var aiming=false;
+canvas.addEventListener("pointerdown",function(e){
+  e.preventDefault(); audio();
+  var p=canvasPos(e);
+  if(state==="place"){ placePos=p; placeValid=validPlace(p.x,p.y); tryPlace(p.x,p.y); return; }
+  if(state!=="aim") return;
+  aiming=true;
+  canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
+  updateAim(p);
+});
+canvas.addEventListener("pointermove",function(e){
+  var p=canvasPos(e);
+  if(state==="place"){ placePos=p; placeValid=validPlace(p.x,p.y); return; }
+  if(state==="aim" && (aiming || e.pointerType==="mouse")) updateAim(p);
+});
+function endAim(e){ aiming=false; }
+canvas.addEventListener("pointerup",endAim);
+canvas.addEventListener("pointercancel",endAim);
+function updateAim(p){
+  var c=cue(); if(!c.active) return;
+  var dx=p.x-c.x, dy=p.y-c.y;
+  if(dx*dx+dy*dy>16) aimAngle=Math.atan2(dy,dx);
+}
+canvas.addEventListener("touchmove",function(e){ e.preventDefault(); },{passive:false});
+
+function syncPowerUI(){
+  power=Math.round(Math.max(8,Math.min(100,power)));
+  powerEl.value=power;
+  powerVal.textContent=power+"%";
+  powerBar.style.width=power+"%";
+}
+powerEl.addEventListener("input",function(){ power=+powerEl.value; syncPowerUI(); });
+shootBtn.addEventListener("click",function(){ audio(); shoot(); });
+document.getElementById("newBtn").addEventListener("click",function(){ audio(); newRack(); });
+mode1Btn.addEventListener("click",function(){ setMode(1); });
+mode2Btn.addEventListener("click",function(){ setMode(2); });
+function setMode(m){
+  mode=m;
+  mode1Btn.classList.toggle("active",m===1);
+  mode2Btn.classList.toggle("active",m===2);
+  newRack();
+}
+muteBtn.addEventListener("click",function(){
+  muted=!muted;
+  muteBtn.textContent=muted?"🔇":"🔊";
+  if(!muted) audio();
+});
+
+document.addEventListener("keydown",function(e){
+  if(e.code==="Space"){
+    e.preventDefault();
+    if(state==="aim" && !charging){ charging=true; chargeDir=1; power=8; syncPowerUI(); audio(); }
+  }else if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
+    if(state==="aim"){ e.preventDefault();
+      aimAngle+=(e.key==="ArrowLeft"?-1:1)*(e.shiftKey?0.002:0.012); }
+  }else if(e.key==="ArrowUp"||e.key==="ArrowDown"){
+    e.preventDefault();
+    power+=(e.key==="ArrowUp"?3:-3); syncPowerUI();
+  }else if(e.key==="Enter"){
+    if(state==="aim"){ e.preventDefault(); shoot(); }
+  }else if(e.key==="r"||e.key==="R"){ newRack(); }
+  else if(e.key==="m"||e.key==="M"){ muteBtn.click(); }
+});
+document.addEventListener("keyup",function(e){
+  if(e.code==="Space" && charging){
+    e.preventDefault(); charging=false; shoot();
+  }
+});
+
+/* ---------- حجم الكانفس الحاد ---------- */
+function fitCanvas(){
+  var scale=Math.min(2,window.devicePixelRatio||1);
+  canvas.width=TW*scale; canvas.height=TH*scale;
+  ctx.setTransform(scale,0,0,scale,0,0);
+}
+window.addEventListener("resize",fitCanvas);
+fitCanvas();
+syncPowerUI();
+newRack();
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

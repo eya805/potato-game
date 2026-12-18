@@ -592,5 +592,26 @@
   requestAnimationFrame(frame);
 })();
 </script>
+
+<!-- mobile-scroll-fix: keep the page from scrolling sideways or while playing -->
+<style>
+  html, body { overflow-x: hidden !important; max-width: 100vw; }
+  body { overscroll-behavior-y: none; }
+  canvas { max-width: 100% !important; touch-action: none; }
+  img, svg, table { max-width: 100%; }
+  button, [role="button"] { touch-action: manipulation; }
+</style>
+<script>
+  (function () {
+    var scrollKeys = { ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1 };
+    window.addEventListener("keydown", function (e) {
+      var t = e.target;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" ||
+                t.tagName === "SELECT" || t.isContentEditable)) return;
+      if (scrollKeys[e.key]) e.preventDefault();
+      else if (e.key === " " && (t === document.body || (t && t.tagName === "CANVAS"))) e.preventDefault();
+    }, { passive: false });
+  })();
+</script>
 </body>
 </html>

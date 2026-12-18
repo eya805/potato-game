@@ -402,28 +402,39 @@
         var GAMES = [
             { title: "Potato Game",  file: "./games/potato-game.html", category: "Casual", color: "#e0a458", icon: "potato",  desc: "Claim stars and coins with the potato." },
 
+
+            /* Added 2026-12-18 — offline, Arabic, touch-friendly. */
+            { title: "Football",     file: "./games/football.html",     category: "Arcade",   color: "#4ade80", icon: "football", isNew: true, desc: "3v3 street football against the computer or a friend beside you." },
+            { title: "Car Racing",   file: "./games/car-racing.html",   category: "Arcade",   color: "#f87171", icon: "racing",   isNew: true, desc: "Dodge the traffic, grab the coins, and keep speeding up." },
+            { title: "Billiards",    file: "./games/billiards.html",    category: "Strategy", color: "#34d399", icon: "billiards",isNew: true, desc: "Aim, set your power, and clear the rack — solo or two players." },
+            { title: "Tanks",        file: "./games/tanks.html",        category: "Strategy", color: "#fb923c", icon: "tanks",    isNew: true, desc: "Angle, power and wind: artillery duels over crumbling hills." },
+            { title: "Potato Maze",  file: "./games/maze.html",         category: "Puzzle",   color: "#e0a458", icon: "maze",     isNew: true, desc: "A fresh maze every run — grab the three stars and escape." },
+            { title: "Color Flood",  file: "./games/color-flood.html",  category: "Puzzle",   color: "#f472b6", icon: "flood",    isNew: true, desc: "Flood the whole board one color before your moves run out." },
+            { title: "Potato Stack", file: "./games/potato-stack.html", category: "Casual",   color: "#fbbf24", icon: "stack",    isNew: true, desc: "Drop each potato dead-center and build the tallest tower." },
+            { title: "Fishing",      file: "./games/fishing.html",      category: "Casual",   color: "#38bdf8", icon: "fishing",  isNew: true, desc: "Sixty seconds to land the biggest fish in the night lake." },
+
             /* The 20 new, harder games — every one has difficulty levels up to Nightmare. */
-            { title: "Chess",          file: "./games/chess.html",          category: "Strategy", color: "#e5c07b", icon: "chess",    isNew: true, desc: "Full chess against a thinking engine, with evaluation and opening stories." },
-            { title: "Sudoku",         file: "./games/sudoku.html",         category: "Puzzle",   color: "#7dd3fc", icon: "sudoku",   isNew: true, desc: "Unique-solution puzzles, hints that teach the technique, up to X-Wing." },
-            { title: "Tower Defense",  file: "./games/tower-defense.html",  category: "Strategy", color: "#a78bfa", icon: "tower",    isNew: true, desc: "30 waves, six towers, boss fights, bank interest, then endless mode." },
-            { title: "Space Shooter",  file: "./games/space-shooter.html",  category: "Arcade",   color: "#22d3ee", icon: "rocket",   isNew: true, desc: "Six enemy types, homing missiles and power-ups, a boss every five waves." },
-            { title: "Pac-Man",        file: "./games/pac-man.html",        category: "Arcade",   color: "#fde047", icon: "pacman",   isNew: true, desc: "A neon maze and four ghosts, each hunting you with a different brain." },
-            { title: "Connect Four",   file: "./games/connect-four.html",   category: "Strategy", color: "#fb923c", icon: "connect",  isNew: true, desc: "A Minimax opponent with a battle meter, danger markers and double traps." },
-            { title: "Reversi",        file: "./games/reversi.html",        category: "Strategy", color: "#34d399", icon: "reversi",  isNew: true, desc: "Corner-and-mobility AI, a square-value map, and explained move tips." },
-            { title: "Checkers",       file: "./games/checkers.html",       category: "Strategy", color: "#ff7a7a", icon: "checkers", isNew: true, desc: "Forced captures, chain jumps and kings against a depth-9 Nightmare." },
-            { title: "Sliding Puzzle", file: "./games/sliding-puzzle.html", category: "Puzzle",   color: "#93c5fd", icon: "sliding",  isNew: true, desc: "Rebuild the Cloud City picture from 3×3 to 6×6, always solvable." },
-            { title: "Sokoban",        file: "./games/sokoban.html",        category: "Puzzle",   color: "#d9a05b", icon: "crate",    isNew: true, desc: "20 verified warehouse levels, deadlock warnings, stars, unlimited undo." },
-            { title: "Bomberman",      file: "./games/bomberman.html",      category: "Arcade",   color: "#f472b6", icon: "bomb",     isNew: true, desc: "Chain explosions, six enemy types, five powers and a danger indicator." },
-            { title: "Asteroids",      file: "./games/asteroids.html",      category: "Arcade",   color: "#cbd5e1", icon: "asteroid", isNew: true, desc: "No-brakes physics, exploding rocks, combos, a boss every five waves." },
-            { title: "Frogger",        file: "./games/frogger.html",        category: "Arcade",   color: "#86efac", icon: "frog",     isNew: true, desc: "Cross the Cairo traffic, then ride logs and turtles over the Nile." },
-            { title: "Typing Attack",  file: "./games/typing-attack.html",  category: "Casual",   color: "#67e8f9", icon: "keyboard", isNew: true, desc: "Type the falling Arabic and English words before they hit the sea." },
-            { title: "Mastermind",     file: "./games/mastermind.html",     category: "Puzzle",   color: "#c4b5fd", icon: "code",     isNew: true, desc: "Crack the vault code while a live counter tracks every possibility." },
-            { title: "Hangman",        file: "./games/hangman.html",        category: "Casual",   color: "#fca5a5", icon: "hangman",  isNew: true, desc: "137 Arabic words, each with a hint and a real fact behind it." },
-            { title: "Stroop",         file: "./games/stroop.html",         category: "Casual",   color: "#f0abfc", icon: "eye",      isNew: true, desc: "The ink lies and the buttons lie back — trust the color, beat the clock." },
-            { title: "Dungeon",        file: "./games/dungeon.html",        category: "Arcade",   color: "#fdba74", icon: "dungeon",  isNew: true, desc: "Descend, fight through the dark, and see how deep you can survive." },
-            { title: "Geometry Dash",  file: "./games/geometry-dash.html",  category: "Arcade",   color: "#5eead4", icon: "geometry", isNew: true, desc: "Four rhythm levels up to 160 BPM, secret coins, practice checkpoints." },
-            { title: "Nonogram",       file: "./games/nonogram.html",       category: "Puzzle",   color: "#f9a8d4", icon: "nonogram", isNew: true, desc: "16 hidden mosaics with unique solutions, revealed in color when solved." },
-            { title: "shooting" ,      file:"./games/shooting.html",       category: "Arcade",   color: "#f87171", icon: "shooting", isNew: true, desc: "Shoot the targets, dodge the bullets, and survive as long as you can." },
+            { title: "Chess",          file: "./games/chess.html",          category: "Strategy", color: "#e5c07b", icon: "chess",    isNew: true, nightmare: true, desc: "Full chess against a thinking engine, with evaluation and opening stories." },
+            { title: "Sudoku",         file: "./games/sudoku.html",         category: "Puzzle",   color: "#7dd3fc", icon: "sudoku",   isNew: true, nightmare: true, desc: "Unique-solution puzzles, hints that teach the technique, up to X-Wing." },
+            { title: "Tower Defense",  file: "./games/tower-defense.html",  category: "Strategy", color: "#a78bfa", icon: "tower",    isNew: true, nightmare: true, desc: "30 waves, six towers, boss fights, bank interest, then endless mode." },
+            { title: "Space Shooter",  file: "./games/space-shooter.html",  category: "Arcade",   color: "#22d3ee", icon: "rocket",   isNew: true, nightmare: true, desc: "Six enemy types, homing missiles and power-ups, a boss every five waves." },
+            { title: "Pac-Man",        file: "./games/pac-man.html",        category: "Arcade",   color: "#fde047", icon: "pacman",   isNew: true, nightmare: true, desc: "A neon maze and four ghosts, each hunting you with a different brain." },
+            { title: "Connect Four",   file: "./games/connect-four.html",   category: "Strategy", color: "#fb923c", icon: "connect",  isNew: true, nightmare: true, desc: "A Minimax opponent with a battle meter, danger markers and double traps." },
+            { title: "Reversi",        file: "./games/reversi.html",        category: "Strategy", color: "#34d399", icon: "reversi",  isNew: true, nightmare: true, desc: "Corner-and-mobility AI, a square-value map, and explained move tips." },
+            { title: "Checkers",       file: "./games/checkers.html",       category: "Strategy", color: "#ff7a7a", icon: "checkers", isNew: true, nightmare: true, desc: "Forced captures, chain jumps and kings against a depth-9 Nightmare." },
+            { title: "Sliding Puzzle", file: "./games/sliding-puzzle.html", category: "Puzzle",   color: "#93c5fd", icon: "sliding",  isNew: true, nightmare: true, desc: "Rebuild the Cloud City picture from 3×3 to 6×6, always solvable." },
+            { title: "Sokoban",        file: "./games/sokoban.html",        category: "Puzzle",   color: "#d9a05b", icon: "crate",    isNew: true, nightmare: true, desc: "20 verified warehouse levels, deadlock warnings, stars, unlimited undo." },
+            { title: "Bomberman",      file: "./games/bomberman.html",      category: "Arcade",   color: "#f472b6", icon: "bomb",     isNew: true, nightmare: true, desc: "Chain explosions, six enemy types, five powers and a danger indicator." },
+            { title: "Asteroids",      file: "./games/asteroids.html",      category: "Arcade",   color: "#cbd5e1", icon: "asteroid", isNew: true, nightmare: true, desc: "No-brakes physics, exploding rocks, combos, a boss every five waves." },
+            { title: "Frogger",        file: "./games/frogger.html",        category: "Arcade",   color: "#86efac", icon: "frog",     isNew: true, nightmare: true, desc: "Cross the Cairo traffic, then ride logs and turtles over the Nile." },
+            { title: "Typing Attack",  file: "./games/typing-attack.html",  category: "Casual",   color: "#67e8f9", icon: "keyboard", isNew: true, nightmare: true, desc: "Type the falling Arabic and English words before they hit the sea." },
+            { title: "Mastermind",     file: "./games/mastermind.html",     category: "Puzzle",   color: "#c4b5fd", icon: "code",     isNew: true, nightmare: true, desc: "Crack the vault code while a live counter tracks every possibility." },
+            { title: "Hangman",        file: "./games/hangman.html",        category: "Casual",   color: "#fca5a5", icon: "hangman",  isNew: true, nightmare: true, desc: "137 Arabic words, each with a hint and a real fact behind it." },
+            { title: "Stroop",         file: "./games/stroop.html",         category: "Casual",   color: "#f0abfc", icon: "eye",      isNew: true, nightmare: true, desc: "The ink lies and the buttons lie back — trust the color, beat the clock." },
+            { title: "Dungeon",        file: "./games/dungeon.html",        category: "Arcade",   color: "#fdba74", icon: "dungeon",  isNew: true, nightmare: true, desc: "Descend, fight through the dark, and see how deep you can survive." },
+            { title: "Geometry Dash",  file: "./games/geometry-dash.html",  category: "Arcade",   color: "#5eead4", icon: "geometry", isNew: true, nightmare: true, desc: "Four rhythm levels up to 160 BPM, secret coins, practice checkpoints." },
+            { title: "Nonogram",       file: "./games/nonogram.html",       category: "Puzzle",   color: "#f9a8d4", icon: "nonogram", isNew: true, nightmare: true, desc: "16 hidden mosaics with unique solutions, revealed in color when solved." },
+            { title: "shooting" ,      file:"./games/shooting.html",       category: "Arcade",   color: "#f87171", icon: "shooting", isNew: true, nightmare: true, desc: "Shoot the targets, dodge the bullets, and survive as long as you can." },
             /* The classics. */
             { title: "Snake",        file: "./games/snake.html",       category: "Arcade", color: "#4ade80", icon: "snake",   desc: "Eat, grow, and don't bite yourself. Watch for the golden apple." },
             { title: "Tetris",       file: "./games/tetris.html",      category: "Puzzle", color: "#38bdf8", icon: "tetris",  desc: "Stack the falling blocks, clear lines, and chase the T-Spin." },
@@ -439,6 +450,15 @@
 
         /* Icons: simple line drawings, 24×24. Add your own the same way. */
         var ICONS = {
+            football: '<circle cx="12" cy="12" r="8.5"/><path d="M12 8l3.2 2.3-1.2 3.7h-4L8.8 10.3Z"/><path d="M12 3.5V8M18.9 8.4l-3.7 1.9M16.6 18.6 15 14M7.4 18.6 9 14M5.1 8.4l3.7 1.9"/>',
+            racing:   '<path d="M5 16l1.6-5.2A2 2 0 0 1 8.5 9.4h7a2 2 0 0 1 1.9 1.4L19 16"/><path d="M4 16h16v3.5h-2.6M4 19.5h2.6M9.5 19.5h5"/><circle cx="7.5" cy="16.8" r="1.1" fill="currentColor" stroke="none"/><circle cx="16.5" cy="16.8" r="1.1" fill="currentColor" stroke="none"/><path d="M8 12.5h8"/>',
+            billiards:'<circle cx="9" cy="14.5" r="5.5"/><circle cx="9" cy="14.5" r="2.2"/><path d="M20.5 3.5 13 12M17.8 3.8l2.7-.3-.3 2.7"/>',
+            tanks:    '<path d="M3 17.5h13l-1.5-3.5H7L5.5 17.5"/><path d="M9 14v-2.5h5V14M14 12.8l6.5-2.2"/><circle cx="6.5" cy="19.5" r="1.6"/><circle cx="11" cy="19.5" r="1.6"/><circle cx="15.5" cy="19.5" r="1.6"/>',
+            maze:     '<rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M4 9h9M9 20v-6h6v-5M13 4v5M17 15h3"/>',
+            flood:    '<path d="M12 3.5c3.2 3.8 5.5 6.9 5.5 10a5.5 5.5 0 1 1-11 0c0-3.1 2.3-6.2 5.5-10Z"/><path d="M9.5 14.5a2.6 2.6 0 0 0 2 3"/>',
+            stack:    '<ellipse cx="12" cy="18.5" rx="7" ry="2.6"/><ellipse cx="12" cy="13.8" rx="5.6" ry="2.3"/><ellipse cx="12" cy="9.6" rx="4.2" ry="2"/><ellipse cx="12" cy="5.9" rx="2.8" ry="1.7"/>',
+            fishing:  '<path d="M14 3.5v9a4.5 4.5 0 1 1-9 0"/><path d="M14 3.5h3M5 12.5 3.2 10.8M5 12.5l1.8-1.7"/><path d="M3 20.5c2-1.4 4-1.4 6 0s4 1.4 6 0 4-1.4 6 0"/>',
+            shooting: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/>',
             potato: '<path d="M7.5 3.6c4.4-.9 11 2.2 12.7 7 1.5 4.2-1.2 8.4-6.2 9.5-5.6 1.2-11.3-1.9-12.4-6.9C.5 8.4 3 4.6 7.5 3.6Z"/><circle cx="8" cy="9" r="1" fill="currentColor" stroke="none"/><circle cx="14.5" cy="13.5" r="1" fill="currentColor" stroke="none"/><circle cx="9.5" cy="16" r="1" fill="currentColor" stroke="none"/>',
             snake:  '<path d="M3.5 19h11a3.2 3.2 0 0 0 0-6.4H7.2a3.2 3.2 0 0 1 0-6.4h8.3"/><path d="M15.5 3.4h3.4a1.8 1.8 0 0 1 0 3.6h-3.4Z"/><circle cx="17.6" cy="5.2" r="0.9" fill="currentColor" stroke="none"/>',
             tetris: '<rect x="3" y="11" width="6" height="6" rx="1"/><rect x="9" y="11" width="6" height="6" rx="1"/><rect x="15" y="11" width="6" height="6" rx="1"/><rect x="9" y="5" width="6" height="6" rx="1"/>',
@@ -570,7 +590,7 @@
             a.appendChild(top);
             a.appendChild(h2);
             a.appendChild(p);
-            if (game.isNew) {
+            if (game.nightmare) {
                 var difficulty = document.createElement("span");
                 difficulty.className = "difficulty";
                 difficulty.innerHTML =
@@ -643,9 +663,10 @@
         });
 
         var newCount = GAMES.filter(function (g) { return g.isNew; }).length;
+        var nightmareCount = GAMES.filter(function (g) { return g.nightmare; }).length;
         document.getElementById("subtitle").textContent =
             GAMES.length + " games, no downloads — including " + newCount +
-            " new ones with difficulty levels up to Nightmare. Pick one and play.";
+            " new ones, " + nightmareCount + " of them with difficulty levels up to Nightmare. Pick one and play.";
 
         renderFilters();
         renderGames();
