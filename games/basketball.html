@@ -1,0 +1,915 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>رميات السلة 🏀 — ألعاب البطاطس</title>
+<style>
+  * { box-sizing: border-box; }
+  :root{
+    --ink:#fff7ec; --muted:#cfc4e8; --panel:rgba(255,255,255,.08);
+    --line:rgba(255,255,255,.16); --accent:#ff7a29; --accent2:#ffb03a;
+    --teal:#2dd4bf; --pink:#ff5d8f; --shadow:0 24px 60px rgba(0,0,0,.5), 0 4px 14px rgba(0,0,0,.35);
+  }
+  html,body{ margin:0; padding:0; }
+  body{
+    font-family: system-ui, "Segoe UI", Tahoma, sans-serif;
+    color:var(--ink); min-height:100dvh; overflow-x:hidden;
+    background:
+      radial-gradient(760px 460px at 85% -8%, rgba(255,122,41,.35), transparent 65%),
+      radial-gradient(700px 520px at 8% 0%, rgba(45,212,191,.28), transparent 65%),
+      radial-gradient(900px 700px at 50% 115%, rgba(255,93,143,.25), transparent 65%),
+      linear-gradient(180deg,#241145 0%,#17102e 55%,#100a24 100%);
+    padding-bottom:max(env(safe-area-inset-bottom,0px), 18px);
+  }
+  main{ max-width:660px; margin:0 auto; padding:18px 14px 30px; }
+  .topbar{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .back{
+    color:var(--ink); text-decoration:none; font-weight:800; font-size:15px;
+    background:var(--panel); border:1px solid var(--line); border-radius:999px;
+    padding:8px 16px; backdrop-filter:blur(6px);
+  }
+  .best-chip{
+    text-align:center; background:var(--panel); border:1px solid var(--line);
+    border-radius:16px; padding:6px 18px 4px; backdrop-filter:blur(6px);
+  }
+  .best-chip b{ display:block; font-size:24px; line-height:1.1; font-weight:900; color:var(--accent2); font-variant-numeric:tabular-nums; }
+  .best-chip span{ font-size:11.5px; color:var(--muted); font-weight:700; }
+  h1{ font-size:clamp(32px,7vw,46px); margin:14px 0 2px; font-weight:900; line-height:1.15; text-align:center; }
+  h1 .ball{ display:inline-block; }
+  .subtitle{ text-align:center; color:var(--muted); margin:0 0 14px; font-size:15.5px; line-height:1.7; }
+
+  .hud{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:0 auto 10px; max-width:520px; }
+  .chip{
+    background:var(--panel); border:1px solid var(--line); border-radius:16px;
+    padding:7px 4px 5px; text-align:center; backdrop-filter:blur(6px); position:relative; overflow:hidden;
+  }
+  .chip b{ display:block; font-size:24px; font-weight:900; line-height:1.15; font-variant-numeric:tabular-nums; }
+  .chip span{ font-size:11.5px; color:var(--muted); font-weight:700; }
+  .chip.score b{ color:var(--accent2); }
+  .chip.time b{ color:var(--teal); }
+  .chip.time.low b{ color:#ff6b6b; animation:pulse .5s ease-in-out infinite alternate; }
+  .chip.streak b{ color:var(--pink); }
+  .chip .bar{ position:absolute; inset-inline:0; bottom:0; height:4px; background:rgba(255,255,255,.12); }
+  .chip .bar i{ display:block; height:100%; width:100%; background:linear-gradient(90deg,var(--teal),var(--accent2)); transition:width .2s linear; }
+  @keyframes pulse{ from{ transform:scale(1);} to{ transform:scale(1.14);} }
+
+  .stage{
+    position:relative; margin-inline:auto; border-radius:22px; overflow:hidden;
+    box-shadow:var(--shadow); outline:1px solid rgba(255,255,255,.18); background:#2b1055;
+    width:min(520px, 96vw, calc((100dvh - 235px) * 0.8));
+    min-width:min(300px, 96vw);
+    user-select:none; -webkit-user-select:none;
+  }
+  canvas{ display:block; width:100%; height:auto; aspect-ratio:720/900; touch-action:none; cursor:grab; }
+  canvas:active{ cursor:grabbing; }
+
+  .overlay{
+    position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:10px; text-align:center; padding:24px; background:rgba(16,8,38,.72); backdrop-filter:blur(3px); z-index:5;
+  }
+  .overlay[hidden]{ display:none; }
+  .overlay h2{ margin:0; font-size:clamp(28px,7vw,40px); font-weight:900; }
+  .overlay p{ margin:0; color:var(--muted); line-height:1.8; font-size:15.5px; }
+  .stats{ display:grid; grid-template-columns:1fr 1fr; gap:8px; width:min(340px,100%); margin:6px 0; }
+  .stats div{ background:rgba(255,255,255,.09); border:1px solid var(--line); border-radius:14px; padding:8px 4px 6px; }
+  .stats b{ display:block; font-size:26px; font-weight:900; color:var(--accent2); font-variant-numeric:tabular-nums; }
+  .stats span{ font-size:12px; color:var(--muted); font-weight:700; }
+  .new-best{ color:var(--teal); font-weight:900; font-size:17px; }
+
+  .controls{ display:flex; gap:8px; justify-content:center; margin:12px auto 0; max-width:520px; flex-wrap:wrap; }
+  button{
+    font-family:inherit; font-weight:800; font-size:15px; color:var(--ink);
+    background:var(--panel); border:1px solid var(--line); border-radius:999px;
+    padding:10px 20px; cursor:pointer; backdrop-filter:blur(6px); min-height:2.6rem;
+  }
+  button.primary{
+    background:linear-gradient(180deg,var(--accent2),var(--accent)); color:#2a1200; border:none;
+    font-size:17px; padding:12px 34px; box-shadow:0 10px 24px rgba(255,122,41,.4);
+  }
+  .instructions{
+    max-width:520px; margin:18px auto 0; background:var(--panel); border:1px solid var(--line);
+    border-radius:18px; padding:14px 20px 10px; backdrop-filter:blur(6px);
+  }
+  .instructions h2{ margin:2px 0 8px; font-size:18px; font-weight:900; }
+  .instructions ul{ margin:0; padding-inline-start:20px; color:var(--muted); line-height:1.95; font-size:14.5px; }
+  .instructions b{ color:var(--ink); }
+  .sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
+  /* quality-polish-v1 */
+  button, .back{ -webkit-tap-highlight-color:transparent; transition:transform .12s ease, background .15s ease, box-shadow .15s ease, filter .15s ease; }
+  button:hover, .back:hover{ filter:brightness(1.12); }
+  button:active, .back:active{ transform:scale(.94); }
+  button:focus-visible, .back:focus-visible, canvas:focus-visible{ outline:3px solid var(--teal); outline-offset:2px; }
+  .stage{ -webkit-tap-highlight-color:transparent; }
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{ animation-duration:.001s !important; animation-iteration-count:1 !important; transition-duration:.001s !important; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="topbar">
+    <a class="back" href="../index.html">→ رجوع للألعاب</a>
+    <div class="best-chip"><b id="bestTop">0</b><span>أحسن نتيجة 🏆</span></div>
+  </div>
+
+  <h1><span class="ball">🏀</span> رميات السلة</h1>
+  <p class="subtitle">اسحب من الكورة وسيّبها ناحية السلة! عندك ٦٠ ثانية تجيب أكبر عدد من النقاط.</p>
+
+  <div class="hud" aria-label="لوحة النتائج">
+    <div class="chip score"><b id="hudScore">0</b><span>النقاط</span></div>
+    <div class="chip time" id="timeChip"><b id="hudTime">60</b><span>الوقت ⏱</span><div class="bar"><i id="timeBar"></i></div></div>
+    <div class="chip streak"><b id="hudStreak">0</b><span>السلسلة 🔥</span></div>
+    <div class="chip"><b id="hudShots">0/0</b><span>دخلت / رميت</span></div>
+  </div>
+
+  <div class="stage" id="stage">
+    <canvas id="game" width="720" height="900" tabindex="0" role="img"
+      aria-label="ملعب كرة سلة: اسحب من الكورة وسيّبها عشان ترميها في السلة"></canvas>
+
+    <div class="overlay" id="pauseOverlay" hidden>
+      <h2>⏸ إيقاف مؤقت</h2>
+      <p>خد نفسك… الكورة مستنياك.</p>
+      <button class="primary" id="resumeBtn" type="button">▶ كمّل لعب</button>
+    </div>
+
+    <div class="overlay" id="overOverlay" hidden>
+      <h2>🏁 خلص الوقت!</h2>
+      <p class="new-best" id="newBest" hidden>🎉 رقم قياسي جديد!</p>
+      <div class="stats">
+        <div><b id="stScore">0</b><span>النقاط</span></div>
+        <div><b id="stShots">0/0</b><span>دخلت / رميت</span></div>
+        <div><b id="stStreak">0</b><span>أطول سلسلة 🔥</span></div>
+        <div><b id="stSwish">0</b><span>سويش ✨</span></div>
+      </div>
+      <button class="primary" id="againBtn" type="button">↻ العب تاني</button>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="pauseBtn" type="button" aria-label="إيقاف مؤقت">⏸ إيقاف</button>
+    <button id="restartBtn" type="button" aria-label="ابدأ من الأول">↻ من الأول</button>
+    <button id="muteBtn" type="button" aria-label="كتم أو تشغيل الصوت">🔊 الصوت</button>
+  </div>
+
+  <section class="instructions">
+    <h2>إزاي تلعب؟ 🎯</h2>
+    <ul>
+      <li><b>اسحب من الكورة</b> لفوق وناحية السلة وسيّبها — النقط المنوّرة بتوّريك الكورة هتروح فين.</li>
+      <li>كل رمية تدخل بـ<b>نقطتين</b>، ولو دخلت نضيفة من غير ما تلمس الطوق أو اللوحة تبقى <b>«سويش!»</b> وبونص نقطة زيادة.</li>
+      <li>٣ رميات ورا بعض أو أكتر = <b>سلسلة نارية 🔥</b> ونقطة بونص في كل رمية.</li>
+      <li>كل ما تجيب، السلة <b>بتتحرك وتغيّر ارتفاعها</b>… وخد بالك، أوقات بيظهر <b>مدافع 🖐</b> بيحاول يصدّ الكورة!</li>
+      <li>بالكيبورد: الأسهم <b>لفوق/تحت</b> للزاوية، <b>يمين/شمال</b> للقوة، و<b>مسافة</b> للرمي. حرف <b>P</b> للإيقاف المؤقت.</li>
+    </ul>
+  </section>
+
+  <p class="sr-only" id="live" aria-live="polite"></p>
+</main>
+
+<script>
+'use strict';
+/* ===== رميات السلة — لعبة مستقلة تمامًا، رسم وأصوات مولّدة بالكود ===== */
+const W = 720, H = 900, FLOOR = 842, GRAV = 1100, BALL_R = 32;
+const SPAWN = { x: 182, y: 712 };
+const RIM_HALF = 62;
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id);
+const hudScore = $('hudScore'), hudTime = $('hudTime'), hudStreak = $('hudStreak'),
+      hudShots = $('hudShots'), timeChip = $('timeChip'), timeBar = $('timeBar'),
+      bestTop = $('bestTop'), live = $('live');
+
+function storeGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+function storeSet(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+
+const G = {
+  score:0, timeLeft:60, started:false, pendingOver:false, over:false, paused:false,
+  streak:0, bestStreak:0, makes:0, attempts:0, swishes:0,
+  best: parseInt(storeGet('potatoBasketballBest') || '0', 10) || 0,
+  muted: storeGet('potatoBasketballMuted') === '1',
+  time:0, lastTickSec:60, shake:0
+};
+const ball = { x:SPAWN.x, y:SPAWN.y, vx:0, vy:0, rot:0, state:'ready',
+  touchedRim:false, touchedBoard:false, scored:false, blocked:false,
+  flightT:0, groundT:-1, scoreT:0, spawnT:1, clangCd:0, blockCd:0 };
+const hoop = { cx:540, cy:332, tx:540, ty:332, netAnim:0, next:null };
+const hand = { active:false, t:0, x:0, y:0, lastShot:false };
+const drag = { active:false, id:null, sx:0, sy:0, x:0, y:0 };
+const kb = { mode:false, angle:69, power:1000 };
+let floaters = [], particles = [];
+
+/* ---------- الصوت (WebAudio فقط) ---------- */
+let AC = null, master = null;
+function audio(){
+  if (!AC){
+    const Ctor = window.AudioContext || window.webkitAudioContext;
+    if (!Ctor) return null;
+    AC = new Ctor();
+    master = AC.createGain(); master.gain.value = G.muted ? 0 : 0.9;
+    master.connect(AC.destination);
+  }
+  if (AC.state === 'suspended') AC.resume();
+  return AC;
+}
+function tone(freq, dur, type, vol, slideTo, delay){
+  if (G.muted || !audio()) return;
+  const t0 = AC.currentTime + (delay || 0);
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t0);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), t0 + dur);
+  g.gain.setValueAtTime(vol || 0.15, t0);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + dur + 0.02);
+}
+function noiseSfx(dur, freq, vol, type, delay){
+  if (G.muted || !audio()) return;
+  const t0 = AC.currentTime + (delay || 0);
+  const len = Math.max(1, (dur * AC.sampleRate) | 0);
+  const buf = AC.createBuffer(1, len, AC.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+  const src = AC.createBufferSource(); src.buffer = buf;
+  const f = AC.createBiquadFilter(); f.type = type || 'lowpass'; f.frequency.value = freq;
+  const g = AC.createGain(); g.gain.setValueAtTime(vol, t0);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  src.connect(f); f.connect(g); g.connect(master); src.start(t0);
+}
+const sfx = {
+  shoot(){ noiseSfx(0.22, 900, 0.10, 'bandpass'); tone(320, 0.18, 'sine', 0.05, 640); },
+  bounce(v){ tone(95, 0.14, 'sine', Math.min(0.22, 0.05 + v / 3000), 55); },
+  clang(){ tone(618, 0.28, 'square', 0.045, 590); tone(927, 0.2, 'square', 0.03, 880); noiseSfx(0.06, 5000, 0.05, 'highpass'); },
+  board(){ tone(150, 0.13, 'triangle', 0.16, 90); },
+  swish(){ noiseSfx(0.3, 1400, 0.22, 'lowpass'); },
+  score(sw){ if (sw) sfx.swish(); tone(660, .14, 'triangle', .14); tone(880, .16, 'triangle', .14, null, .09); tone(1320, .24, 'triangle', .13, null, .18); },
+  block(){ tone(180, 0.22, 'sawtooth', 0.10, 65); noiseSfx(0.12, 500, 0.14); },
+  tick(){ tone(1050, 0.07, 'square', 0.06); },
+  whistle(){ for (let i = 0; i < 3; i++) tone(2250, 0.16, 'square', 0.05, 2150, i * 0.2); },
+  click(){ tone(620, 0.06, 'triangle', 0.08); }
+};
+
+/* ---------- مساعدات ---------- */
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const rand = (a,b) => a + Math.random() * (b - a);
+function addFloater(x, y, text, color, size){
+  floaters.push({ x, y, text, color: color || '#fff7ec', size: size || 34, t:0, life:1.25 });
+}
+function burst(x, y, colors, n, speed){
+  if (reducedMotion) n = Math.min(n, 8);
+  for (let i = 0; i < n; i++){
+    const a = Math.random() * Math.PI * 2, s = rand(speed * 0.3, speed);
+    particles.push({ x, y, vx:Math.cos(a) * s, vy:Math.sin(a) * s - 120,
+      r:rand(3,7), color:colors[(Math.random() * colors.length) | 0], t:0, life:rand(.5,1.05), grav:620 });
+  }
+}
+function updateHUD(){
+  hudScore.textContent = G.score;
+  hudTime.textContent = Math.ceil(G.timeLeft);
+  hudStreak.textContent = G.streak;
+  hudShots.textContent = G.makes + '/' + G.attempts;
+  bestTop.textContent = Math.max(G.best, G.score);
+  timeBar.style.width = clamp(G.timeLeft / 60 * 100, 0, 100) + '%';
+  timeChip.classList.toggle('low', G.started && !G.over && G.timeLeft <= 10);
+}
+
+/* ---------- سير اللعبة ---------- */
+function decideHand(){
+  const chance = G.makes < 2 ? 0 : (hand.lastShot ? 0.22 : 0.5);
+  hand.active = Math.random() < chance;
+  hand.lastShot = hand.active;
+  if (hand.active) addFloater(hoop.tx - 120, hoop.ty - 150, 'خد بالك.. في مدافع! 🖐', '#ffd166', 27);
+}
+function respawnBall(){
+  ball.x = SPAWN.x; ball.y = SPAWN.y; ball.vx = 0; ball.vy = 0; ball.rot = 0;
+  ball.state = 'ready'; ball.touchedRim = false; ball.touchedBoard = false;
+  ball.scored = false; ball.blocked = false; ball.flightT = 0; ball.groundT = -1;
+  ball.scoreT = 0; ball.spawnT = 0;
+  if (hoop.next){ hoop.tx = hoop.next.cx; hoop.ty = hoop.next.cy; hoop.next = null; }
+  decideHand();
+}
+function launch(vx, vy){
+  ball.vx = vx; ball.vy = vy; ball.state = 'flying';
+  ball.flightT = 0; ball.groundT = -1; ball.scored = false;
+  ball.touchedRim = false; ball.touchedBoard = false; ball.blocked = false;
+  G.attempts++; G.started = true; kb.mode = false;
+  sfx.shoot(); updateHUD();
+}
+function onScore(){
+  ball.scored = true; ball.scoreT = 0;
+  G.makes++; G.streak++; G.bestStreak = Math.max(G.bestStreak, G.streak);
+  const swish = !ball.touchedRim && !ball.touchedBoard;
+  if (swish) G.swishes++;
+  const streakBonus = G.streak >= 3 ? 1 : 0;
+  const pts = 2 + (swish ? 1 : 0) + streakBonus;
+  G.score += pts;
+  hoop.netAnim = 1;
+  sfx.score(swish);
+  burst(hoop.cx, hoop.cy + 10, ['#ffb03a','#ff7a29','#2dd4bf','#ff5d8f','#fff7ec'], swish ? 42 : 26, 330);
+  addFloater(hoop.cx - 30, hoop.cy - 92, '+' + pts, '#ffb03a', 44);
+  if (swish) addFloater(hoop.cx - 30, hoop.cy - 140, 'سويش! ✨', '#2dd4bf', 38);
+  else if (streakBonus) addFloater(hoop.cx - 30, hoop.cy - 140, 'سلسلة نارية 🔥', '#ff5d8f', 32);
+  live.textContent = 'دخلت! نقاطك ' + G.score;
+  // السلة تتحرك لمكان جديد بعد الرمية
+  let ncx = hoop.cx, ncy = hoop.cy;
+  for (let i = 0; i < 12; i++){
+    ncx = rand(458, 562); ncy = rand(248, 428);
+    if (Math.abs(ncy - hoop.cy) > 55 || Math.abs(ncx - hoop.cx) > 60) break;
+  }
+  hoop.next = { cx: ncx, cy: ncy };
+  updateHUD();
+}
+function resolveShot(){
+  if (!ball.scored){
+    if (G.streak >= 2) addFloater(ball.x, Math.min(ball.y, FLOOR - 90), 'انقطعت السلسلة 💔', '#cfc4e8', 26);
+    G.streak = 0;
+  }
+  updateHUD();
+  if (G.pendingOver || (G.started && G.timeLeft <= 0)){ gameOver(); return; }
+  respawnBall();
+}
+function gameOver(){
+  G.over = true; ball.state = 'gone';
+  const isBest = G.score > G.best;
+  if (isBest){ G.best = G.score; storeSet('potatoBasketballBest', String(G.best)); }
+  $('stScore').textContent = G.score;
+  $('stShots').textContent = G.makes + '/' + G.attempts;
+  $('stStreak').textContent = G.bestStreak;
+  $('stSwish').textContent = G.swishes;
+  $('newBest').hidden = !isBest;
+  $('overOverlay').hidden = false;
+  sfx.whistle();
+  burst(W / 2, 300, ['#ffb03a','#ff7a29','#2dd4bf','#ff5d8f'], 60, 420);
+  live.textContent = 'خلص الوقت. نقاطك ' + G.score;
+  updateHUD();
+}
+function resetGame(){
+  G.score = 0; G.timeLeft = 60; G.started = false; G.pendingOver = false;
+  G.over = false; G.paused = false; G.streak = 0; G.bestStreak = 0;
+  G.makes = 0; G.attempts = 0; G.swishes = 0; G.lastTickSec = 60; G.shake = 0;
+  hoop.cx = hoop.tx = 540; hoop.cy = hoop.ty = 332; hoop.next = null; hoop.netAnim = 0;
+  hand.active = false; hand.lastShot = false;
+  floaters = []; particles = [];
+  drag.active = false; kb.mode = false;
+  $('overOverlay').hidden = true;
+  $('pauseOverlay').hidden = true;
+  $('pauseBtn').textContent = '⏸ إيقاف';
+  respawnBall(); hand.active = false; hand.lastShot = false;
+  updateHUD();
+}
+function setPaused(p){
+  if (G.over) return;
+  G.paused = p;
+  $('pauseOverlay').hidden = !p;
+  $('pauseBtn').textContent = p ? '▶ كمّل' : '⏸ إيقاف';
+}
+
+/* ---------- الفيزياء ---------- */
+function collideCircle(cx, cy, r, rest){
+  const dx = ball.x - cx, dy = ball.y - cy;
+  const d2 = dx * dx + dy * dy, min = BALL_R + r;
+  if (d2 >= min * min || d2 === 0) return false;
+  const d = Math.sqrt(d2), nx = dx / d, ny = dy / d;
+  ball.x = cx + nx * min; ball.y = cy + ny * min;
+  const vn = ball.vx * nx + ball.vy * ny;
+  if (vn < 0){
+    ball.vx -= (1 + rest) * vn * nx;
+    ball.vy -= (1 + rest) * vn * ny;
+    ball.vx *= 0.96; ball.vy *= 0.96;
+  }
+  return true;
+}
+function physics(h){
+  const prevY = ball.y;
+  ball.vy += GRAV * h;
+  ball.x += ball.vx * h;
+  ball.y += ball.vy * h;
+  ball.rot += ball.vx * h / BALL_R * 0.7;
+  ball.clangCd -= h; ball.blockCd -= h;
+
+  // دخول السلة: عبور مستوى الطوق لتحت والكورة جوّه الفتحة
+  if (!ball.scored && ball.groundT < 0 && ball.vy > 0 &&
+      prevY < hoop.cy && ball.y >= hoop.cy &&
+      Math.abs(ball.x - hoop.cx) <= RIM_HALF - 18){
+    onScore();
+  }
+  if (ball.scored){
+    // الشبكة بتهدّي الكورة وتوسّطها
+    if (ball.y > hoop.cy - 6 && ball.y < hoop.cy + 105 && Math.abs(ball.x - hoop.cx) < RIM_HALF + 6){
+      ball.x += (hoop.cx - ball.x) * Math.min(1, h * 14);
+      ball.vx *= Math.max(0, 1 - h * 9);
+      if (ball.vy > 300) ball.vy = 300;
+    }
+    ball.scoreT += h;
+  } else {
+    // طرفي الطوق
+    const hitL = collideCircle(hoop.cx - RIM_HALF, hoop.cy, 6, 0.52);
+    const hitR = collideCircle(hoop.cx + RIM_HALF, hoop.cy, 6, 0.52);
+    if ((hitL || hitR)){
+      ball.touchedRim = true;
+      if (ball.clangCd <= 0){ sfx.clang(); ball.clangCd = 0.18; if (!reducedMotion) G.shake = Math.max(G.shake, 2.5); }
+    }
+    // اللوحة (مستطيل)
+    const bx = hoop.cx + RIM_HALF, by = hoop.cy - 126, bw = 20, bh = 164;
+    const qx = clamp(ball.x, bx, bx + bw), qy = clamp(ball.y, by, by + bh);
+    const ddx = ball.x - qx, ddy = ball.y - qy;
+    if (ddx * ddx + ddy * ddy < BALL_R * BALL_R){
+      ball.touchedBoard = true;
+      if (Math.abs(ddx) >= Math.abs(ddy)){
+        const side = ball.x < bx + bw / 2 ? -1 : 1;
+        ball.x = side < 0 ? bx - BALL_R : bx + bw + BALL_R;
+        if (ball.vx * side < 0){ ball.vx = -ball.vx * 0.58; sfx.board(); }
+      } else {
+        const side = ball.y < by + bh / 2 ? -1 : 1;
+        ball.y = side < 0 ? by - BALL_R : by + bh + BALL_R;
+        if (ball.vy * side < 0){ ball.vy = -ball.vy * 0.58; sfx.board(); }
+      }
+    }
+    // إيد المدافع
+    if (hand.active && collideCircle(hand.x, hand.y, 36, 0.45)){
+      ball.vx -= 130; if (ball.vy < 90) ball.vy = 90;
+      if (!ball.blocked){
+        ball.blocked = true;
+        addFloater(hand.x, hand.y - 86, 'اتصدّت! 🖐', '#ff6b6b', 34);
+        live.textContent = 'المدافع صدّ الكورة!';
+      }
+      if (ball.blockCd <= 0){ sfx.block(); ball.blockCd = 0.35; if (!reducedMotion) G.shake = Math.max(G.shake, 4); }
+    }
+  }
+  // الحيطان والأرض
+  if (ball.x < BALL_R){ ball.x = BALL_R; ball.vx = Math.abs(ball.vx) * 0.6; }
+  if (ball.x > W - BALL_R){ ball.x = W - BALL_R; ball.vx = -Math.abs(ball.vx) * 0.6; }
+  if (ball.y > FLOOR - BALL_R){
+    ball.y = FLOOR - BALL_R;
+    if (ball.groundT < 0) ball.groundT = 0;
+    if (ball.vy > 200){
+      sfx.bounce(ball.vy);
+      burst(ball.x, FLOOR - 4, ['rgba(255,220,180,.8)'], 6, 90);
+      ball.vy = -ball.vy * 0.55; ball.vx *= 0.78;
+    } else {
+      ball.vy = 0; ball.vx *= Math.max(0, 1 - h * 3.2);
+      if (Math.abs(ball.vx) < 6) ball.vx = 0;
+    }
+  }
+}
+
+function update(dt){
+  G.time += dt;
+  // حركة السلة الناعمة لمكانها الجديد
+  const k = Math.min(1, dt * 2.6);
+  hoop.cx += (hoop.tx - hoop.cx) * k;
+  hoop.cy += (hoop.ty - hoop.cy) * k;
+  hoop.netAnim = Math.max(0, hoop.netAnim - dt * 1.7);
+  hand.t += dt;
+  hand.x = hoop.cx - RIM_HALF - 76;
+  hand.y = hoop.cy - 46 + Math.sin(hand.t * 2.35) * 88;
+  G.shake = Math.max(0, G.shake - dt * 14);
+
+  for (const f of floaters){ f.t += dt; f.y -= dt * 52; }
+  floaters = floaters.filter(f => f.t < f.life);
+  for (const p of particles){
+    p.t += dt; p.vy += (p.grav || 0) * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+  }
+  particles = particles.filter(p => p.t < p.life);
+
+  if (G.paused || G.over) return;
+
+  if (G.started && G.timeLeft > 0){
+    G.timeLeft = Math.max(0, G.timeLeft - dt);
+    timeBar.style.width = clamp(G.timeLeft / 60 * 100, 0, 100) + '%';
+    const sec = Math.ceil(G.timeLeft);
+    if (sec !== G.lastTickSec){
+      G.lastTickSec = sec;
+      if (sec <= 5 && sec > 0) sfx.tick();
+      updateHUD();
+    }
+    if (G.timeLeft <= 0){
+      if (ball.state === 'ready') gameOver();
+      else G.pendingOver = true;
+    }
+  }
+
+  if (ball.state === 'ready'){
+    ball.spawnT = Math.min(1, ball.spawnT + dt * 3.2);
+    ball.y = SPAWN.y + (reducedMotion ? 0 : Math.sin(G.time * 2.1) * 3);
+  } else if (ball.state === 'flying'){
+    ball.flightT += dt;
+    if (ball.groundT >= 0) ball.groundT += dt;
+    const steps = Math.min(10, Math.max(1, Math.ceil(dt / (1 / 240))));
+    const h = dt / steps;
+    for (let i = 0; i < steps && ball.state === 'flying'; i++) physics(h);
+    const done =
+      (ball.scored && (ball.y > hoop.cy + 205 || ball.groundT >= 0 || ball.scoreT > 1.5)) ||
+      (!ball.scored && ((ball.groundT > 0.55) || ball.flightT > 4.6));
+    if (done) resolveShot();
+  }
+}
+
+/* ---------- الرسم ---------- */
+function rr(x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+const crowdColors = ['#ffd166','#ff8fa3','#7bf1d3','#a5b4fc','#fca5a5','#fde68a','#93c5fd'];
+function drawScene(){
+  // حيطة الصالة
+  const wall = ctx.createLinearGradient(0, 0, 0, FLOOR);
+  wall.addColorStop(0, '#2b1055'); wall.addColorStop(.55, '#3b1d6e'); wall.addColorStop(1, '#512b81');
+  ctx.fillStyle = wall; ctx.fillRect(0, 0, W, FLOOR);
+  // كشافات
+  for (const lx of [130, 360, 590]){
+    const cone = ctx.createLinearGradient(lx, 0, lx, FLOOR);
+    cone.addColorStop(0, 'rgba(255,240,200,.20)'); cone.addColorStop(1, 'rgba(255,240,200,0)');
+    ctx.fillStyle = cone;
+    ctx.beginPath(); ctx.moveTo(lx - 16, 0); ctx.lineTo(lx + 16, 0);
+    ctx.lineTo(lx + 150, FLOOR); ctx.lineTo(lx - 150, FLOOR); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#ffe9b0'; ctx.beginPath(); ctx.arc(lx, 8, 9, 0, 7); ctx.fill();
+  }
+  // الجمهور
+  for (let row = 0; row < 4; row++){
+    const y = 66 + row * 34;
+    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(0, y + 12, W, 5);
+    for (let i = 0; i < 26; i++){
+      const x = 16 + i * 27.5 + (row % 2) * 13;
+      const bob = reducedMotion ? 0 : Math.sin(G.time * 2.4 + i * 1.7 + row * 2.3) * 2;
+      ctx.fillStyle = crowdColors[(i * 7 + row * 13) % crowdColors.length];
+      ctx.globalAlpha = .5;
+      ctx.beginPath(); ctx.arc(x, y + bob, 8.5, 0, 7); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+  }
+  // لافتات
+  const banners = [['#ff7a29', 46], ['#2dd4bf', 300], ['#ff5d8f', 552]];
+  for (const [c, x] of banners){
+    ctx.fillStyle = c; rr(x, 196, 122, 30, 8); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.85)';
+    for (let i = 0; i < 5; i++){ ctx.beginPath(); ctx.arc(x + 20 + i * 21, 211, 5.5, 0, 7); ctx.fill(); }
+  }
+  // أرضية الملعب الخشبية
+  const wood = ctx.createLinearGradient(0, FLOOR, 0, H);
+  wood.addColorStop(0, '#e8a558'); wood.addColorStop(1, '#b96f2e');
+  ctx.fillStyle = wood; ctx.fillRect(0, FLOOR, W, H - FLOOR);
+  ctx.strokeStyle = 'rgba(120,60,20,.35)'; ctx.lineWidth = 2;
+  for (let x = -80; x < W + 80; x += 64){
+    ctx.beginPath(); ctx.moveTo(x, FLOOR); ctx.lineTo(x - 26, H); ctx.stroke();
+  }
+  ctx.fillStyle = '#fff3df'; ctx.fillRect(0, FLOOR - 3, W, 5);
+  // منطقة تحت السلة وخطوط
+  ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 4;
+  ctx.strokeRect(hoop.cx - 95, FLOOR + 6, 250, H - FLOOR - 12);
+  ctx.beginPath(); ctx.arc(hoop.cx + 30, FLOOR + 34, 30, 0, 7); ctx.stroke();
+  ctx.beginPath(); ctx.arc(150, H + 66, 118, Math.PI, 2 * Math.PI); ctx.stroke();
+}
+function drawPlayer(){
+  const x = 104, footY = FLOOR;
+  const shooting = ball.state === 'flying' && ball.flightT < 0.5;
+  const bounce = ball.state === 'ready' && !reducedMotion ? Math.abs(Math.sin(G.time * 2.1)) * 3 : 0;
+  ctx.lineCap = 'round';
+  // رجلين وحذاء
+  ctx.strokeStyle = '#8a5a33'; ctx.lineWidth = 15;
+  ctx.beginPath(); ctx.moveTo(x - 6, footY - 86 + bounce); ctx.lineTo(x - 16, footY - 8); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x + 12, footY - 86 + bounce); ctx.lineTo(x + 26, footY - 8); ctx.stroke();
+  ctx.fillStyle = '#ff5d8f';
+  rr(x - 34, footY - 13, 34, 13, 6); ctx.fill();
+  rr(x + 12, footY - 13, 34, 13, 6); ctx.fill();
+  // شورت وقميص
+  ctx.fillStyle = '#173a5e'; rr(x - 27, footY - 128 + bounce, 62, 52, 12); ctx.fill();
+  const jersey = ctx.createLinearGradient(0, footY - 205, 0, footY - 120);
+  jersey.addColorStop(0, '#14b8a6'); jersey.addColorStop(1, '#0d7a74');
+  ctx.fillStyle = jersey; rr(x - 30, footY - 208 + bounce, 66, 92, 18); ctx.fill();
+  ctx.fillStyle = '#fff7ec'; ctx.font = '900 34px system-ui, Tahoma, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('7', x + 3, footY - 160 + bounce);
+  // دراع شمال
+  ctx.strokeStyle = '#a06a3b'; ctx.lineWidth = 14;
+  ctx.beginPath(); ctx.moveTo(x - 26, footY - 192 + bounce); ctx.lineTo(x - 48, footY - 128 + bounce); ctx.stroke();
+  // دراع يمين ناحية الكورة
+  const shoulderX = x + 30, shoulderY = footY - 192 + bounce;
+  let handX, handY;
+  if (ball.state === 'ready'){ handX = ball.x - 24; handY = ball.y + 16; }
+  else if (shooting){ handX = x + 66; handY = footY - 268; }
+  else { handX = x + 52; handY = footY - 140 + bounce; }
+  ctx.strokeStyle = '#a06a3b';
+  ctx.beginPath(); ctx.moveTo(shoulderX, shoulderY);
+  ctx.quadraticCurveTo(shoulderX + 34, shoulderY + 26, handX, handY); ctx.stroke();
+  ctx.fillStyle = '#a06a3b'; ctx.beginPath(); ctx.arc(handX, handY, 10, 0, 7); ctx.fill();
+  // راس
+  const headY = footY - 238 + bounce;
+  ctx.fillStyle = '#b57a45'; ctx.beginPath(); ctx.arc(x + 2, headY, 27, 0, 7); ctx.fill();
+  ctx.fillStyle = '#2b1a12';
+  ctx.beginPath(); ctx.arc(x + 2, headY - 7, 27, Math.PI * 1.02, Math.PI * 1.98); ctx.fill();
+  ctx.fillRect(x - 25, headY - 14, 54, 9);
+  ctx.fillStyle = '#241145';
+  ctx.beginPath(); ctx.arc(x + 13, headY + 1, 3.4, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#7c4a21'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(x + 12, headY + 9, 8, 0.15 * Math.PI, 0.75 * Math.PI); ctx.stroke();
+  ctx.fillStyle = '#ff8fa3'; ctx.globalAlpha = .65;
+  ctx.beginPath(); ctx.arc(x + 20, headY + 8, 6, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+}
+function drawHoopBack(){
+  const bx = hoop.cx + RIM_HALF, by = hoop.cy - 126;
+  // دراع التثبيت
+  ctx.strokeStyle = '#39415e'; ctx.lineWidth = 13; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(bx + 16, by + 18); ctx.lineTo(W + 6, by - 34); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(bx + 16, by + 96); ctx.lineTo(W + 6, by + 52); ctx.stroke();
+  // اللوحة
+  const board = ctx.createLinearGradient(bx, 0, bx + 20, 0);
+  board.addColorStop(0, '#ffffff'); board.addColorStop(1, '#c9d4e8');
+  ctx.fillStyle = board; rr(bx, by, 20, 164, 5); ctx.fill();
+  ctx.strokeStyle = '#ff7a29'; ctx.lineWidth = 4; rr(bx + 2, by + 2, 16, 160, 4); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,122,41,.85)'; ctx.lineWidth = 3.5;
+  ctx.strokeRect(bx + 4, hoop.cy - 52, 12, 46);
+  // الطوق (النص اللي ورا)
+  ctx.strokeStyle = '#e85d04'; ctx.lineWidth = 7;
+  ctx.beginPath(); ctx.ellipse(hoop.cx, hoop.cy, RIM_HALF, 10, 0, Math.PI, 2 * Math.PI); ctx.stroke();
+  ctx.fillStyle = '#e85d04';
+  ctx.beginPath(); ctx.arc(hoop.cx - RIM_HALF, hoop.cy, 6.5, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(hoop.cx + RIM_HALF, hoop.cy, 6.5, 0, 7); ctx.fill();
+}
+function drawNet(){
+  const sway = Math.sin(hoop.netAnim * 14) * hoop.netAnim * 9;
+  const topY = hoop.cy + 4, botY = hoop.cy + 96 + hoop.netAnim * 20;
+  const topHalf = RIM_HALF - 4, botHalf = 30;
+  ctx.strokeStyle = 'rgba(255,255,255,.92)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+  const cols = 7;
+  for (let i = 0; i < cols; i++){
+    const t = i / (cols - 1);
+    const tx = hoop.cx - topHalf + t * topHalf * 2;
+    const bx2 = hoop.cx - botHalf + t * botHalf * 2 + sway;
+    const midX = (tx + bx2) / 2 + (i % 2 ? 7 : -7) + sway * 0.5;
+    ctx.beginPath(); ctx.moveTo(tx, topY);
+    ctx.quadraticCurveTo(midX, (topY + botY) / 2, bx2, botY); ctx.stroke();
+  }
+  for (let r = 1; r <= 3; r++){
+    const t = r / 3.4;
+    const y = topY + (botY - topY) * t;
+    const half = topHalf + (botHalf - topHalf) * t;
+    ctx.beginPath();
+    ctx.ellipse(hoop.cx + sway * t, y, half, 7, 0, 0.08 * Math.PI, 0.92 * Math.PI);
+    ctx.stroke();
+  }
+  // الطوق (النص اللي قدام)
+  ctx.strokeStyle = '#f48c06'; ctx.lineWidth = 7;
+  ctx.beginPath(); ctx.ellipse(hoop.cx, hoop.cy, RIM_HALF, 10, 0, 0, Math.PI); ctx.stroke();
+}
+function drawHand(){
+  if (!hand.active) return;
+  const x = hand.x, y = hand.y;
+  // ظلال حركة
+  ctx.fillStyle = 'rgba(255,93,143,.16)';
+  for (const dy of [-46, 46]){ ctx.beginPath(); ctx.arc(x, y + dy, 34, 0, 7); ctx.fill(); }
+  // الدراع والكم
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#ff5d8f'; ctx.lineWidth = 34;
+  ctx.beginPath(); ctx.moveTo(x + 108, y - 215); ctx.lineTo(x + 34, y - 62); ctx.stroke();
+  ctx.strokeStyle = '#b57a45'; ctx.lineWidth = 26;
+  ctx.beginPath(); ctx.moveTo(x + 40, y - 74); ctx.lineTo(x + 14, y - 26); ctx.stroke();
+  // الصوابع
+  ctx.strokeStyle = '#c98a52'; ctx.lineWidth = 13;
+  const fingers = [[-27,-30,-40,-74],[-10,-38,-14,-86],[8,-40,10,-88],[25,-34,36,-76],[32,-6,58,-16]];
+  for (const [x1,y1,x2,y2] of fingers){
+    ctx.beginPath(); ctx.moveTo(x + x1, y + y1); ctx.lineTo(x + x2, y + y2); ctx.stroke();
+    ctx.fillStyle = '#c98a52'; ctx.beginPath(); ctx.arc(x + x2, y + y2, 6.5, 0, 7); ctx.fill();
+  }
+  // الكف
+  const palm = ctx.createRadialGradient(x - 10, y - 12, 6, x, y, 42);
+  palm.addColorStop(0, '#d69c63'); palm.addColorStop(1, '#b57a45');
+  ctx.fillStyle = palm;
+  ctx.beginPath(); ctx.ellipse(x, y, 36, 40, -0.15, 0, 7); ctx.fill();
+  ctx.strokeStyle = 'rgba(124,74,33,.55)'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(x - 2, y + 4, 20, 0.2 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+  // علامة تحذير
+  ctx.fillStyle = '#ffd166'; ctx.font = '900 26px system-ui, Tahoma, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('!', x - 52, y - 52 + (reducedMotion ? 0 : Math.sin(G.time * 6) * 3));
+}
+function drawBall(){
+  if (ball.state === 'gone') return;
+  // ضل على الأرض
+  const heightT = clamp(1 - (FLOOR - ball.y) / 640, 0.25, 1);
+  ctx.fillStyle = 'rgba(60,25,0,.32)';
+  ctx.beginPath();
+  ctx.ellipse(ball.x, FLOOR + 16, BALL_R * heightT * 1.05, 8 * heightT, 0, 0, 7);
+  ctx.fill();
+  const scale = ball.state === 'ready' ? 0.55 + 0.45 * ball.spawnT : 1;
+  ctx.save();
+  ctx.translate(ball.x, ball.y); ctx.scale(scale, scale); ctx.rotate(ball.rot);
+  const g = ctx.createRadialGradient(-11, -13, 5, 0, 0, BALL_R + 4);
+  g.addColorStop(0, '#ffb03a'); g.addColorStop(.55, '#f97316'); g.addColorStop(1, '#c2410c');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(0, 0, BALL_R, 0, 7); ctx.fill();
+  ctx.save();
+  ctx.beginPath(); ctx.arc(0, 0, BALL_R - 1, 0, 7); ctx.clip();
+  ctx.strokeStyle = 'rgba(90,35,5,.8)'; ctx.lineWidth = 3.2;
+  ctx.beginPath(); ctx.moveTo(-BALL_R, 0); ctx.lineTo(BALL_R, 0); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, -BALL_R); ctx.lineTo(0, BALL_R); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(0, 0, BALL_R * 0.52, BALL_R, 0, 0, 7); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(-BALL_R * 1.25, 0, BALL_R * 0.72, BALL_R * 1.05, 0, -0.9, 0.9); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(BALL_R * 1.25, 0, BALL_R * 0.72, BALL_R * 1.05, 0, Math.PI - 0.9, Math.PI + 0.9); ctx.stroke();
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(90,35,5,.55)'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.arc(0, 0, BALL_R - 1.5, 0, 7); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,.5)';
+  ctx.beginPath(); ctx.ellipse(-12, -15, 9, 6, -0.6, 0, 7); ctx.fill();
+  ctx.restore();
+}
+function aimVelocity(){
+  if (drag.active){
+    let vx = (drag.x - drag.sx) * 5.0;
+    let vy = (drag.y - drag.sy) * 5.0;
+    const sp = Math.hypot(vx, vy);
+    if (sp > 1650){ vx *= 1650 / sp; vy *= 1650 / sp; }
+    return { vx, vy };
+  }
+  if (kb.mode){
+    const a = kb.angle * Math.PI / 180;
+    return { vx: Math.cos(a) * kb.power, vy: -Math.sin(a) * kb.power };
+  }
+  return null;
+}
+function drawAim(){
+  if (ball.state !== 'ready' || G.paused || G.over) return;
+  const v = aimVelocity();
+  if (!v) return;
+  const good = v.vy < -220 && Math.hypot(v.vx, v.vy) > 300;
+  let x = ball.x, y = ball.y, vx = v.vx, vy = v.vy;
+  const step = 0.075;
+  for (let i = 0; i < 17; i++){
+    vy += GRAV * step; x += vx * step; y += vy * step;
+    if (y > FLOOR - 6) break;
+    const t = i / 17;
+    ctx.fillStyle = good
+      ? 'rgba(45,212,191,' + (0.95 - t * 0.75) + ')'
+      : 'rgba(255,107,107,' + (0.8 - t * 0.6) + ')';
+    ctx.beginPath(); ctx.arc(x, y, 8 - t * 4.5, 0, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.65)'; ctx.lineWidth = 1.6; ctx.stroke();
+  }
+  if (drag.active){
+    ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 3; ctx.setLineDash([7, 7]);
+    ctx.beginPath(); ctx.moveTo(ball.x, ball.y); ctx.lineTo(drag.x, drag.y); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+}
+function drawHint(){
+  if (G.started || G.over || G.paused) return;
+  const bob = reducedMotion ? 0 : Math.sin(G.time * 3) * 5;
+  ctx.fillStyle = 'rgba(16,8,38,.55)';
+  rr(150, 468 + bob, 420, 58, 29); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 2; rr(150, 468 + bob, 420, 58, 29); ctx.stroke();
+  ctx.fillStyle = '#fff7ec'; ctx.font = '800 27px system-ui, Tahoma, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('👆 اسحب من الكورة وسيّبها!', W / 2, 498 + bob);
+}
+function draw(){
+  ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+  if (G.shake > 0 && !reducedMotion){
+    ctx.translate(rand(-G.shake, G.shake), rand(-G.shake, G.shake));
+  }
+  drawScene();
+  drawPlayer();
+  drawHoopBack();
+  drawHand();
+  drawAim();
+  drawBall();
+  drawNet();
+  for (const p of particles){
+    ctx.globalAlpha = clamp(1 - p.t / p.life, 0, 1);
+    ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const f of floaters){
+    const a = clamp(1 - f.t / f.life, 0, 1);
+    ctx.globalAlpha = a;
+    ctx.font = '900 ' + f.size + 'px system-ui, Tahoma, sans-serif';
+    ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(30,10,60,.75)';
+    ctx.strokeText(f.text, f.x, f.y);
+    ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y);
+  }
+  ctx.globalAlpha = 1;
+  drawHint();
+}
+
+/* ---------- الحلقة الرئيسية ---------- */
+let lastTs = 0;
+function frame(ts){
+  requestAnimationFrame(frame);
+  if (!lastTs) lastTs = ts;
+  const dt = clamp((ts - lastTs) / 1000, 0, 0.05);
+  lastTs = ts;
+  if (!G.paused) update(dt);
+  else { // تجميد اللعب مع بقاء الرسم
+    for (const f of floaters) f.t += 0;
+  }
+  draw();
+}
+
+/* ---------- الإدخال ---------- */
+function toLogical(e){
+  const r = canvas.getBoundingClientRect();
+  return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H };
+}
+canvas.addEventListener('pointerdown', e => {
+  audio();
+  if (G.paused || G.over || ball.state !== 'ready') return;
+  const p = toLogical(e);
+  if (Math.hypot(p.x - ball.x, p.y - ball.y) > 150) return;
+  drag.active = true; drag.id = e.pointerId;
+  drag.sx = drag.x = p.x; drag.sy = drag.y = p.y;
+  kb.mode = false;
+  try { canvas.setPointerCapture(e.pointerId); } catch(err){}
+  e.preventDefault();
+});
+canvas.addEventListener('pointermove', e => {
+  if (!drag.active || e.pointerId !== drag.id) return;
+  const p = toLogical(e);
+  drag.x = p.x; drag.y = p.y;
+  e.preventDefault();
+});
+function endDrag(e, cancelled){
+  if (!drag.active || (e && e.pointerId !== drag.id)) return;
+  const v = aimVelocity();
+  drag.active = false; drag.id = null;
+  if (cancelled || G.paused || G.over || ball.state !== 'ready') return;
+  if (v && v.vy < -220 && Math.hypot(v.vx, v.vy) > 300){
+    launch(v.vx, v.vy);
+  } else if (v && Math.hypot(v.vx, v.vy) > 140){
+    addFloater(ball.x + 70, ball.y - 84, 'اسحب لفوق ناحية السلة 👆', '#ffd166', 25);
+  }
+}
+canvas.addEventListener('pointerup', e => endDrag(e, false));
+canvas.addEventListener('pointercancel', e => endDrag(e, true));
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+document.addEventListener('keydown', e => {
+  const t = e.target;
+  const tag = t && t.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+  const key = e.key;
+  if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(key)) e.preventDefault();
+  if (key === ' ' && tag !== 'BUTTON' && tag !== 'A') e.preventDefault();
+  if (key === 'p' || key === 'P' || key === 'ح'){
+    if (!G.over){ setPaused(!G.paused); sfx.click(); }
+    return;
+  }
+  if (G.paused || G.over || ball.state !== 'ready') return;
+  if (key === 'ArrowUp'){ kb.mode = true; kb.angle = clamp(kb.angle + 2, 25, 82); }
+  else if (key === 'ArrowDown'){ kb.mode = true; kb.angle = clamp(kb.angle - 2, 25, 82); }
+  else if (key === 'ArrowRight'){ kb.mode = true; kb.power = clamp(kb.power + 30, 480, 1520); }
+  else if (key === 'ArrowLeft'){ kb.mode = true; kb.power = clamp(kb.power - 30, 480, 1520); }
+  else if (key === ' '){
+    if (tag === 'BUTTON' || tag === 'A') return; // خلي الزرار يشتغل بطبيعته
+    audio();
+    kb.mode = true;
+    const v = aimVelocity();
+    launch(v.vx, v.vy);
+  }
+});
+
+/* ---------- الأزرار ---------- */
+function bindBtn(id, fn){
+  $(id).addEventListener('click', e => { audio(); fn(); e.currentTarget.blur(); });
+}
+bindBtn('pauseBtn', () => { setPaused(!G.paused); sfx.click(); });
+bindBtn('resumeBtn', () => { setPaused(false); sfx.click(); });
+bindBtn('restartBtn', () => { resetGame(); sfx.click(); });
+bindBtn('againBtn', () => { resetGame(); sfx.click(); });
+const muteBtn = $('muteBtn');
+function paintMute(){ muteBtn.textContent = G.muted ? '🔇 ساكت' : '🔊 الصوت'; }
+bindBtn('muteBtn', () => {
+  G.muted = !G.muted;
+  storeSet('potatoBasketballMuted', G.muted ? '1' : '0');
+  if (master) master.gain.value = G.muted ? 0 : 0.9;
+  paintMute();
+  if (!G.muted) sfx.click();
+});
+paintMute();
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && G.started && !G.over && !G.paused) setPaused(true);
+});
+
+/* ---------- الحجم والدقة ---------- */
+function fit(){
+  const r = canvas.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.max(2, Math.round(r.width * dpr));
+  canvas.height = Math.max(2, Math.round(r.height * dpr));
+}
+window.addEventListener('resize', fit);
+window.addEventListener('orientationchange', () => setTimeout(fit, 60));
+
+resetGame();
+fit();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

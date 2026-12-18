@@ -1,0 +1,792 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>نقط ومربعات — لعبة ذكاء وخطوط</title>
+<style>
+  /* quality-polish-v1 */
+  * { -webkit-tap-highlight-color: transparent; }
+  html, body { overflow-x: hidden; }
+  button, [role="button"], select, summary, input { touch-action: manipulation; }
+  button { transition: transform .12s ease, filter .12s ease, background-color .12s ease, box-shadow .12s ease; }
+  button:active { transform: scale(.96); }
+  button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visible {
+    outline: 3px solid var(--focus, #f59e0b); outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .001s !important; transition-duration: .001s !important; }
+  }
+
+  * { box-sizing: border-box; }
+  :root{
+    color-scheme: light;
+    --bg1:#fff3d6; --bg2:#ffe0ec; --bg3:#d9f2ff;
+    --panel:rgba(255,255,255,.88); --panel-solid:#fffdf7;
+    --ink:#26213a; --muted:#6b6486; --line:rgba(38,33,58,.14);
+    --p1:#e8442e; --p1-soft:rgba(232,68,46,.16); --p1-dark:#b92c1a;
+    --p2:#0e7fc4; --p2-soft:rgba(14,127,196,.16); --p2-dark:#0a5f94;
+    --accent:#7c3aed; --gold:#f59e0b; --focus:#f59e0b;
+    --board:#fffaf0; --dot:#3b3357; --guide:rgba(59,51,87,.20);
+    --shadow:0 18px 44px rgba(76,42,120,.20);
+    --btn:#26213a; --btn-ink:#fff7e8;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      color-scheme: dark;
+      --bg1:#171233; --bg2:#2a1140; --bg3:#0b2438;
+      --panel:rgba(32,26,58,.90); --panel-solid:#201a3a;
+      --ink:#f4f0ff; --muted:#b3aad4; --line:rgba(244,240,255,.16);
+      --p1:#ff6b52; --p1-soft:rgba(255,107,82,.20); --p1-dark:#ff8a76;
+      --p2:#38b6f6; --p2-soft:rgba(56,182,246,.20); --p2-dark:#7fd0fa;
+      --accent:#b18cff; --gold:#ffb02e; --focus:#ffb02e;
+      --board:#241d45; --dot:#e9e2ff; --guide:rgba(233,226,255,.22);
+      --shadow:0 18px 44px rgba(0,0,0,.5);
+      --btn:#ffb02e; --btn-ink:#2a1802;
+    }
+  }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0; color:var(--ink);
+    font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;
+    background:
+      radial-gradient(520px 380px at 12% -6%, var(--bg2), transparent 65%),
+      radial-gradient(560px 420px at 92% 4%, var(--bg3), transparent 65%),
+      linear-gradient(165deg, var(--bg1), var(--bg2) 55%, var(--bg3));
+    min-height:100dvh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), 10px);
+  }
+  main{
+    max-width:680px; margin:0 auto; padding:10px 12px 16px;
+    display:flex; flex-direction:column; align-items:center; gap:10px;
+  }
+  header{ width:100%; display:flex; align-items:center; gap:10px; }
+  .back{
+    flex:0 0 auto; text-decoration:none; color:var(--ink); font-weight:800; font-size:.95rem;
+    background:var(--panel); border:2px solid var(--line); border-radius:999px; padding:8px 14px;
+    box-shadow:0 4px 14px rgba(0,0,0,.08);
+  }
+  h1{ margin:0; font-size:clamp(1.5rem,6vw,2.2rem); line-height:1.15; flex:1; text-align:center; }
+  h1 .dot-a{ color:var(--p1); } h1 .dot-b{ color:var(--p2); }
+  .icon-btn{
+    flex:0 0 auto; width:44px; height:44px; border-radius:50%; border:2px solid var(--line);
+    background:var(--panel); color:var(--ink); font-size:1.15rem; cursor:pointer;
+    display:grid; place-items:center; box-shadow:0 4px 14px rgba(0,0,0,.08);
+  }
+  .tagline{ margin:-4px 0 0; color:var(--muted); font-weight:600; text-align:center; font-size:.95rem; }
+
+  .scores{ width:100%; display:grid; grid-template-columns:1fr auto 1fr; gap:8px; align-items:stretch; }
+  .card{
+    background:var(--panel); border:3px solid var(--line); border-radius:18px; padding:8px 10px;
+    display:flex; flex-direction:column; align-items:center; gap:2px; min-width:0;
+    transition:border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+  }
+  .card .who{ display:flex; align-items:center; gap:6px; max-width:100%; }
+  .chip{ width:14px; height:14px; border-radius:50%; flex:0 0 auto; box-shadow:inset 0 -3px 0 rgba(0,0,0,.22); }
+  .card.p1 .chip{ background:var(--p1); } .card.p2 .chip{ background:var(--p2); }
+  .card input{
+    border:none; background:transparent; color:var(--ink); font:inherit; font-weight:800;
+    font-size:1rem; text-align:center; width:7.5em; max-width:100%; padding:2px 0; border-radius:8px;
+  }
+  .card input:hover, .card input:focus{ background:var(--panel-solid); }
+  .card .score{ font-size:2rem; font-weight:900; line-height:1; font-variant-numeric:tabular-nums; }
+  .card.p1 .score{ color:var(--p1-dark); } .card.p2 .score{ color:var(--p2-dark); }
+  .card .sub{ font-size:.78rem; color:var(--muted); font-weight:700; min-height:1em; }
+  .card.active.p1{ border-color:var(--p1); box-shadow:0 0 0 4px var(--p1-soft), var(--shadow); transform:translateY(-2px); }
+  .card.active.p2{ border-color:var(--p2); box-shadow:0 0 0 4px var(--p2-soft), var(--shadow); transform:translateY(-2px); }
+  .vs{ align-self:center; font-weight:900; color:var(--muted); font-size:.9rem; }
+
+  .turnbar{
+    width:100%; text-align:center; font-weight:800; font-size:1.02rem;
+    background:var(--panel); border:2px solid var(--line); border-radius:999px; padding:8px 14px;
+  }
+  .turnbar .t1{ color:var(--p1-dark); } .turnbar .t2{ color:var(--p2-dark); }
+  .turnbar .remain{ color:var(--muted); font-weight:700; font-size:.88rem; }
+
+  .board-wrap{
+    position:relative; width:min(94vw, 540px, calc(100dvh - 405px)); min-width:min(94vw,280px);
+    aspect-ratio:1/1; background:var(--board); border-radius:24px; border:3px solid var(--line);
+    box-shadow:var(--shadow); overflow:hidden;
+  }
+  @media (max-height:700px){ .tagline{ display:none; } .board-wrap{ width:min(94vw, calc(100dvh - 375px)); } }
+  svg#board{ display:block; width:100%; height:100%; touch-action:none; user-select:none; -webkit-user-select:none; }
+  .box-fill{ transition:opacity .25s ease; }
+  .box-fill.pop{ animation:pop .38s ease; transform-origin:center; transform-box:fill-box; }
+  @keyframes pop{ 0%{ transform:scale(.55); } 60%{ transform:scale(1.08); } 100%{ transform:scale(1); } }
+  .box-mark{ font-weight:900; pointer-events:none; }
+  .guide{ stroke:var(--guide); stroke-width:5; stroke-linecap:round; stroke-dasharray:1 11; pointer-events:none; }
+  .edge{ stroke-width:11; stroke-linecap:round; pointer-events:none; }
+  .edge.p1{ stroke:var(--p1); } .edge.p2{ stroke:var(--p2); }
+  .edge.last{ filter:drop-shadow(0 0 5px var(--gold)); }
+  .edge.draw-in{ animation:drawin .22s ease; }
+  @keyframes drawin{ from{ opacity:.15; } to{ opacity:1; } }
+  .preview{ stroke-width:13; stroke-linecap:round; opacity:.5; pointer-events:none; }
+  .preview.p1{ stroke:var(--p1); } .preview.p2{ stroke:var(--p2); }
+  .dot{ fill:var(--dot); pointer-events:none; }
+  .hit{ stroke:transparent; stroke-linecap:round; fill:none; cursor:pointer; pointer-events:stroke; }
+  .hit:focus{ outline:none; stroke:rgba(245,158,11,.35); }
+  .hit[aria-disabled="true"]{ cursor:default; }
+
+  .overlay{
+    position:absolute; inset:0; display:none; place-items:center; text-align:center; padding:18px;
+    background:rgba(24,16,48,.55); backdrop-filter:blur(3px); z-index:5;
+  }
+  .overlay.show{ display:grid; }
+  .overlay .sheet{
+    background:var(--panel-solid); color:var(--ink); border-radius:22px; padding:22px 20px;
+    max-width:340px; width:100%; box-shadow:var(--shadow); animation:pop .35s ease;
+  }
+  .overlay .trophy{ font-size:3rem; line-height:1; }
+  .overlay h2{ margin:8px 0 4px; font-size:1.55rem; }
+  .overlay p{ margin:4px 0 14px; color:var(--muted); font-weight:700; }
+  .overlay .row{ display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
+
+  .controls{ width:100%; display:flex; flex-direction:column; gap:8px; }
+  .ctl-row{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:center; }
+  .ctl-label{ font-weight:800; color:var(--muted); font-size:.9rem; min-width:4.6em; text-align:end; }
+  .seg{ display:inline-flex; background:var(--panel); border:2px solid var(--line); border-radius:999px; padding:3px; gap:3px; }
+  .seg button{
+    border:none; background:transparent; color:var(--ink); font:inherit; font-weight:800; font-size:.92rem;
+    padding:7px 14px; border-radius:999px; cursor:pointer; min-height:38px;
+  }
+  .seg button[aria-pressed="true"]{ background:var(--btn); color:var(--btn-ink); box-shadow:0 3px 10px rgba(0,0,0,.18); }
+  .seg button:disabled{ opacity:.4; cursor:default; }
+  .big-btn{
+    border:none; cursor:pointer; font:inherit; font-weight:900; font-size:1rem;
+    background:linear-gradient(135deg, var(--p1), var(--gold)); color:#fff;
+    padding:11px 26px; border-radius:999px; box-shadow:0 8px 20px rgba(232,68,46,.35); min-height:46px;
+  }
+  .ghost-btn{
+    border:2px solid var(--line); cursor:pointer; font:inherit; font-weight:800; font-size:.95rem;
+    background:var(--panel); color:var(--ink); padding:10px 20px; border-radius:999px; min-height:46px;
+  }
+  details.how{
+    width:100%; background:var(--panel); border:2px solid var(--line); border-radius:18px; padding:10px 16px;
+  }
+  details.how summary{ cursor:pointer; font-weight:900; font-size:1rem; padding:4px 0; }
+  details.how ul{ margin:8px 0 6px; padding-inline-start:1.3em; line-height:1.85; font-weight:600; color:var(--ink); }
+  .confetti{ position:absolute; width:9px; height:14px; border-radius:3px; z-index:4; pointer-events:none;
+    animation:fall 1.6s ease-in forwards; }
+  @keyframes fall{ to{ transform:translateY(120%) rotate(560deg); opacity:0; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <a class="back" href="../index.html">→ كل الألعاب</a>
+    <h1><span class="dot-a">نقط</span> و<span class="dot-b">مربعات</span></h1>
+    <button class="icon-btn" id="muteBtn" type="button" aria-label="كتم الصوت" aria-pressed="false">🔊</button>
+  </header>
+  <p class="tagline">وصّل النقط بخطوط، اقفل المربعات، واجمع أكتر من خصمك! ✏️</p>
+
+  <section class="scores" aria-label="النتيجة">
+    <div class="card p1" id="card0">
+      <div class="who"><span class="chip"></span>
+        <input id="name0" maxlength="12" value="أنت" aria-label="اسم اللاعب الأول">
+      </div>
+      <div class="score" id="score0">0</div>
+      <div class="sub" id="sub0"></div>
+    </div>
+    <div class="vs">ضد</div>
+    <div class="card p2" id="card1">
+      <div class="who"><span class="chip"></span>
+        <input id="name1" maxlength="12" value="الكمبيوتر" aria-label="اسم اللاعب الثاني">
+      </div>
+      <div class="score" id="score1">0</div>
+      <div class="sub" id="sub1"></div>
+    </div>
+  </section>
+
+  <div class="turnbar" id="turnbar" role="status" aria-live="polite"></div>
+
+  <div class="board-wrap" id="boardWrap">
+    <svg id="board" viewBox="0 0 600 600" role="group" aria-label="لوحة النقط والمربعات"></svg>
+    <div class="overlay" id="overlay">
+      <div class="sheet">
+        <div class="trophy" id="ovEmoji">🏆</div>
+        <h2 id="ovTitle"></h2>
+        <p id="ovText"></p>
+        <div class="row">
+          <button class="big-btn" id="againBtn" type="button">العب تاني 🔁</button>
+          <button class="ghost-btn" id="closeOvBtn" type="button">شوف اللوحة</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="controls" aria-label="إعدادات اللعبة">
+    <div class="ctl-row">
+      <span class="ctl-label">اللعب</span>
+      <div class="seg" id="modeSeg" role="group" aria-label="طريقة اللعب">
+        <button type="button" data-mode="cpu" aria-pressed="true">🤖 ضد الكمبيوتر</button>
+        <button type="button" data-mode="2p" aria-pressed="false">👥 لاعبين</button>
+      </div>
+    </div>
+    <div class="ctl-row">
+      <span class="ctl-label">الصعوبة</span>
+      <div class="seg" id="diffSeg" role="group" aria-label="مستوى الصعوبة">
+        <button type="button" data-diff="easy" aria-pressed="false">سهل 😊</button>
+        <button type="button" data-diff="hard" aria-pressed="true">صعب 🔥</button>
+      </div>
+      <span class="ctl-label">الشبكة</span>
+      <div class="seg" id="sizeSeg" role="group" aria-label="حجم الشبكة">
+        <button type="button" data-size="4" aria-pressed="false">4×4</button>
+        <button type="button" data-size="5" aria-pressed="true">5×5</button>
+        <button type="button" data-size="6" aria-pressed="false">6×6</button>
+      </div>
+    </div>
+    <div class="ctl-row">
+      <button class="big-btn" id="restartBtn" type="button">لعبة جديدة ✨</button>
+    </div>
+  </section>
+
+  <details class="how">
+    <summary>إزاي تلعب؟ 📖</summary>
+    <ul>
+      <li>دوس على أي ضلع بين نقطتين عشان ترسم خط بلونك. الخط اللي هيترسم بيبان مظلَّل قبل ما تدوس.</li>
+      <li>اللي يقفل الضلع الرابع لمربع بيكسبه، والمربع بيتلوّن بلونه وبياخد <b>دور كمان</b> على طول!</li>
+      <li>خط واحد ممكن يقفل مربعين مرة واحدة لو كان الضلع المشترك بينهم — دي أحلى حركة 😎</li>
+      <li>خد بالك: لو رسمت الضلع التالت لمربع، خصمك هيقفله وياخده. فكّر قبل ما تفتح المربعات لغيرك!</li>
+      <li>في الآخر، اللي معاه مربعات أكتر هو الكسبان. تقدر تغيّر أسماء اللاعبين من فوق، وحجم الشبكة من الإعدادات.</li>
+    </ul>
+  </details>
+</main>
+
+<script>
+"use strict";
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var board = $("board"), wrap = $("boardWrap"), overlay = $("overlay");
+  var SVGNS = board.namespaceURI;
+
+  /* ---------- persisted prefs ---------- */
+  var store = {
+    get: function(k){ try { return localStorage.getItem("dots-boxes:" + k); } catch(e){ return null; } },
+    set: function(k,v){ try { localStorage.setItem("dots-boxes:" + k, v); } catch(e){} }
+  };
+
+  /* ---------- sound (WebAudio only) ---------- */
+  var audioCtx = null;
+  var muted = store.get("muted") === "1";
+  function ensureAudio(){
+    if (!audioCtx){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  }
+  function tone(freq, t0, dur, type, vol){
+    if (!audioCtx || muted) return;
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type || "sine"; o.frequency.value = freq;
+    var start = audioCtx.currentTime + (t0 || 0);
+    g.gain.setValueAtTime(0.0001, start);
+    g.gain.exponentialRampToValueAtTime(vol || 0.16, start + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(start); o.stop(start + dur + 0.05);
+  }
+  var sfx = {
+    edge:  function(){ tone(520, 0, 0.09, "triangle", 0.12); tone(760, 0.03, 0.08, "triangle", 0.08); },
+    claim: function(n){ var base=[659,784,988]; for(var i=0;i<Math.min(n+1,3);i++) tone(base[i], i*0.07, 0.18, "sine", 0.18); },
+    turn:  function(){ tone(440, 0, 0.07, "sine", 0.06); },
+    win:   function(){ [523,659,784,1047,1319].forEach(function(f,i){ tone(f, i*0.11, 0.3, "triangle", 0.18); }); },
+    lose:  function(){ [392,330,262,196].forEach(function(f,i){ tone(f, i*0.14, 0.32, "triangle", 0.15); }); },
+    draw:  function(){ [440,440,554].forEach(function(f,i){ tone(f, i*0.13, 0.25, "sine", 0.15); }); }
+  };
+  function paintMute(){
+    $("muteBtn").textContent = muted ? "🔇" : "🔊";
+    $("muteBtn").setAttribute("aria-pressed", muted ? "true" : "false");
+    $("muteBtn").setAttribute("aria-label", muted ? "تشغيل الصوت" : "كتم الصوت");
+  }
+  $("muteBtn").addEventListener("click", function(){
+    muted = !muted; store.set("muted", muted ? "1" : "0"); paintMute();
+    if (!muted){ ensureAudio(); sfx.turn(); }
+  });
+  paintMute();
+
+  /* ---------- game state ---------- */
+  var N = 5;               // boxes per side
+  var mode = "cpu";        // cpu | 2p
+  var diff = "hard";       // easy | hard
+  var state = null;        // {h,v,owner}  h:(N+1)xN  v:Nx(N+1)  owner:NxN  (-1 none, 0/1 player)
+  var turn = 0, scores = [0,0], claimed = 0, gameOver = false;
+  var aiTimer = null, lastEdgeId = null;
+  var names = ["أنت", "الكمبيوتر"];
+
+  function blankState(n){
+    function grid(r,c){ var a=[]; for(var i=0;i<r;i++){ var row=[]; for(var j=0;j<c;j++) row.push(-1); a.push(row);} return a; }
+    return { n:n, h:grid(n+1,n), v:grid(n,n+1), owner:grid(n,n) };
+  }
+  function cloneState(s){
+    function cp(a){ return a.map(function(r){ return r.slice(); }); }
+    return { n:s.n, h:cp(s.h), v:cp(s.v), owner:cp(s.owner) };
+  }
+  function edgeId(e){ return e.t + "-" + e.r + "-" + e.c; }
+  function edgeTaken(s,e){ return (e.t === "h" ? s.h[e.r][e.c] : s.v[e.r][e.c]) !== -1; }
+  function adjacentBoxes(s,e){
+    var out = [];
+    if (e.t === "h"){
+      if (e.r > 0) out.push([e.r-1, e.c]);
+      if (e.r < s.n) out.push([e.r, e.c]);
+    } else {
+      if (e.c > 0) out.push([e.r, e.c-1]);
+      if (e.c < s.n) out.push([e.r, e.c]);
+    }
+    return out;
+  }
+  function boxSides(s,r,c){
+    return (s.h[r][c] !== -1) + (s.h[r+1][c] !== -1) + (s.v[r][c] !== -1) + (s.v[r][c+1] !== -1);
+  }
+  function applyEdge(s,e,player){
+    if (e.t === "h") s.h[e.r][e.c] = player; else s.v[e.r][e.c] = player;
+    var got = 0;
+    adjacentBoxes(s,e).forEach(function(b){
+      if (s.owner[b[0]][b[1]] === -1 && boxSides(s,b[0],b[1]) === 4){
+        s.owner[b[0]][b[1]] = player; got++;
+      }
+    });
+    return got;
+  }
+  function availableEdges(s){
+    var out = [], r, c;
+    for (r=0;r<=s.n;r++) for (c=0;c<s.n;c++) if (s.h[r][c] === -1) out.push({t:"h",r:r,c:c});
+    for (r=0;r<s.n;r++) for (c=0;c<=s.n;c++) if (s.v[r][c] === -1) out.push({t:"v",r:r,c:c});
+    return out;
+  }
+  function claimCountIf(s,e){
+    var n = 0;
+    adjacentBoxes(s,e).forEach(function(b){ if (s.owner[b[0]][b[1]] === -1 && boxSides(s,b[0],b[1]) === 3) n++; });
+    return n;
+  }
+  function isSafe(s,e){
+    // safe = does not hand the opponent a 3-sided box (and is not itself a capture)
+    return adjacentBoxes(s,e).every(function(b){
+      return s.owner[b[0]][b[1]] !== -1 || boxSides(s,b[0],b[1]) < 2;
+    });
+  }
+  function simulateCapture(s, player){
+    // greedily take every completing edge (prefer doubles); returns boxes taken. Mutates s.
+    var total = 0, guard = 0;
+    while (guard++ < 500){
+      var best = null, bestGot = 0;
+      availableEdges(s).forEach(function(e){
+        var g = claimCountIf(s,e);
+        if (g > bestGot){ bestGot = g; best = e; }
+      });
+      if (!best) break;
+      total += applyEdge(s, best, player);
+    }
+    return total;
+  }
+  function unclaimedCount(s){
+    var n = 0;
+    for (var r=0;r<s.n;r++) for (var c=0;c<s.n;c++) if (s.owner[r][c] === -1) n++;
+    return n;
+  }
+
+  /* ---------- AI ---------- */
+  function pickRandom(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+
+  function doubleCrossMove(s, avail){
+    // Chain control: exactly 2 boxes are capturable in this chain, more boxes
+    // remain elsewhere and there is no safe edge to play instead. Giving the
+    // last two away forces the opponent to open the next chain.
+    if (unclaimedCount(s) <= 2) return null;
+    if (simulateCapture(cloneState(s), 1) !== 2) return null;
+    if (avail.some(function(e){ return isSafe(s,e); })) return null;
+    for (var i=0;i<avail.length;i++){
+      var e = avail[i];
+      if (claimCountIf(s,e) > 0) continue;
+      var touchesTwo = adjacentBoxes(s,e).some(function(b){
+        return s.owner[b[0]][b[1]] === -1 && boxSides(s,b[0],b[1]) === 2;
+      });
+      if (!touchesTwo) continue;
+      var copy = cloneState(s);
+      applyEdge(copy, e, 1);
+      // opponent must be able to take exactly those 2 (ideally both at once)
+      var oppAvail = availableEdges(copy);
+      var hasDouble = oppAvail.some(function(x){ return claimCountIf(copy,x) === 2; });
+      if (hasDouble && simulateCapture(cloneState(copy), 0) === 2) return e;
+    }
+    return null;
+  }
+
+  function chooseAiMove(){
+    var avail = availableEdges(state);
+    if (!avail.length) return null;
+    if (diff === "easy" && Math.random() < 0.35) return pickRandom(avail); // blunder
+
+    // 1) take any completing edge (prefer a double)
+    var completing = avail.filter(function(e){ return claimCountIf(state,e) > 0; });
+    if (completing.length){
+      if (diff === "hard"){
+        var dc = doubleCrossMove(state, avail);
+        if (dc) return dc;
+      }
+      var best = Math.max.apply(null, completing.map(function(e){ return claimCountIf(state,e); }));
+      return pickRandom(completing.filter(function(e){ return claimCountIf(state,e) === best; }));
+    }
+    // 2) play a safe edge if one exists
+    var safe = avail.filter(function(e){ return isSafe(state,e); });
+    if (safe.length){
+      if (diff === "easy" && Math.random() < 0.25) return pickRandom(avail);
+      return pickRandom(safe);
+    }
+    // 3) forced to give something away: smallest sacrifice (chain size the
+    //    opponent will sweep), evaluated by simulation
+    if (diff === "easy" && Math.random() < 0.4) return pickRandom(avail);
+    var bestLoss = Infinity, bestMoves = [];
+    avail.forEach(function(e){
+      var copy = cloneState(state);
+      applyEdge(copy, e, 1);
+      var loss = simulateCapture(copy, 0);
+      if (loss < bestLoss){ bestLoss = loss; bestMoves = [e]; }
+      else if (loss === bestLoss) bestMoves.push(e);
+    });
+    return pickRandom(bestMoves);
+  }
+
+  /* ---------- board rendering (SVG) ---------- */
+  var PAD = 52, VIEW = 600;
+  var els = {}; // id -> {guide, edge, hit}
+  var boxEls = [], markEls = [], previewEl = null;
+
+  function spacing(){ return (VIEW - PAD*2) / N; }
+  function px(i){ return PAD + i * spacing(); }
+  function edgeEnds(e){
+    return e.t === "h"
+      ? [px(e.c), px(e.r), px(e.c+1), px(e.r)]
+      : [px(e.c), px(e.r), px(e.c), px(e.r+1)];
+  }
+  function mk(tag, attrs){
+    var el = document.createElementNS(SVGNS, tag);
+    for (var k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  }
+  function initialOf(name){
+    var t = (name || "").trim();
+    return t ? Array.from(t)[0] : "؟";
+  }
+
+  function buildBoard(){
+    while (board.firstChild) board.removeChild(board.firstChild);
+    els = {}; boxEls = []; markEls = [];
+    var sp = spacing(), r, c, e, ends;
+
+    // box fills + marks
+    for (r=0;r<N;r++){ boxEls.push([]); markEls.push([]);
+      for (c=0;c<N;c++){
+        var rect = mk("rect", { x:px(c)+4, y:px(r)+4, width:sp-8, height:sp-8, rx:14,
+          "class":"box-fill", fill:"transparent", opacity:0 });
+        board.appendChild(rect); boxEls[r].push(rect);
+        var txt = mk("text", { x:px(c)+sp/2, y:px(r)+sp/2, "text-anchor":"middle",
+          "dominant-baseline":"central", "class":"box-mark", "font-size":Math.round(sp*0.42), opacity:0 });
+        board.appendChild(txt); markEls[r].push(txt);
+      }
+    }
+    // guides + drawn edges
+    var all = [];
+    for (r=0;r<=N;r++) for (c=0;c<N;c++) all.push({t:"h",r:r,c:c});
+    for (r=0;r<N;r++) for (c=0;c<=N;c++) all.push({t:"v",r:r,c:c});
+    all.forEach(function(ed){
+      ends = edgeEnds(ed);
+      var guide = mk("line", { x1:ends[0], y1:ends[1], x2:ends[2], y2:ends[3], "class":"guide" });
+      board.appendChild(guide);
+      var line = mk("line", { x1:ends[0], y1:ends[1], x2:ends[2], y2:ends[3], "class":"edge", opacity:0 });
+      board.appendChild(line);
+      els[edgeId(ed)] = { guide:guide, edge:line, hit:null, data:ed };
+    });
+    // hover / press preview
+    previewEl = mk("line", { x1:0, y1:0, x2:0, y2:0, "class":"preview p1", opacity:0 });
+    board.appendChild(previewEl);
+    // dots
+    for (r=0;r<=N;r++) for (c=0;c<=N;c++)
+      board.appendChild(mk("circle", { cx:px(c), cy:px(r), r:Math.max(7, sp*0.085), "class":"dot" }));
+    // generous invisible hit-areas (also keyboard focusable)
+    all.forEach(function(ed){
+      ends = edgeEnds(ed);
+      var hit = mk("line", { x1:ends[0], y1:ends[1], x2:ends[2], y2:ends[3], "class":"hit",
+        "stroke-width":Math.max(30, sp*0.62), tabindex:0, role:"button",
+        "aria-label": ed.t === "h" ? "ضلع أفقي صف " + (ed.r+1) + " عمود " + (ed.c+1)
+                                   : "ضلع رأسي صف " + (ed.r+1) + " عمود " + (ed.c+1) });
+      hit.dataset.eid = edgeId(ed);
+      board.appendChild(hit);
+      els[edgeId(ed)].hit = hit;
+    });
+  }
+
+  function humanTurn(){ return !gameOver && (mode === "2p" || turn === 0); }
+
+  function paintBoard(newlyClaimed){
+    var r, c;
+    for (r=0;r<N;r++) for (c=0;c<N;c++){
+      var owner = state.owner[r][c], rect = boxEls[r][c], mark = markEls[r][c];
+      if (owner === -1){ rect.setAttribute("opacity", 0); mark.setAttribute("opacity", 0); }
+      else {
+        rect.setAttribute("fill", owner === 0 ? "var(--p1-soft)" : "var(--p2-soft)");
+        rect.setAttribute("opacity", 1);
+        mark.textContent = initialOf(names[owner]);
+        mark.setAttribute("fill", owner === 0 ? "var(--p1-dark)" : "var(--p2-dark)");
+        mark.setAttribute("opacity", 0.9);
+        if (newlyClaimed && newlyClaimed.some(function(b){ return b[0]===r && b[1]===c; })){
+          rect.classList.remove("pop"); void rect.getBBox; rect.classList.add("pop");
+        }
+      }
+    }
+    Object.keys(els).forEach(function(id){
+      var rec = els[id], who = rec.data.t === "h" ? state.h[rec.data.r][rec.data.c]
+                                                  : state.v[rec.data.r][rec.data.c];
+      if (who === -1){
+        rec.edge.setAttribute("opacity", 0);
+        rec.guide.setAttribute("opacity", 1);
+        rec.hit.setAttribute("tabindex", humanTurn() ? 0 : -1);
+        rec.hit.removeAttribute("aria-disabled");
+      } else {
+        rec.edge.setAttribute("class", "edge p" + (who+1) + (id === lastEdgeId ? " last draw-in" : ""));
+        rec.edge.setAttribute("opacity", 1);
+        rec.guide.setAttribute("opacity", 0);
+        rec.hit.setAttribute("tabindex", -1);
+        rec.hit.setAttribute("aria-disabled", "true");
+      }
+    });
+    hidePreview();
+  }
+
+  function paintHud(){
+    $("score0").textContent = scores[0];
+    $("score1").textContent = scores[1];
+    $("card0").classList.toggle("active", !gameOver && turn === 0);
+    $("card1").classList.toggle("active", !gameOver && turn === 1);
+    $("sub0").textContent = (!gameOver && turn === 0) ? "● بيلعب دلوقتي" : "";
+    $("sub1").textContent = (!gameOver && turn === 1) ? "● بيلعب دلوقتي" : "";
+    var remaining = N*N - claimed;
+    var bar = $("turnbar");
+    if (gameOver){
+      bar.innerHTML = "خلصت اللعبة! 🎉 <span class='remain'>المربعات كلها اتقفلت</span>";
+    } else {
+      var who = mode === "cpu"
+        ? (turn === 0 ? "دورك يا <span class='t1'>" + escapeHtml(names[0]) + "</span> ✏️"
+                      : "<span class='t2'>" + escapeHtml(names[1]) + "</span> بيفكّر… 🤔")
+        : "دور <span class='t" + (turn+1) + "'>" + escapeHtml(names[turn]) + "</span> ✏️";
+      bar.innerHTML = who + " &nbsp;<span class='remain'>باقي " + remaining + " مربع</span>";
+    }
+  }
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, function(ch){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];
+    });
+  }
+
+  /* ---------- flow ---------- */
+  function newGame(){
+    if (aiTimer){ clearTimeout(aiTimer); aiTimer = null; }
+    state = blankState(N);
+    turn = 0; scores = [0,0]; claimed = 0; gameOver = false; lastEdgeId = null;
+    overlay.classList.remove("show");
+    buildBoard(); paintBoard(); paintHud();
+  }
+
+  function playEdge(e){
+    if (gameOver || edgeTaken(state, e)) return;
+    var before = adjacentBoxes(state, e).filter(function(b){ return state.owner[b[0]][b[1]] === -1; });
+    var got = applyEdge(state, e, turn);
+    lastEdgeId = edgeId(e);
+    var newly = before.filter(function(b){ return state.owner[b[0]][b[1]] === turn; });
+    if (got > 0){
+      scores[turn] += got; claimed += got;
+      sfx.claim(got);
+      // same player goes again
+    } else {
+      sfx.edge();
+      turn = 1 - turn;
+    }
+    if (claimed >= N*N){ finishGame(); }
+    paintBoard(newly); paintHud();
+    if (!gameOver && mode === "cpu" && turn === 1) scheduleAi();
+  }
+
+  function scheduleAi(){
+    aiTimer = setTimeout(function(){
+      aiTimer = null;
+      if (gameOver || mode !== "cpu" || turn !== 1) return;
+      var move = chooseAiMove();
+      if (move) playEdge(move); // chain captures re-schedule via playEdge
+    }, 560);
+  }
+
+  function finishGame(){
+    gameOver = true;
+    var title, text, emoji;
+    if (scores[0] === scores[1]){
+      emoji = "🤝"; title = "تعادل!";
+      text = "كل واحد قفل " + scores[0] + " مربع. لعبة متكافئة على الآخر!";
+      sfx.draw();
+    } else {
+      var winner = scores[0] > scores[1] ? 0 : 1;
+      emoji = "🏆";
+      title = "كسب " + names[winner] + "!";
+      text = "النتيجة " + scores[winner] + " مقابل " + scores[1-winner] + " مربع. أحسنت يا بطل 🎉";
+      if (mode === "cpu" && winner === 1){ emoji = "🤖"; sfx.lose(); }
+      else { sfx.win(); confetti(); }
+    }
+    $("ovEmoji").textContent = emoji;
+    $("ovTitle").textContent = title;
+    $("ovText").textContent = text;
+    setTimeout(function(){ overlay.classList.add("show"); }, 650);
+  }
+
+  function confetti(){
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var colors = ["#e8442e","#0e7fc4","#f59e0b","#7c3aed","#16a34a","#ec4899"];
+    for (var i=0;i<36;i++){
+      var d = document.createElement("div");
+      d.className = "confetti";
+      d.style.left = (Math.random()*96) + "%";
+      d.style.top = (-4 - Math.random()*10) + "%";
+      d.style.background = colors[i % colors.length];
+      d.style.animationDelay = (Math.random()*0.5) + "s";
+      wrap.appendChild(d);
+      (function(el){ setTimeout(function(){ el.remove(); }, 2600); })(d);
+    }
+  }
+
+  /* ---------- pointer input: nearest-edge picking ---------- */
+  var hoverEdge = null, pressedEdge = null;
+
+  function toSvgCoords(ev){
+    var rect = board.getBoundingClientRect();
+    return [ (ev.clientX - rect.left) / rect.width * VIEW,
+             (ev.clientY - rect.top) / rect.height * VIEW ];
+  }
+  function distToSegment(px_, py_, x1, y1, x2, y2){
+    var dx = x2-x1, dy = y2-y1, len2 = dx*dx + dy*dy;
+    var t = len2 ? Math.max(0, Math.min(1, ((px_-x1)*dx + (py_-y1)*dy) / len2)) : 0;
+    var cx = x1 + t*dx, cy = y1 + t*dy;
+    return Math.hypot(px_-cx, py_-cy);
+  }
+  function nearestEdge(ev){
+    var p = toSvgCoords(ev), best = null, bestD = spacing() * 0.44;
+    availableEdges(state).forEach(function(e){
+      var en = edgeEnds(e);
+      var d = distToSegment(p[0], p[1], en[0], en[1], en[2], en[3]);
+      if (d < bestD){ bestD = d; best = e; }
+    });
+    return best;
+  }
+  function showPreview(e){
+    if (!e || !humanTurn()){ hidePreview(); return; }
+    var en = edgeEnds(e);
+    previewEl.setAttribute("x1", en[0]); previewEl.setAttribute("y1", en[1]);
+    previewEl.setAttribute("x2", en[2]); previewEl.setAttribute("y2", en[3]);
+    previewEl.setAttribute("class", "preview p" + (turn+1));
+    previewEl.setAttribute("opacity", 0.55);
+    hoverEdge = e;
+  }
+  function hidePreview(){
+    if (previewEl) previewEl.setAttribute("opacity", 0);
+    hoverEdge = null;
+  }
+
+  board.addEventListener("pointermove", function(ev){
+    if (ev.pointerType === "touch") return; // touch uses press feedback instead
+    if (!humanTurn()){ hidePreview(); return; }
+    showPreview(nearestEdge(ev));
+  });
+  board.addEventListener("pointerdown", function(ev){
+    ev.preventDefault();
+    ensureAudio();
+    if (!humanTurn()) return;
+    pressedEdge = nearestEdge(ev);
+    showPreview(pressedEdge); // press feedback before committing
+    if (board.setPointerCapture && ev.pointerId !== undefined){
+      try { board.setPointerCapture(ev.pointerId); } catch(e){}
+    }
+  });
+  board.addEventListener("pointerup", function(ev){
+    ev.preventDefault();
+    if (!humanTurn()){ pressedEdge = null; hidePreview(); return; }
+    var e = nearestEdge(ev);
+    var commit = (pressedEdge && e && edgeId(e) === edgeId(pressedEdge)) ? e
+               : (ev.pointerType !== "touch" ? e : null);
+    pressedEdge = null;
+    hidePreview();
+    if (commit) playEdge(commit);
+  });
+  board.addEventListener("pointercancel", function(){ pressedEdge = null; hidePreview(); });
+  board.addEventListener("pointerleave", function(){ if (!pressedEdge) hidePreview(); });
+  board.addEventListener("contextmenu", function(ev){ ev.preventDefault(); });
+
+  // keyboard: focus previews, Enter/Space commits
+  board.addEventListener("focusin", function(ev){
+    var id = ev.target && ev.target.dataset ? ev.target.dataset.eid : null;
+    if (id && els[id] && !edgeTaken(state, els[id].data)) showPreview(els[id].data);
+  });
+  board.addEventListener("focusout", function(){ hidePreview(); });
+  board.addEventListener("keydown", function(ev){
+    if (ev.key !== "Enter" && ev.key !== " ") return;
+    var id = ev.target && ev.target.dataset ? ev.target.dataset.eid : null;
+    if (id && els[id] && humanTurn()){
+      ev.preventDefault(); ensureAudio(); playEdge(els[id].data);
+    }
+  });
+
+  /* ---------- controls ---------- */
+  function segWire(id, attr, onPick){
+    var seg = $(id);
+    seg.addEventListener("click", function(ev){
+      var btn = ev.target.closest("button");
+      if (!btn || btn.disabled) return;
+      ensureAudio(); sfx.turn();
+      Array.prototype.forEach.call(seg.querySelectorAll("button"), function(b){
+        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+      });
+      onPick(btn.dataset[attr]);
+    });
+  }
+  function syncNamesFromInputs(){
+    names[0] = $("name0").value.trim() || "لاعب 1";
+    names[1] = $("name1").value.trim() || "لاعب 2";
+  }
+  ["name0","name1"].forEach(function(id){
+    $(id).addEventListener("input", function(){ syncNamesFromInputs(); paintBoard(); paintHud(); });
+    $(id).addEventListener("change", function(){
+      syncNamesFromInputs();
+      store.set("name0", names[0]); store.set("name1-" + mode, names[1]);
+      paintBoard(); paintHud();
+    });
+  });
+
+  segWire("modeSeg", "mode", function(v){
+    mode = v;
+    var diffBtns = $("diffSeg").querySelectorAll("button");
+    Array.prototype.forEach.call(diffBtns, function(b){ b.disabled = (mode === "2p"); });
+    // sensible default names per mode (kept if the player typed their own)
+    var saved = store.get("name1-" + mode);
+    if (saved) $("name1").value = saved;
+    else if (mode === "cpu" && ($("name1").value === "لاعب 2" || !$("name1").value.trim())) $("name1").value = "الكمبيوتر";
+    else if (mode === "2p" && ($("name1").value === "الكمبيوتر" || !$("name1").value.trim())) $("name1").value = "لاعب 2";
+    if (mode === "2p" && $("name0").value.trim() === "أنت" && !store.get("name0")) $("name0").value = "لاعب 1";
+    if (mode === "cpu" && $("name0").value.trim() === "لاعب 1" && !store.get("name0")) $("name0").value = "أنت";
+    syncNamesFromInputs();
+    newGame();
+  });
+  segWire("diffSeg", "diff", function(v){ diff = v; }); // applies immediately, no restart
+  segWire("sizeSeg", "size", function(v){ N = parseInt(v, 10); newGame(); });
+
+  $("restartBtn").addEventListener("click", function(){ ensureAudio(); sfx.turn(); newGame(); });
+  $("againBtn").addEventListener("click", function(){ ensureAudio(); newGame(); });
+  $("closeOvBtn").addEventListener("click", function(){ overlay.classList.remove("show"); });
+
+  /* ---------- init ---------- */
+  var savedName0 = store.get("name0"), savedName1 = store.get("name1-cpu");
+  if (savedName0) $("name0").value = savedName0;
+  if (savedName1) $("name1").value = savedName1;
+  syncNamesFromInputs();
+  newGame();
+})();
+</script>
+</body>
+</html>

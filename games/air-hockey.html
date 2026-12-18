@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>هوكي هوائي 🏒 | ألعاب صغيرة</title>
+<meta name="description" content="لعبة هوكي هوائي: حرّك المضرب بحرية واضرب القرص في جول الخصم. العب ضد الكمبيوتر أو ضد صاحبك على نفس الجهاز.">
+<style>
+  :root{
+    --bg:#0b1026; --bg2:#141b3d; --card:#1b2350; --card2:#232d66;
+    --text:#f4f6ff; --muted:#aab4e8; --accent:#22d3ee; --accent2:#f472b6;
+    --gold:#fbbf24; --green:#34d399; --radius:16px;
+    --font:"Segoe UI", Tahoma, "Noto Kufi Arabic", "Noto Sans Arabic", Arial, sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{overflow-x:hidden; max-width:100vw;}
+  body{
+    font-family:var(--font); color:var(--text); min-height:100dvh;
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(244,114,182,.22), transparent 60%),
+      radial-gradient(900px 550px at 10% 110%, rgba(34,211,238,.20), transparent 60%),
+      linear-gradient(180deg, var(--bg), var(--bg2));
+    display:flex; flex-direction:column; align-items:center;
+    padding:10px 10px 22px; overscroll-behavior-y:none;
+    -webkit-tap-highlight-color:transparent;
+  }
+  header{width:100%; max-width:520px; display:flex; align-items:center; gap:10px; margin-bottom:8px;}
+  .back{
+    color:var(--text); text-decoration:none; background:var(--card);
+    border:1px solid rgba(255,255,255,.14); padding:8px 14px; border-radius:999px;
+    font-weight:700; font-size:15px; white-space:nowrap;
+  }
+  h1{font-size:clamp(22px,6vw,30px); font-weight:900; letter-spacing:.2px;
+     background:linear-gradient(90deg,var(--accent),#a78bfa,var(--accent2));
+     -webkit-background-clip:text; background-clip:text; color:transparent;}
+  .scorebar{
+    width:100%; max-width:520px; display:flex; align-items:stretch; gap:8px; margin-bottom:8px;
+  }
+  .score{
+    flex:1; background:linear-gradient(180deg,var(--card2),var(--card));
+    border:1px solid rgba(255,255,255,.13); border-radius:var(--radius);
+    text-align:center; padding:6px 4px 8px; position:relative; overflow:hidden;
+  }
+  .score::before{content:""; position:absolute; inset-inline:0; top:0; height:5px;}
+  .score.top::before{background:linear-gradient(90deg,var(--accent2),#fb7185);}
+  .score.bottom::before{background:linear-gradient(90deg,#38bdf8,var(--accent));}
+  .score .who{font-size:14px; color:var(--muted); font-weight:700;}
+  .score .num{font-size:clamp(34px,10vw,46px); font-weight:900; line-height:1.05; font-variant-numeric:tabular-nums;}
+  .score.top .num{color:#fda4af;} .score.bottom .num{color:#7dd3fc;}
+  .score .target{align-self:center; color:var(--muted); font-size:13px; font-weight:700; text-align:center; line-height:1.5;}
+  .controls{width:100%; max-width:520px; display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:8px;}
+  .group{display:flex; background:var(--card); border:1px solid rgba(255,255,255,.13); border-radius:999px; padding:4px; gap:4px;}
+  button{
+    font-family:var(--font); cursor:pointer; border:none; color:var(--text);
+    background:transparent; font-weight:800; font-size:15px;
+    padding:8px 14px; border-radius:999px;
+  }
+  .group button.on{background:linear-gradient(135deg,#0ea5e9,#6366f1); box-shadow:0 4px 14px rgba(56,189,248,.35);}
+  .group.diff button.on{background:linear-gradient(135deg,#db2777,#f59e0b); box-shadow:0 4px 14px rgba(244,114,182,.35);}
+  .btn{
+    background:var(--card); border:1px solid rgba(255,255,255,.16);
+    padding:9px 16px; border-radius:999px; font-size:15px;
+  }
+  .btn.primary{background:linear-gradient(135deg,#059669,#22d3ee); color:#04202b; box-shadow:0 6px 18px rgba(34,211,238,.35);}
+  .stage{
+    position:relative; width:min(96vw, 460px, calc((100dvh - 250px) * 0.6));
+    min-width:min(96vw, 280px); margin:0 auto;
+  }
+  canvas{
+    display:block; width:100%; aspect-ratio:420/700; border-radius:22px;
+    touch-action:none; user-select:none; -webkit-user-select:none;
+    box-shadow:0 18px 44px rgba(0,0,0,.55), 0 0 0 3px rgba(255,255,255,.10), 0 0 34px rgba(56,189,248,.22);
+    background:#0e2a4a;
+  }
+  .overlay{
+    position:absolute; inset:0; border-radius:22px; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:14px; text-align:center; padding:20px;
+    background:rgba(8,12,34,.72); backdrop-filter:blur(3px); z-index:5;
+  }
+  .overlay[hidden]{display:none;}
+  .overlay h2{font-size:clamp(26px,8vw,38px); font-weight:900;}
+  .overlay p{color:var(--muted); font-size:16px; line-height:1.8; max-width:340px;}
+  .overlay .big-btn{
+    font-size:20px; padding:14px 38px; border-radius:999px; color:#04202b;
+    background:linear-gradient(135deg,var(--gold),#f97316);
+    box-shadow:0 10px 26px rgba(249,115,22,.45); font-weight:900;
+  }
+  #countdown{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-size:clamp(90px,30vw,150px); font-weight:900; color:#fff; z-index:4;
+    text-shadow:0 6px 30px rgba(34,211,238,.8), 0 2px 0 rgba(0,0,0,.35);
+    pointer-events:none; opacity:0;
+  }
+  #countdown.pop{animation:pop .6s ease both;}
+  @keyframes pop{0%{opacity:0; transform:scale(1.7);}25%{opacity:1;}80%{opacity:1; transform:scale(1);}100%{opacity:0; transform:scale(.92);}}
+  #goalBanner{
+    position:absolute; inset-inline:0; top:38%; text-align:center; z-index:4; pointer-events:none;
+    font-size:clamp(44px,15vw,72px); font-weight:900; opacity:0;
+    text-shadow:0 4px 24px rgba(0,0,0,.6);
+  }
+  #goalBanner.show{animation:goalIn 1.15s ease both;}
+  @keyframes goalIn{0%{opacity:0; transform:scale(.4) rotate(-4deg);}20%{opacity:1; transform:scale(1.12) rotate(2deg);}35%{transform:scale(1);}80%{opacity:1;}100%{opacity:0; transform:translateY(-26px);}}
+  #flash{position:absolute; inset:0; border-radius:22px; pointer-events:none; opacity:0; z-index:3;}
+  .howto{
+    width:100%; max-width:520px; margin-top:12px; background:rgba(27,35,80,.72);
+    border:1px solid rgba(255,255,255,.12); border-radius:var(--radius);
+    padding:12px 16px; color:var(--muted); font-size:15px; line-height:1.9;
+  }
+  .howto b{color:var(--text);}
+  .kbd{background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.2);
+       border-bottom-width:3px; border-radius:6px; padding:0 7px; font-weight:800; color:var(--text);
+       direction:ltr; display:inline-block; font-size:13px;}
+</style>
+<!-- quality-polish-v1: offline-friendly visual + mobile polish -->
+<style id="quality-polish-v1-style">
+  html, body { overflow-x: hidden !important; max-width: 100vw; }
+  body { overscroll-behavior-y: none; -webkit-tap-highlight-color: transparent;
+         text-rendering: optimizeLegibility; }
+  canvas { max-width: 100% !important; touch-action: none; }
+  img, svg, table { max-width: 100%; }
+  button, [role="button"], a { touch-action: manipulation;
+         -webkit-tap-highlight-color: transparent; }
+  button, [role="button"], a.back { transition: transform .12s ease, filter .12s ease,
+         box-shadow .12s ease; }
+  @media (hover: hover) {
+    button:hover, [role="button"]:hover, a.back:hover { filter: brightness(1.1) saturate(1.06); }
+  }
+  button:active, [role="button"]:active, a.back:active { transform: scale(.95); }
+  button:focus-visible, [role="button"]:focus-visible, a:focus-visible {
+    outline: 3px solid #fbbf24; outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important;
+      animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="back" href="../index.html">› رجوع للألعاب</a>
+  <h1>🏒 هوكي هوائي</h1>
+</header>
+
+<div class="scorebar" aria-live="polite">
+  <div class="score top"><div class="who" id="nameTop">الكمبيوتر 🤖</div><div class="num" id="scoreTop">0</div></div>
+  <div class="target">أول واحد<br>يجيب ٧<br>يكسب 🏆</div>
+  <div class="score bottom"><div class="who" id="nameBottom">إنت 😎</div><div class="num" id="scoreBottom">0</div></div>
+</div>
+
+<div class="controls">
+  <div class="group" role="group" aria-label="وضع اللعب">
+    <button id="modeAi" class="on" type="button">ضد الكمبيوتر 🤖</button>
+    <button id="mode2p" type="button">لاعبين 👥</button>
+  </div>
+  <div class="group diff" id="diffGroup" role="group" aria-label="مستوى الصعوبة">
+    <button data-diff="easy" type="button">سهل 🌱</button>
+    <button data-diff="medium" class="on" type="button">متوسط 🔥</button>
+    <button data-diff="hard" type="button">صعب 💀</button>
+  </div>
+</div>
+<div class="controls">
+  <button class="btn" id="pauseBtn" type="button">⏸️ إيقاف مؤقت</button>
+  <button class="btn" id="restartBtn" type="button">🔄 من الأول</button>
+  <button class="btn" id="muteBtn" type="button" aria-pressed="false">🔊 الصوت شغّال</button>
+</div>
+
+<div class="stage">
+  <canvas id="game" width="420" height="700" aria-label="طاولة الهوكي الهوائي"></canvas>
+  <div id="flash"></div>
+  <div id="goalBanner"></div>
+  <div id="countdown"></div>
+  <div class="overlay" id="overlay">
+    <h2 id="ovTitle">🏒 هوكي هوائي</h2>
+    <p id="ovText">حرّك المضرب بحرية في نصّك اللي تحت، واضرب القرص ودخّله في جول الخصم اللي فوق. خلي بالك: القرص بيطير ومبيقفش! 💨</p>
+    <button class="big-btn" id="ovBtn" type="button">ابدأ اللعب ▶️</button>
+  </div>
+</div>
+
+<div class="howto">
+  <b>إزاي تلعب؟</b> اسحب بإصبعك (أو بالماوس) عشان تحرّك المضرب الأزرق في النص اللي تحت، واضرب القرص في الجول اللي فوق. المضرب مبيعدّيش خط النص، فدافع عن جولك واضرب بقوة! 💪<br>
+  <b>وضع اللاعبين 👥:</b> اللاعب اللي فوق (الأحمر) يلعب بلمسة تانية على النص اللي فوق في نفس الوقت، أو بأزرار
+  <span class="kbd">W</span> <span class="kbd">A</span> <span class="kbd">S</span> <span class="kbd">D</span> —
+  واللاعب اللي تحت يقدر يستخدم الأسهم كمان. أول واحد يجيب <b>٧ أجوال</b> يكسب الماتش 🏆
+</div>
+
+<script>
+"use strict";
+(function(){
+  /* ===== الثوابت ===== */
+  var W = 420, H = 700;                 // أبعاد الطاولة المنطقية
+  var PUCK_R = 15, MALLET_R = 27, POST_R = 7;
+  var GOAL_W = 150;                     // عرض بُق الجول
+  var GOAL_L = (W - GOAL_W) / 2, GOAL_R = GOAL_L + GOAL_W;
+  var WIN_SCORE = 7;
+  var MAX_PUCK_SPEED = 1250;            // أقصى سرعة للقرص
+  var WALL_REST = 0.92;                 // ارتداد الحيطة
+  var HIT_REST  = 0.96;                 // ارتداد الضربة
+  var FRICTION  = 0.10;                 // احتكاك بسيط جداً (هوا!)
+  var MALLET_MAX_SPEED = 2800;          // أقصى سرعة لمضرب اللاعب وهو بيتبع إصبعك
+  var reducedMotion = window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var DIFFS = {
+    easy:   { speed: 330, react: 0.20, error: 52, aggression: 0.22, label: "سهل" },
+    medium: { speed: 540, react: 0.09, error: 26, aggression: 0.55, label: "متوسط" },
+    hard:   { speed: 800, react: 0.03, error: 9,  aggression: 0.92, label: "صعب" }
+  };
+
+  /* ===== العناصر ===== */
+  var canvas = document.getElementById("game");
+  var ctx = canvas.getContext("2d");
+  var el = {
+    scoreTop: document.getElementById("scoreTop"),
+    scoreBottom: document.getElementById("scoreBottom"),
+    nameTop: document.getElementById("nameTop"),
+    nameBottom: document.getElementById("nameBottom"),
+    overlay: document.getElementById("overlay"),
+    ovTitle: document.getElementById("ovTitle"),
+    ovText: document.getElementById("ovText"),
+    ovBtn: document.getElementById("ovBtn"),
+    countdown: document.getElementById("countdown"),
+    goalBanner: document.getElementById("goalBanner"),
+    flash: document.getElementById("flash"),
+    pauseBtn: document.getElementById("pauseBtn"),
+    restartBtn: document.getElementById("restartBtn"),
+    muteBtn: document.getElementById("muteBtn"),
+    modeAi: document.getElementById("modeAi"),
+    mode2p: document.getElementById("mode2p"),
+    diffGroup: document.getElementById("diffGroup")
+  };
+
+  /* ===== الحالة ===== */
+  var mode = "ai";            // ai | 2p
+  var diffKey = "medium";
+  var state = "menu";         // menu | countdown | playing | goal | paused | over
+  var prevState = "playing";  // الحالة قبل الإيقاف المؤقت
+  var score = { top: 0, bottom: 0 };
+  var countdownT = 0, countdownStep = -1, serveDir = 1;
+  var goalT = 0, lastScorer = null;
+  var deadT = 0;              // مؤقّت القرص الواقف
+  var particles = [];
+  var trail = [];
+
+  function makeMallet(x, y){ return { x:x, y:y, px:x, py:y, vx:0, vy:0, tx:x, ty:y }; }
+  var malletBottom = makeMallet(W/2, H - 110);
+  var malletTop    = makeMallet(W/2, 110);
+  var puck = { x: W/2, y: H/2, vx: 0, vy: 0 };
+
+  /* ===== الصوت (WebAudio بس) ===== */
+  var audioCtx = null, muted = false;
+  try { muted = localStorage.getItem("airHockeyMuted") === "1"; } catch(e){}
+  function ensureAudio(){
+    if (!audioCtx){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  }
+  function tone(freq, dur, type, vol, delay, slideTo){
+    if (muted || !audioCtx) return;
+    var t = audioCtx.currentTime + (delay || 0);
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type || "sine"; o.frequency.setValueAtTime(freq, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(vol || 0.15, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+  function sndHit(power){ tone(220 + power * 420, 0.07, "triangle", 0.05 + power * 0.16); }
+  function sndWall(power){ tone(160 + power * 160, 0.05, "sine", 0.03 + power * 0.07); }
+  function sndPost(){ tone(880, 0.14, "square", 0.05); }
+  function sndCount(final){ tone(final ? 880 : 440, final ? 0.28 : 0.12, "sine", 0.16); }
+  function sndGoal(){
+    [523, 659, 784, 1047].forEach(function(f, i){ tone(f, 0.22, "triangle", 0.18, i * 0.09); });
+    tone(262, 0.5, "sawtooth", 0.05, 0, 523);
+  }
+  function sndWin(){
+    [523, 659, 784, 1047, 784, 1047, 1319].forEach(function(f, i){
+      tone(f, 0.26, "triangle", 0.18, i * 0.13);
+    });
+  }
+  function updateMuteBtn(){
+    el.muteBtn.textContent = muted ? "🔇 الصوت مكتوم" : "🔊 الصوت شغّال";
+    el.muteBtn.setAttribute("aria-pressed", muted ? "true" : "false");
+  }
+  el.muteBtn.addEventListener("click", function(){
+    muted = !muted;
+    try { localStorage.setItem("airHockeyMuted", muted ? "1" : "0"); } catch(e){}
+    updateMuteBtn();
+    if (!muted){ ensureAudio(); tone(660, 0.1, "sine", 0.12); }
+  });
+  updateMuteBtn();
+
+  /* ===== تغيير الحجم مع DPR ===== */
+  function resize(){
+    var rect = canvas.getBoundingClientRect();
+    var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    canvas.width  = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+  }
+  window.addEventListener("resize", resize);
+  window.addEventListener("orientationchange", function(){ setTimeout(resize, 60); });
+  resize();
+
+  /* ===== أدوات ===== */
+  function clamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
+  function len(x, y){ return Math.sqrt(x*x + y*y); }
+  function clampMallet(m, isTop){
+    m.x = clamp(m.x, MALLET_R, W - MALLET_R);
+    m.y = isTop ? clamp(m.y, MALLET_R, H/2 - MALLET_R * 0.35)
+                : clamp(m.y, H/2 + MALLET_R * 0.35, H - MALLET_R);
+  }
+
+  /* ===== التحكم باللمس والماوس ===== */
+  var pointers = {};   // pointerId -> "top" | "bottom"
+  function toLogical(e){
+    var r = canvas.getBoundingClientRect();
+    return { x: (e.clientX - r.left) / r.width * W,
+             y: (e.clientY - r.top) / r.height * H };
+  }
+  canvas.addEventListener("pointerdown", function(e){
+    e.preventDefault(); ensureAudio();
+    var p = toLogical(e), side;
+    if (mode === "2p") side = p.y < H/2 ? "top" : "bottom";
+    else side = "bottom";
+    // لو فيه إصبع ماسك نفس الناحية خلاص، تجاهل الجديد
+    for (var id in pointers) if (pointers[id] === side) return;
+    pointers[e.pointerId] = side;
+    try { canvas.setPointerCapture(e.pointerId); } catch(err){}
+    movePointer(e);
+  });
+  canvas.addEventListener("pointermove", function(e){
+    if (pointers[e.pointerId]){ e.preventDefault(); movePointer(e); }
+  });
+  function endPointer(e){ delete pointers[e.pointerId]; }
+  canvas.addEventListener("pointerup", endPointer);
+  canvas.addEventListener("pointercancel", endPointer);
+  function movePointer(e){
+    var p = toLogical(e);
+    var m = pointers[e.pointerId] === "top" ? malletTop : malletBottom;
+    m.tx = p.x; m.ty = p.y;
+  }
+  function pointerActive(side){
+    for (var id in pointers) if (pointers[id] === side) return true;
+    return false;
+  }
+
+  /* ===== الكيبورد ===== */
+  var keys = {};
+  window.addEventListener("keydown", function(e){
+    var t = e.target;
+    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" ||
+              t.tagName === "SELECT" || t.isContentEditable)) return;
+    var k = e.key.toLowerCase();
+    if (["arrowup","arrowdown","arrowleft","arrowright"," "].indexOf(k) !== -1) e.preventDefault();
+    keys[k] = true;
+    if (k === "p" || k === "escape") togglePause();
+    if (k === " " && (state === "menu" || state === "over")) startMatch();
+  });
+  window.addEventListener("keyup", function(e){ keys[e.key.toLowerCase()] = false; });
+
+  function keyboardMove(m, up, down, left, right, dt, isTop){
+    var dx = (keys[right] ? 1 : 0) - (keys[left] ? 1 : 0);
+    var dy = (keys[down] ? 1 : 0) - (keys[up] ? 1 : 0);
+    if (!dx && !dy) return false;
+    var n = len(dx, dy), sp = 640;
+    m.tx = m.x + dx / n * sp * dt * 3;   // الهدف قدام شوية عشان الحركة تبقى ناعمة
+    m.ty = m.y + dy / n * sp * dt * 3;
+    return true;
+  }
+
+  /* ===== الذكاء الاصطناعي ===== */
+  var ai = { tx: W/2, ty: 110, timer: 0, errX: 0 };
+  function predictXAtY(targetY){
+    // توقّع مكان القرص أفقياً لما يوصل لارتفاع معيّن، مع انعكاس الحيطة
+    if (Math.abs(puck.vy) < 1) return puck.x;
+    var t = (targetY - puck.y) / puck.vy;
+    if (t < 0) return puck.x;
+    var x = puck.x + puck.vx * t;
+    var span = W - PUCK_R * 2;
+    var rel = ((x - PUCK_R) % (span * 2) + span * 2) % (span * 2);
+    if (rel > span) rel = span * 2 - rel;
+    return PUCK_R + rel;
+  }
+  function updateAI(dt){
+    var d = DIFFS[diffKey];
+    ai.timer -= dt;
+    if (ai.timer <= 0){
+      ai.timer = d.react;
+      ai.errX = (Math.random() * 2 - 1) * d.error;
+      var puckComing = puck.vy < -40;
+      var puckInTop = puck.y < H/2;
+      if (puckInTop || puckComing){
+        // هجوم/اعتراض: اقف ورا القرص (فوقه) عشان تضربه لتحت
+        var interceptY = clamp(puck.y - MALLET_R - PUCK_R + 6, MALLET_R, H/2 - 40);
+        var reach = H/2 * (0.35 + d.aggression * 0.6);   // لحد فين بيطلع يهاجم
+        if (puck.y > reach && !puckComing){
+          // القرص بعيد تحت: ارجع دافع قدام الجول
+          ai.tx = W/2 + (puck.x - W/2) * 0.55 + ai.errX;
+          ai.ty = 92;
+        } else if (puckComing && puck.y > H * 0.42){
+          // القرص جاي بسرعة: استناه على خط الدفاع
+          ai.tx = predictXAtY(105) + ai.errX;
+          ai.ty = 105;
+        } else {
+          var behind = malletTop.y < puck.y - 4;
+          var aligned = Math.abs(malletTop.x - puck.x) < MALLET_R * 0.9;
+          if (behind && aligned && puck.y < H/2 - 30){
+            // اضرب! صوّب على ركن الجول اللي تحت بعيد عن مضرب اللاعب
+            var aimX = malletBottom.x < W/2 ? GOAL_R - 22 : GOAL_L + 22;
+            var dx = aimX - puck.x, dy = H - puck.y, n = len(dx, dy) || 1;
+            ai.tx = puck.x + dx / n * 90;
+            ai.ty = puck.y + dy / n * 90;
+          } else {
+            ai.tx = predictXAtY(interceptY) + ai.errX * 0.6;
+            ai.ty = interceptY;
+          }
+        }
+      } else {
+        // القرص تحت ومش جاي: وضع دفاعي بيتبع القرص من بعيد
+        ai.tx = W/2 + (puck.x - W/2) * (0.35 + d.aggression * 0.3) + ai.errX;
+        ai.ty = 88 + d.aggression * 26;
+      }
+    }
+    // حرّك المضرب ناحية الهدف بسرعة الصعوبة
+    var dx = ai.tx - malletTop.x, dy = ai.ty - malletTop.y;
+    var dist = len(dx, dy), step = d.speed * dt;
+    if (dist > 1){
+      var s = Math.min(1, step / dist);
+      malletTop.tx = malletTop.x + dx * s;
+      malletTop.ty = malletTop.y + dy * s;
+    } else { malletTop.tx = malletTop.x; malletTop.ty = malletTop.y; }
+  }
+
+  /* ===== الفيزياء ===== */
+  function moveMalletToward(m, dt, maxSpeed, isTop){
+    m.px = m.x; m.py = m.y;
+    var dx = m.tx - m.x, dy = m.ty - m.y;
+    var dist = len(dx, dy), maxStep = maxSpeed * dt;
+    if (dist > maxStep && dist > 0){
+      m.x += dx / dist * maxStep;
+      m.y += dy / dist * maxStep;
+    } else { m.x = m.tx; m.y = m.ty; }
+    clampMallet(m, isTop);
+    if (dt > 0){
+      // سرعة المضرب (متوسطة شوية عشان الضربة تبقى ثابتة)
+      var ivx = (m.x - m.px) / dt, ivy = (m.y - m.py) / dt;
+      m.vx = m.vx * 0.45 + ivx * 0.55;
+      m.vy = m.vy * 0.45 + ivy * 0.55;
+    }
+  }
+
+  function collideMallet(m){
+    var dx = puck.x - m.x, dy = puck.y - m.y;
+    var minDist = PUCK_R + MALLET_R;
+    var d2 = dx*dx + dy*dy;
+    if (d2 >= minDist * minDist || d2 === 0) return;
+    var d = Math.sqrt(d2), nx = dx / d, ny = dy / d;
+    // طلّع القرص بره المضرب
+    puck.x = m.x + nx * minDist;
+    puck.y = m.y + ny * minDist;
+    // سرعة نسبية على اتجاه التصادم
+    var rvx = puck.vx - m.vx, rvy = puck.vy - m.vy;
+    var vn = rvx * nx + rvy * ny;
+    if (vn < 0){
+      puck.vx -= (1 + HIT_REST) * vn * nx;
+      puck.vy -= (1 + HIT_REST) * vn * ny;
+      // دفعة إضافية بسيطة في اتجاه حركة المضرب عشان الضربة تحسّها
+      puck.vx += m.vx * 0.12;
+      puck.vy += m.vy * 0.12;
+      var power = clamp(-vn / 900, 0, 1);
+      sndHit(power);
+      spawnSparks(puck.x, puck.y, power);
+      deadT = 0;
+    }
+    capPuckSpeed();
+  }
+
+  function collidePost(px, py){
+    var dx = puck.x - px, dy = puck.y - py;
+    var minDist = PUCK_R + POST_R, d2 = dx*dx + dy*dy;
+    if (d2 >= minDist * minDist || d2 === 0) return;
+    var d = Math.sqrt(d2), nx = dx / d, ny = dy / d;
+    puck.x = px + nx * minDist;
+    puck.y = py + ny * minDist;
+    var vn = puck.vx * nx + puck.vy * ny;
+    if (vn < 0){
+      puck.vx -= (1 + WALL_REST) * vn * nx;
+      puck.vy -= (1 + WALL_REST) * vn * ny;
+      sndPost();
+    }
+  }
+
+  function capPuckSpeed(){
+    var sp = len(puck.vx, puck.vy);
+    if (sp > MAX_PUCK_SPEED){
+      puck.vx *= MAX_PUCK_SPEED / sp;
+      puck.vy *= MAX_PUCK_SPEED / sp;
+    }
+  }
+
+  function physicsStep(dt){
+    // احتكاك الهوا البسيط
+    var damp = Math.exp(-FRICTION * dt);
+    puck.vx *= damp; puck.vy *= damp;
+    puck.x += puck.vx * dt;
+    puck.y += puck.vy * dt;
+
+    // الحيطان الجانبية
+    if (puck.x < PUCK_R){ puck.x = PUCK_R; puck.vx = Math.abs(puck.vx) * WALL_REST; sndWall(clamp(Math.abs(puck.vx)/900,0,1)); }
+    if (puck.x > W - PUCK_R){ puck.x = W - PUCK_R; puck.vx = -Math.abs(puck.vx) * WALL_REST; sndWall(clamp(Math.abs(puck.vx)/900,0,1)); }
+
+    var inMouth = puck.x > GOAL_L + 2 && puck.x < GOAL_R - 2;
+    // الحيطة اللي فوق (ما عدا بُق الجول)
+    if (puck.y < PUCK_R && !inMouth){
+      puck.y = PUCK_R;
+      if (puck.vy < 0){ puck.vy = -puck.vy * WALL_REST; sndWall(clamp(Math.abs(puck.vy)/900,0,1)); }
+    }
+    // الحيطة اللي تحت (ما عدا بُق الجول)
+    if (puck.y > H - PUCK_R && !inMouth){
+      puck.y = H - PUCK_R;
+      if (puck.vy > 0){ puck.vy = -puck.vy * WALL_REST; sndWall(clamp(Math.abs(puck.vy)/900,0,1)); }
+    }
+    // قوايم الجول
+    collidePost(GOAL_L, 0); collidePost(GOAL_R, 0);
+    collidePost(GOAL_L, H); collidePost(GOAL_R, H);
+
+    collideMallet(malletBottom);
+    collideMallet(malletTop);
+
+    // جول؟
+    if (puck.y < -PUCK_R * 0.4) onGoal("bottom");
+    else if (puck.y > H + PUCK_R * 0.4) onGoal("top");
+  }
+
+  /* ===== جريان اللعبة ===== */
+  function resetPositions(){
+    malletBottom.x = malletBottom.tx = W/2; malletBottom.y = malletBottom.ty = H - 110;
+    malletTop.x = malletTop.tx = W/2;       malletTop.y = malletTop.ty = 110;
+    malletBottom.vx = malletBottom.vy = malletTop.vx = malletTop.vy = 0;
+    puck.x = W/2; puck.y = H/2; puck.vx = 0; puck.vy = 0;
+    trail.length = 0; deadT = 0;
+    ai.tx = W/2; ai.ty = 110; ai.timer = 0;
+  }
+  function startCountdown(dir){
+    resetPositions();
+    serveDir = dir;              // 1 = القرص يروح لتحت، -1 = يروح لفوق
+    state = "countdown";
+    countdownT = 0; countdownStep = -1;
+    el.overlay.hidden = true;
+  }
+  function serve(){
+    var angle = (Math.random() * 0.7 - 0.35);
+    var speed = 300;
+    puck.vx = Math.sin(angle) * speed;
+    puck.vy = Math.cos(angle) * speed * serveDir;
+    state = "playing";
+  }
+  function onGoal(scorer){
+    if (state !== "playing") return;
+    score[scorer]++;
+    lastScorer = scorer;
+    updateScore();
+    sndGoal();
+    burst(W/2, scorer === "bottom" ? 26 : H - 26, scorer === "bottom" ? "#38bdf8" : "#fb7185");
+    showGoalBanner(scorer);
+    puck.vx *= 0.25; puck.vy *= 0.25;
+    if (score[scorer] >= WIN_SCORE){
+      state = "over";
+      goalT = 0;
+      setTimeout(showResult, reducedMotion ? 350 : 1200);
+      sndWin();
+    } else {
+      state = "goal";
+      goalT = 0;
+    }
+  }
+  function showResult(){
+    if (state !== "over") return;
+    var title, text;
+    if (mode === "ai"){
+      if (lastScorer === "bottom"){
+        title = "🎉 كسبت يا بطل!";
+        text = "غلبت الكمبيوتر " + score.bottom + " - " + score.top + " على مستوى «" +
+               DIFFS[diffKey].label + "». جرّب مستوى أصعب لو قلبك جامد! 💪";
+      } else {
+        title = "🤖 الكمبيوتر كسب المرة دي";
+        text = "النتيجة " + score.bottom + " - " + score.top +
+               ". متزعلش، العب تاني وورّيه مين الأقوى! 🔥";
+      }
+    } else {
+      title = lastScorer === "bottom" ? "🎉 اللاعب اللي تحت كسب!" : "🎉 اللاعب اللي فوق كسب!";
+      text = "النتيجة النهائية " + score.bottom + " - " + score.top + ". ماتش حلو يا أبطال! 🏆";
+    }
+    el.ovTitle.textContent = title;
+    el.ovText.textContent = text;
+    el.ovBtn.textContent = "العب تاني 🔁";
+    el.overlay.hidden = false;
+  }
+  function showGoalBanner(scorer){
+    var txt, color;
+    if (mode === "ai"){
+      txt = scorer === "bottom" ? "جووول! 🎉" : "جول عليك! 😱";
+    } else {
+      txt = scorer === "bottom" ? "جول للأزرق! 🔵" : "جول للأحمر! 🔴";
+    }
+    color = scorer === "bottom" ? "#7dd3fc" : "#fda4af";
+    el.goalBanner.textContent = txt;
+    el.goalBanner.style.color = color;
+    el.goalBanner.classList.remove("show");
+    void el.goalBanner.offsetWidth;      // إعادة تشغيل الأنيميشن
+    el.goalBanner.classList.add("show");
+    if (!reducedMotion){
+      el.flash.style.background = scorer === "bottom"
+        ? "radial-gradient(circle at 50% 0%, rgba(56,189,248,.55), transparent 65%)"
+        : "radial-gradient(circle at 50% 100%, rgba(251,113,133,.55), transparent 65%)";
+      el.flash.style.transition = "none"; el.flash.style.opacity = "1";
+      requestAnimationFrame(function(){
+        el.flash.style.transition = "opacity .7s ease"; el.flash.style.opacity = "0";
+      });
+    }
+  }
+  function updateScore(){
+    el.scoreTop.textContent = score.top;
+    el.scoreBottom.textContent = score.bottom;
+  }
+  function startMatch(){
+    ensureAudio();
+    score.top = 0; score.bottom = 0;
+    updateScore();
+    particles.length = 0;
+    startCountdown(Math.random() < 0.5 ? 1 : -1);
+  }
+  function togglePause(){
+    if (state === "playing" || state === "countdown" || state === "goal"){
+      prevState = state; state = "paused";
+      el.ovTitle.textContent = "⏸️ إيقاف مؤقت";
+      el.ovText.textContent = "خد نفسك... اللعبة مستنياك. 😌";
+      el.ovBtn.textContent = "كمّل اللعب ▶️";
+      el.overlay.hidden = false;
+      el.pauseBtn.textContent = "▶️ كمّل";
+    } else if (state === "paused"){
+      state = prevState;
+      el.overlay.hidden = true;
+      el.pauseBtn.textContent = "⏸️ إيقاف مؤقت";
+    }
+  }
+  document.addEventListener("visibilitychange", function(){
+    if (document.hidden && (state === "playing" || state === "countdown")) togglePause();
+  });
+
+  /* ===== الجزيئات ===== */
+  function burst(x, y, color){
+    if (reducedMotion) return;
+    for (var i = 0; i < 46; i++){
+      var a = Math.random() * Math.PI * 2, sp = 90 + Math.random() * 340;
+      particles.push({ x:x, y:y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp,
+        life:0.9 + Math.random()*0.5, t:0, r:2.5 + Math.random()*3.5,
+        color: Math.random() < 0.3 ? "#fbbf24" : color });
+    }
+  }
+  function spawnSparks(x, y, power){
+    if (reducedMotion || power < 0.35) return;
+    for (var i = 0; i < 6; i++){
+      var a = Math.random() * Math.PI * 2, sp = 60 + Math.random() * 180 * power;
+      particles.push({ x:x, y:y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp,
+        life:0.3, t:0, r:1.8 + Math.random()*2, color:"#fef08a" });
+    }
+  }
+  function updateParticles(dt){
+    for (var i = particles.length - 1; i >= 0; i--){
+      var p = particles[i];
+      p.t += dt;
+      if (p.t >= p.life){ particles.splice(i, 1); continue; }
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      p.vx *= Math.exp(-2.2 * dt); p.vy *= Math.exp(-2.2 * dt);
+    }
+  }
+
+  /* ===== التحديث ===== */
+  function update(dt){
+    updateParticles(dt);
+
+    if (state === "countdown"){
+      countdownT += dt;
+      var step = Math.floor(countdownT / 0.65);   // 0,1,2 ثم الإرسال
+      if (step !== countdownStep && step < 3){
+        countdownStep = step;
+        el.countdown.textContent = String(3 - step);
+        el.countdown.classList.remove("pop");
+        void el.countdown.offsetWidth;
+        el.countdown.classList.add("pop");
+        sndCount(false);
+      }
+      if (countdownT >= 0.65 * 3){
+        el.countdown.textContent = "العب! 🏒";
+        el.countdown.style.fontSize = "clamp(44px,14vw,72px)";
+        el.countdown.classList.remove("pop");
+        void el.countdown.offsetWidth;
+        el.countdown.classList.add("pop");
+        setTimeout(function(){ el.countdown.style.fontSize = ""; }, 700);
+        sndCount(true);
+        serve();
+      }
+      // اسمح بتحريك المضارب أثناء العدّ
+      movePlayers(dt);
+      return;
+    }
+
+    if (state === "goal"){
+      goalT += dt;
+      // القرص يكمل انزلاقه جوه الجول بهدوء
+      puck.x += puck.vx * dt; puck.y += puck.vy * dt;
+      puck.vx *= Math.exp(-3 * dt); puck.vy *= Math.exp(-3 * dt);
+      movePlayers(dt);
+      if (goalT >= 1.15){
+        // الإرسال يروح للي اتسجّل فيه الجول
+        startCountdown(lastScorer === "bottom" ? -1 : 1);
+      }
+      return;
+    }
+
+    if (state !== "playing") return;
+
+    movePlayers(dt);
+
+    // خطوات فيزياء صغيرة عشان القرص السريع ميخترقش المضرب أو الحيطة
+    var speed = len(puck.vx, puck.vy);
+    var steps = clamp(Math.ceil(speed * dt / (PUCK_R * 0.45)), 1, 24);
+    var sdt = dt / steps;
+    for (var i = 0; i < steps && state === "playing"; i++) physicsStep(sdt);
+
+    // أثر القرص
+    trail.push({ x: puck.x, y: puck.y });
+    if (trail.length > 14) trail.shift();
+
+    // قرص واقف في النص؟ اديله زقّة صغيرة عشان اللعب ميقفش
+    if (len(puck.vx, puck.vy) < 26){
+      deadT += dt;
+      if (deadT > 2.2){
+        deadT = 0;
+        var dir = puck.y < H/2 ? 1 : -1;
+        puck.vy = 240 * dir;
+        puck.vx = (Math.random() * 2 - 1) * 90;
+      }
+    } else deadT = 0;
+  }
+
+  function movePlayers(dt){
+    // اللاعب اللي تحت: لمس/ماوس، أو أسهم الكيبورد
+    if (!pointerActive("bottom"))
+      keyboardMove(malletBottom, "arrowup", "arrowdown", "arrowleft", "arrowright", dt, false);
+    moveMalletToward(malletBottom, dt, MALLET_MAX_SPEED, false);
+
+    // اللي فوق: كمبيوتر أو لاعب تاني
+    if (mode === "ai"){
+      if (state === "playing" || state === "countdown") updateAI(dt);
+      moveMalletToward(malletTop, dt, DIFFS[diffKey].speed * 1.6, true);
+    } else {
+      if (!pointerActive("top"))
+        keyboardMove(malletTop, "w", "s", "a", "d", dt, true);
+      moveMalletToward(malletTop, dt, MALLET_MAX_SPEED, true);
+    }
+  }
+
+  /* ===== الرسم ===== */
+  function draw(){
+    var scale = canvas.width / W;
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+
+    // أرضية الطاولة
+    var g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, "#3b1030");
+    g.addColorStop(0.5, "#12275c");
+    g.addColorStop(1, "#0a2e4a");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    // لمعة هوائية خفيفة
+    var rg = ctx.createRadialGradient(W/2, H/2, 40, W/2, H/2, H * 0.62);
+    rg.addColorStop(0, "rgba(125,211,252,0.16)");
+    rg.addColorStop(1, "rgba(125,211,252,0)");
+    ctx.fillStyle = rg;
+    ctx.fillRect(0, 0, W, H);
+
+    // نقط الهوا
+    ctx.fillStyle = "rgba(255,255,255,0.10)";
+    for (var gx = 30; gx < W; gx += 42)
+      for (var gy = 30; gy < H; gy += 42){
+        ctx.beginPath(); ctx.arc(gx, gy, 1.6, 0, Math.PI * 2); ctx.fill();
+      }
+
+    // مناطق الجول (نص دايرة قدام كل جول)
+    drawCrease(W/2, 0, "rgba(251,113,133,0.20)", "#fb7185");
+    drawCrease(W/2, H, "rgba(56,189,248,0.20)", "#38bdf8");
+
+    // خط النص والدايرة
+    ctx.strokeStyle = "rgba(255,255,255,0.75)";
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(0, H/2); ctx.lineTo(W, H/2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(W/2, H/2, 62, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = "rgba(255,255,255,0.85)";
+    ctx.beginPath(); ctx.arc(W/2, H/2, 7, 0, Math.PI * 2); ctx.fill();
+    // دواير صغيرة في الأربع أركان
+    [[70, 150], [W-70, 150], [70, H-150], [W-70, H-150]].forEach(function(p){
+      ctx.strokeStyle = "rgba(255,255,255,0.4)"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(p[0], p[1], 26, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,255,0.5)";
+      ctx.beginPath(); ctx.arc(p[0], p[1], 4, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // الحيطان وبُق الجول
+    drawWalls();
+
+    // أثر القرص
+    for (var i = 0; i < trail.length; i++){
+      var a = i / trail.length;
+      ctx.fillStyle = "rgba(254,240,138," + (a * 0.28).toFixed(3) + ")";
+      ctx.beginPath();
+      ctx.arc(trail[i].x, trail[i].y, PUCK_R * (0.4 + a * 0.55), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    drawPuck();
+    drawMallet(malletTop, "#f43f5e", "#881337", "#fda4af");
+    drawMallet(malletBottom, "#0ea5e9", "#0c4a6e", "#7dd3fc");
+
+    // الجزيئات
+    particles.forEach(function(p){
+      ctx.globalAlpha = Math.max(0, 1 - p.t / p.life);
+      ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+  }
+  function drawCrease(cx, cy, fill, stroke){
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 86, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = stroke; ctx.lineWidth = 3;
+    ctx.beginPath();
+    if (cy === 0) ctx.arc(cx, cy, 86, 0, Math.PI);
+    else ctx.arc(cx, cy, 86, Math.PI, Math.PI * 2);
+    ctx.stroke();
+  }
+  function drawWalls(){
+    var t = 10;
+    // جوانب
+    var side = ctx.createLinearGradient(0, 0, W, 0);
+    side.addColorStop(0, "#e2e8f0"); side.addColorStop(0.5, "#94a3b8"); side.addColorStop(1, "#e2e8f0");
+    ctx.fillStyle = side;
+    ctx.fillRect(0, 0, t, H); ctx.fillRect(W - t, 0, t, H);
+    // فوق وتحت مع فتحة الجول
+    ctx.fillRect(0, 0, GOAL_L, t); ctx.fillRect(GOAL_R, 0, W - GOAL_R, t);
+    ctx.fillRect(0, H - t, GOAL_L, t); ctx.fillRect(GOAL_R, H - t, W - GOAL_R, t);
+    // تجويف الجول المتوهج
+    var glowTop = ctx.createLinearGradient(0, 0, 0, 34);
+    glowTop.addColorStop(0, "rgba(244,63,94,0.95)");
+    glowTop.addColorStop(1, "rgba(244,63,94,0)");
+    ctx.fillStyle = glowTop;
+    ctx.fillRect(GOAL_L, 0, GOAL_W, 34);
+    var glowBot = ctx.createLinearGradient(0, H, 0, H - 34);
+    glowBot.addColorStop(0, "rgba(14,165,233,0.95)");
+    glowBot.addColorStop(1, "rgba(14,165,233,0)");
+    ctx.fillStyle = glowBot;
+    ctx.fillRect(GOAL_L, H - 34, GOAL_W, 34);
+    // قوايم الجول
+    [[GOAL_L, 0], [GOAL_R, 0], [GOAL_L, H], [GOAL_R, H]].forEach(function(p){
+      ctx.fillStyle = "#fbbf24";
+      ctx.strokeStyle = "#92400e"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(p[0], p[1], POST_R, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    });
+  }
+  function drawPuck(){
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.5)"; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4;
+    var g = ctx.createRadialGradient(puck.x - 5, puck.y - 6, 3, puck.x, puck.y, PUCK_R);
+    g.addColorStop(0, "#fefce8"); g.addColorStop(0.55, "#fde047"); g.addColorStop(1, "#ca8a04");
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(puck.x, puck.y, PUCK_R, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = "rgba(113,63,18,0.65)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(puck.x, puck.y, PUCK_R - 4.5, 0, Math.PI * 2); ctx.stroke();
+  }
+  function drawMallet(m, main, dark, light){
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.55)"; ctx.shadowBlur = 12; ctx.shadowOffsetY = 5;
+    // القاعدة
+    var g = ctx.createRadialGradient(m.x - 8, m.y - 10, 6, m.x, m.y, MALLET_R);
+    g.addColorStop(0, light); g.addColorStop(0.55, main); g.addColorStop(1, dark);
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(m.x, m.y, MALLET_R, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    // حلقة بيضا
+    ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(m.x, m.y, MALLET_R - 3, 0, Math.PI * 2); ctx.stroke();
+    // المقبض اللي في النص
+    var hg = ctx.createRadialGradient(m.x - 4, m.y - 5, 2, m.x, m.y, 13);
+    hg.addColorStop(0, "#ffffff"); hg.addColorStop(0.5, light); hg.addColorStop(1, main);
+    ctx.fillStyle = hg;
+    ctx.beginPath(); ctx.arc(m.x, m.y, 12.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = dark; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(m.x, m.y, 12.5, 0, Math.PI * 2); ctx.stroke();
+  }
+
+  /* ===== حلقة اللعب ===== */
+  var lastTime = performance.now();
+  function frame(now){
+    requestAnimationFrame(frame);
+    var dt = Math.min((now - lastTime) / 1000, 0.05);
+    lastTime = now;
+    if (state !== "paused") update(dt);
+    draw();
+  }
+  requestAnimationFrame(frame);
+
+  /* ===== أزرار الواجهة ===== */
+  function setMode(m){
+    mode = m;
+    el.modeAi.classList.toggle("on", m === "ai");
+    el.mode2p.classList.toggle("on", m === "2p");
+    el.diffGroup.style.display = m === "ai" ? "" : "none";
+    el.nameTop.textContent = m === "ai" ? "الكمبيوتر 🤖" : "اللاعب اللي فوق 🔴";
+    el.nameBottom.textContent = m === "ai" ? "إنت 😎" : "اللاعب اللي تحت 🔵";
+    pointers = {};
+    startMatch();
+  }
+  el.modeAi.addEventListener("click", function(){ if (mode !== "ai") setMode("ai"); });
+  el.mode2p.addEventListener("click", function(){ if (mode !== "2p") setMode("2p"); });
+  el.diffGroup.addEventListener("click", function(e){
+    var btn = e.target.closest("button[data-diff]");
+    if (!btn) return;
+    diffKey = btn.getAttribute("data-diff");
+    var btns = el.diffGroup.querySelectorAll("button");
+    for (var i = 0; i < btns.length; i++)
+      btns[i].classList.toggle("on", btns[i] === btn);
+    ensureAudio(); tone(520, 0.08, "sine", 0.1);
+  });
+  el.pauseBtn.addEventListener("click", function(){ ensureAudio(); togglePause(); });
+  el.restartBtn.addEventListener("click", function(){
+    el.pauseBtn.textContent = "⏸️ إيقاف مؤقت";
+    startMatch();
+  });
+  el.ovBtn.addEventListener("click", function(){
+    ensureAudio();
+    if (state === "paused") togglePause();
+    else startMatch();
+  });
+
+  updateScore();
+  resetPositions();
+})();
+</script>
+<script id="quality-polish-v1">
+  (function () {
+    if (window.__qualityPolishV1) return;
+    window.__qualityPolishV1 = true;
+    var scrollKeys = { ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1 };
+    window.addEventListener("keydown", function (e) {
+      var t = e.target;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" ||
+                t.tagName === "SELECT" || t.isContentEditable)) return;
+      if (scrollKeys[e.key]) e.preventDefault();
+      else if (e.key === " " && (t === document.body ||
+               (t && t.tagName === "CANVAS"))) e.preventDefault();
+    }, { passive: false });
+  })();
+</script>
+</body>
+</html>

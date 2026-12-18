@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>سلطة فواكه 🍉 | ألعاب مصغّرة</title>
+<meta name="description" content="لعبة سلطة فواكه: قطّع الفواكه الطايرة بحركة سريعة، اجمع الكومبو، واوعى القنابل!">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { overflow-x: hidden; max-width: 100vw; }
+  body {
+    font-family: system-ui, "Segoe UI", Tahoma, sans-serif;
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(251,191,36,.35), transparent 60%),
+      radial-gradient(800px 520px at 8% 0%, rgba(244,114,182,.32), transparent 60%),
+      linear-gradient(160deg, #134e4a 0%, #0f766e 38%, #155e75 72%, #1e3a8a 100%);
+    color: #f8fafc;
+    min-height: 100dvh;
+    padding: 14px 12px 30px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wrap { max-width: 780px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 10px; }
+  .back {
+    display: inline-block; color: #fef9c3; text-decoration: none; font-weight: 700;
+    background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.35);
+    padding: 6px 16px; border-radius: 999px; font-size: .95rem; margin-bottom: 8px;
+  }
+  .back:hover { background: rgba(255,255,255,.26); }
+  h1 {
+    font-size: clamp(2rem, 7vw, 3.1rem); font-weight: 900; line-height: 1.15;
+    background: linear-gradient(90deg, #fde68a, #fda4af, #86efac, #7dd3fc);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 3px 10px rgba(0,0,0,.35));
+  }
+  .tagline { color: #e0f2fe; font-size: clamp(.95rem, 3.4vw, 1.1rem); margin-top: 2px; }
+
+  .hud {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch;
+    justify-content: center; margin: 12px 0 10px;
+  }
+  .chip {
+    background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.28);
+    border-radius: 16px; padding: 6px 14px; text-align: center; min-width: 92px;
+    backdrop-filter: blur(6px); box-shadow: 0 6px 18px rgba(0,0,0,.18);
+  }
+  .chip .label { display: block; font-size: .78rem; color: #bae6fd; font-weight: 700; }
+  .chip .value { display: block; font-size: 1.45rem; font-weight: 900; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .chip.hearts .value { font-size: 1.25rem; letter-spacing: 2px; }
+  .chip.hearts.hurt { animation: hurt .45s ease; }
+  @keyframes hurt {
+    0%, 100% { transform: translateX(0); background: rgba(255,255,255,.13); }
+    25% { transform: translateX(5px); background: rgba(239,68,68,.55); }
+    55% { transform: translateX(-5px); background: rgba(239,68,68,.55); }
+    80% { transform: translateX(3px); }
+  }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 10px; }
+  button {
+    font-family: inherit; font-weight: 800; font-size: 1rem; cursor: pointer;
+    border: none; border-radius: 999px; padding: 10px 22px; color: #fff;
+    box-shadow: 0 6px 16px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.45);
+  }
+  .btn-main { background: linear-gradient(135deg, #f59e0b, #ef4444); font-size: 1.15rem; padding: 12px 34px; }
+  .btn-soft { background: linear-gradient(135deg, #0ea5e9, #6366f1); }
+  .btn-ghost { background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.4); }
+  button:disabled { opacity: .45; cursor: default; }
+
+  .stage {
+    position: relative; width: 100%; height: min(66dvh, 640px); min-height: 440px;
+    border-radius: 26px; overflow: hidden;
+    border: 3px solid rgba(255,255,255,.35);
+    box-shadow: 0 24px 50px rgba(0,0,0,.42), inset 0 0 0 2px rgba(0,0,0,.08);
+    background: linear-gradient(180deg, #7dd3fc, #bae6fd 55%, #fef3c7);
+  }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+  .overlay {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 12px; text-align: center;
+    padding: 22px; background: rgba(8,47,73,.55); backdrop-filter: blur(4px); z-index: 5;
+  }
+  .overlay[hidden] { display: none !important; }
+  .overlay h2 { font-size: clamp(1.7rem, 6vw, 2.5rem); font-weight: 900; text-shadow: 0 3px 12px rgba(0,0,0,.5); }
+  .overlay p { color: #e0f2fe; font-size: 1.05rem; max-width: 460px; line-height: 1.7; }
+  .overlay .big-fruit { font-size: 3.4rem; line-height: 1; animation: bob 1.6s ease-in-out infinite; }
+  @keyframes bob { 0%,100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-12px) rotate(6deg); } }
+  .stats {
+    display: grid; grid-template-columns: repeat(3, minmax(86px, 1fr)); gap: 8px;
+    width: min(100%, 470px);
+  }
+  .stats div {
+    background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.3);
+    border-radius: 14px; padding: 8px 4px;
+  }
+  .stats .s-label { display: block; font-size: .78rem; color: #bae6fd; font-weight: 700; }
+  .stats .s-value { display: block; font-size: 1.4rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .new-best {
+    background: linear-gradient(90deg, #f59e0b, #facc15); color: #713f12;
+    font-weight: 900; padding: 5px 18px; border-radius: 999px; font-size: 1rem;
+    box-shadow: 0 6px 18px rgba(245,158,11,.5);
+  }
+
+  .card {
+    margin-top: 16px; background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.26); border-radius: 22px;
+    padding: 18px 20px; backdrop-filter: blur(6px);
+    box-shadow: 0 14px 34px rgba(0,0,0,.22);
+  }
+  .card h2 { font-size: 1.35rem; margin-bottom: 10px; color: #fef9c3; }
+  .card ul { list-style: none; display: grid; gap: 8px; line-height: 1.75; color: #f0f9ff; }
+  .card li::before { content: "🍓 "; }
+  .points {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+    gap: 8px; margin-top: 14px;
+  }
+  .points div {
+    background: rgba(255,255,255,.14); border-radius: 14px; padding: 8px 6px;
+    text-align: center; font-weight: 700; font-size: .95rem;
+  }
+  .points .pts { display: block; color: #fde68a; font-size: 1.1rem; font-weight: 900; }
+  footer { text-align: center; color: #bae6fd; margin-top: 16px; font-size: .92rem; line-height: 1.7; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  @media (max-width: 520px) {
+    .stage { height: min(62dvh, 560px); min-height: 420px; border-radius: 20px; }
+    .chip { min-width: 76px; padding: 5px 10px; }
+    .chip .value { font-size: 1.25rem; }
+    button { padding: 9px 16px; font-size: .95rem; }
+  }
+</style>
+<!-- quality-polish-v1: offline-friendly visual + mobile polish -->
+<style id="quality-polish-v1-style">
+  html, body { overflow-x: hidden !important; max-width: 100vw; }
+  body { overscroll-behavior-y: none; -webkit-tap-highlight-color: transparent;
+         text-rendering: optimizeLegibility; }
+  canvas { max-width: 100% !important; touch-action: none; }
+  img, svg, table { max-width: 100%; }
+  button, [role="button"], a { touch-action: manipulation;
+         -webkit-tap-highlight-color: transparent; }
+  button, [role="button"] { transition: transform .12s ease, filter .12s ease,
+         box-shadow .12s ease; }
+  @media (hover: hover) {
+    button:hover, [role="button"]:hover { filter: brightness(1.08) saturate(1.05); }
+  }
+  button:active, [role="button"]:active { transform: scale(.97); }
+  :focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }
+  ::selection { background: #f59e0b; color: #111827; }
+  @media (prefers-reduced-motion: reduce) {
+    button, [role="button"] { transition: none; }
+    button:active, [role="button"]:active { transform: none; }
+    .overlay .big-fruit { animation: none; }
+    .chip.hearts.hurt { animation: none; }
+  }
+</style>
+<script id="quality-polish-v1">
+  (function () {
+    if (window.__qualityPolishV1) return;
+    window.__qualityPolishV1 = true;
+    var scrollKeys = { ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1 };
+    window.addEventListener("keydown", function (e) {
+      var t = e.target;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" ||
+                t.tagName === "SELECT" || t.isContentEditable)) return;
+      if (scrollKeys[e.key]) e.preventDefault();
+      else if (e.key === " " && (t === document.body ||
+               (t && t.tagName === "CANVAS"))) e.preventDefault();
+    }, { passive: false });
+  })();
+</script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="../index.html">🏠 رجوع لكل الألعاب</a>
+    <h1>🍉 سلطة فواكه 🍍</h1>
+    <p class="tagline">قطّع الفواكه الطايرة بحركة سريعة… واوعى تقرّب من القنابل! 💣</p>
+  </header>
+
+  <div class="hud" aria-label="حالة اللعبة">
+    <div class="chip"><span class="label">النقاط ⭐</span><span class="value" id="scoreVal">0</span></div>
+    <div class="chip"><span class="label">الأفضل 🏆</span><span class="value" id="bestVal">0</span></div>
+    <div class="chip hearts" id="heartsChip"><span class="label">القلوب</span><span class="value" id="livesVal">❤️❤️❤️</span></div>
+    <div class="chip"><span class="label">السرعة 🚀</span><span class="value" id="levelVal">1</span></div>
+  </div>
+
+  <div class="controls">
+    <button type="button" class="btn-soft" id="pauseBtn" disabled>⏸️ إيقاف مؤقت</button>
+    <button type="button" class="btn-ghost" id="restartBtn">↻ العب من الأول</button>
+    <button type="button" class="btn-ghost" id="muteBtn" aria-pressed="false">🔊 الصوت شغّال</button>
+  </div>
+
+  <div class="stage" id="stage">
+    <canvas id="game" aria-label="ساحة لعبة سلطة فواكه: اسحب بسرعة لتقطيع الفواكه"></canvas>
+
+    <div class="overlay" id="startOverlay">
+      <div class="big-fruit" aria-hidden="true">🍉</div>
+      <h2>جاهز تعمل سلطة؟ 🥗</h2>
+      <p>الفواكه هتتنطط من تحت لفوق. اسحب صباعك أو الماوس بسرعة فوقها عشان تقطّعها، واجمع ٣ فواكه أو أكتر في ضربة واحدة عشان تكسب كومبو. بس خلّي بالك من القنابل!</p>
+      <button type="button" class="btn-main" id="startBtn">▶️ ابدأ اللعب</button>
+    </div>
+
+    <div class="overlay" id="pauseOverlay" hidden>
+      <div class="big-fruit" aria-hidden="true">⏸️</div>
+      <h2>استراحة صغيرة</h2>
+      <p>اللعبة واقفة دلوقتي. خد نفسك وكمّل لما تبقى جاهز.</p>
+      <button type="button" class="btn-main" id="resumeBtn">▶️ كمّل لعب</button>
+    </div>
+
+    <div class="overlay" id="overOverlay" hidden>
+      <div class="big-fruit" aria-hidden="true">🥗</div>
+      <h2>خلصت السلطة!</h2>
+      <div class="new-best" id="newBestBadge" hidden>🎉 رقم قياسي جديد!</div>
+      <div class="stats">
+        <div><span class="s-label">النقاط ⭐</span><span class="s-value" id="finalScore">0</span></div>
+        <div><span class="s-label">الأفضل 🏆</span><span class="s-value" id="finalBest">0</span></div>
+        <div><span class="s-label">فواكه اتقطّعت 🍊</span><span class="s-value" id="finalSliced">0</span></div>
+        <div><span class="s-label">أكبر كومبو 🔥</span><span class="s-value" id="finalCombo">0</span></div>
+        <div><span class="s-label">الدقة 🎯</span><span class="s-value" id="finalAccuracy">0%</span></div>
+        <div><span class="s-label">الوقت ⏱️</span><span class="s-value" id="finalTime">0ث</span></div>
+      </div>
+      <button type="button" class="btn-main" id="againBtn">↻ العب تاني</button>
+    </div>
+  </div>
+
+  <section class="card" aria-label="طريقة اللعب">
+    <h2>إزاي تلعب؟ 📖</h2>
+    <ul>
+      <li>اسحب بسرعة (صباعك على الموبايل أو الماوس) فوق الفاكهة وهي طايرة عشان تقطّعها نصّين. اللمس البطيء مش هيقطّع، لازم ضربة سريعة!</li>
+      <li>قطّع ٣ فواكه أو أكتر في ضربة واحدة وتاخد نقاط كومبو إضافية 🔥</li>
+      <li>اوعى القنبلة 💣 لو قطّعتها هتخسر قلب، ولو فاكهة وقعت من غير ما تقطّعها هتخسر قلب برضه. عندك ٣ قلوب بس!</li>
+      <li>كل ما الوقت يعدّي، الفواكه هتطلع أسرع وأكتر. وكل ٢٠٠ نقطة هيرجعلك قلب لو ناقصك واحد ❤️</li>
+      <li>الفواكه الصغيرة زي الكيوي أصعب في التصويب، بس نقاطها أعلى بكتير.</li>
+    </ul>
+    <div class="points" aria-label="نقاط كل فاكهة">
+      <div>🍉 بطيخ<span class="pts">٥ نقاط</span></div>
+      <div>🍊 برتقال<span class="pts">١٠ نقاط</span></div>
+      <div>🍎 تفاح<span class="pts">١٢ نقطة</span></div>
+      <div>🍌 موز<span class="pts">١٥ نقطة</span></div>
+      <div>🍍 أناناس<span class="pts">١٥ نقطة</span></div>
+      <div>🥝 كيوي<span class="pts">٢٠ نقطة</span></div>
+      <div>💣 قنبلة<span class="pts">−١ قلب!</span></div>
+    </div>
+  </section>
+
+  <footer>نصيحة الشيف 👨‍🍳: استنى الفواكه تتجمّع وهي طالعة واضرب ضربة واحدة طويلة عشان الكومبو يكبر!</footer>
+  <p class="sr-only" aria-live="polite" id="liveRegion"></p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- ثوابت وأنواع الفواكه (رسومات أصلية بالكانفس) ---------- */
+  var TYPES = {
+    watermelon: { name: "بطيخ",   r: 47, pts: 5,  weight: 18, skin: "#15803d", skinDark: "#14532d", flesh: "#fb7185", juice: "#f43f5e" },
+    orange:     { name: "برتقال", r: 33, pts: 10, weight: 22, skin: "#ea580c", skinDark: "#c2410c", flesh: "#fdba74", juice: "#fb923c" },
+    apple:      { name: "تفاح",   r: 31, pts: 12, weight: 20, skin: "#dc2626", skinDark: "#991b1b", flesh: "#fef3c7", juice: "#ef4444" },
+    banana:     { name: "موز",    r: 32, pts: 15, weight: 14, skin: "#eab308", skinDark: "#a16207", flesh: "#fef9c3", juice: "#fde047" },
+    pineapple:  { name: "أناناس", r: 37, pts: 15, weight: 14, skin: "#d97706", skinDark: "#92400e", flesh: "#fde68a", juice: "#facc15" },
+    kiwi:       { name: "كيوي",   r: 24, pts: 20, weight: 12, skin: "#92400e", skinDark: "#78350f", flesh: "#a3e635", juice: "#84cc16" }
+  };
+  var TYPE_KEYS = Object.keys(TYPES);
+  var TOTAL_WEIGHT = TYPE_KEYS.reduce(function (s, k) { return s + TYPES[k].weight; }, 0);
+  var MIN_SWIPE_SPEED = 0.28;      /* بكسل لكل مللي ثانية — اللمس البطيء ما يقطّعش */
+  var TRAIL_LIFE = 130;            /* مللي ثانية */
+  var BEST_KEY = "fruitSliceBestV1";
+  var MUTE_KEY = "fruitSliceMutedV1";
+  var reducedMotion = false;
+  try {
+    reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  } catch (e) { /* تجاهل */ }
+
+  /* ---------- عناصر الصفحة ---------- */
+  var stage = document.getElementById("stage");
+  var canvas = document.getElementById("game");
+  var ctx = canvas.getContext("2d");
+  var scoreVal = document.getElementById("scoreVal");
+  var bestVal = document.getElementById("bestVal");
+  var livesVal = document.getElementById("livesVal");
+  var heartsChip = document.getElementById("heartsChip");
+  var levelVal = document.getElementById("levelVal");
+  var pauseBtn = document.getElementById("pauseBtn");
+  var restartBtn = document.getElementById("restartBtn");
+  var muteBtn = document.getElementById("muteBtn");
+  var startOverlay = document.getElementById("startOverlay");
+  var pauseOverlay = document.getElementById("pauseOverlay");
+  var overOverlay = document.getElementById("overOverlay");
+  var liveRegion = document.getElementById("liveRegion");
+
+  /* ---------- حالة اللعبة ---------- */
+  var W = 600, H = 520;
+  var state = "ready"; /* ready | playing | paused | over */
+  var entities = [];   /* فواكه وقنابل طايرة */
+  var halves = [];     /* أنصاف الفواكه بعد التقطيع */
+  var particles = [];  /* عصير وشرارات */
+  var popups = [];     /* نصوص النقاط الطايرة */
+  var trail = [];      /* أثر النصل */
+  var score = 0, lives = 3, elapsed = 0;
+  var slicedCount = 0, missedCount = 0, bombsHit = 0, maxCombo = 0;
+  var spawnTimer = 0, lastBombAt = -10, nextHeartAt = 200;
+  var shake = 0, flash = 0;
+  var best = 0, beatBest = false;
+  try { best = parseInt(window.localStorage.getItem(BEST_KEY), 10) || 0; } catch (e) { best = 0; }
+
+  /* نقاط زخرفية ثابتة في الخلفية */
+  var deco = [];
+  (function () {
+    var seed = 1234567;
+    function rnd() { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
+    for (var i = 0; i < 42; i++) {
+      deco.push({ x: rnd(), y: rnd() * 0.85, r: 3 + rnd() * 16, a: 0.05 + rnd() * 0.13 });
+    }
+  })();
+
+  function rand(a, b) { return a + Math.random() * (b - a); }
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function difficulty() { return clamp(elapsed / 95, 0, 1); } /* 0 → 1 مع الوقت */
+  function gravity() { return 1750 * (H / 560); }
+  function sizeScale() { return clamp(Math.min(W, H) / 560, 0.72, 1.08); }
+
+  /* ---------- الصوت (WebAudio بس، من غير أي ملفات) ---------- */
+  var audioCtx = null, masterGain = null, muted = false, lastSliceSound = 0;
+  try { muted = window.localStorage.getItem(MUTE_KEY) === "1"; } catch (e) { muted = false; }
+
+  function ensureAudio() {
+    if (audioCtx) {
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return;
+    }
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      audioCtx = new AC();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.5;
+      masterGain.connect(audioCtx.destination);
+    } catch (e) { audioCtx = null; }
+  }
+  function tone(f0, f1, dur, type, vol, delay) {
+    if (!audioCtx || muted) return;
+    var t = audioCtx.currentTime + (delay || 0);
+    var osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+    osc.type = type || "sine";
+    osc.frequency.setValueAtTime(f0, t);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+    g.gain.setValueAtTime(vol || 0.3, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    osc.connect(g); g.connect(masterGain);
+    osc.start(t); osc.stop(t + dur + 0.02);
+  }
+  function noiseBurst(dur, f0, f1, vol, filterType, delay) {
+    if (!audioCtx || muted) return;
+    var t = audioCtx.currentTime + (delay || 0);
+    var len = Math.max(1, Math.floor(audioCtx.sampleRate * dur));
+    var buffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+    var data = buffer.getChannelData(0);
+    for (var i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    var src = audioCtx.createBufferSource(); src.buffer = buffer;
+    var filter = audioCtx.createBiquadFilter();
+    filter.type = filterType || "bandpass";
+    filter.Q.value = 1.1;
+    filter.frequency.setValueAtTime(f0, t);
+    filter.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
+    var g = audioCtx.createGain();
+    g.gain.setValueAtTime(vol || 0.3, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    src.connect(filter); filter.connect(g); g.connect(masterGain);
+    src.start(t);
+  }
+  var sfx = {
+    click: function () { tone(620, 440, 0.08, "triangle", 0.22); },
+    slice: function () {
+      var now = performance.now();
+      if (now - lastSliceSound < 45) return;
+      lastSliceSound = now;
+      noiseBurst(0.13, 2600, 700, 0.34, "bandpass");       /* صوت النصل */
+      noiseBurst(0.16, 900, 220, 0.26, "lowpass", 0.02);   /* طرطشة العصير */
+      tone(rand(520, 700), 240, 0.11, "sine", 0.14);
+    },
+    bomb: function () {
+      noiseBurst(0.65, 900, 55, 0.85, "lowpass");
+      tone(150, 32, 0.6, "sine", 0.7);
+      tone(90, 28, 0.7, "triangle", 0.5, 0.03);
+    },
+    miss: function () { tone(320, 130, 0.28, "square", 0.16); },
+    combo: function (n) {
+      var base = 523 + Math.min(n, 8) * 40;
+      tone(base, base, 0.12, "triangle", 0.28);
+      tone(base * 1.25, base * 1.25, 0.12, "triangle", 0.28, 0.09);
+      tone(base * 1.5, base * 1.5, 0.2, "triangle", 0.32, 0.18);
+    },
+    heart: function () { tone(784, 784, 0.12, "sine", 0.3); tone(1047, 1047, 0.22, "sine", 0.3, 0.11); },
+    over: function () {
+      tone(392, 392, 0.22, "triangle", 0.3);
+      tone(330, 330, 0.22, "triangle", 0.3, 0.2);
+      tone(262, 196, 0.45, "triangle", 0.34, 0.4);
+    }
+  };
+  function updateMuteBtn() {
+    muteBtn.textContent = muted ? "🔇 الصوت مكتوم" : "🔊 الصوت شغّال";
+    muteBtn.setAttribute("aria-pressed", muted ? "true" : "false");
+  }
+
+  /* ---------- واجهة ---------- */
+  function updateHud() {
+    scoreVal.textContent = score;
+    bestVal.textContent = Math.max(best, score);
+    var hearts = "";
+    for (var i = 0; i < 3; i++) hearts += i < lives ? "❤️" : "🖤";
+    livesVal.textContent = hearts;
+    levelVal.textContent = 1 + Math.floor(elapsed / 20);
+  }
+  function announce(msg) { liveRegion.textContent = msg; }
+
+  /* ---------- توليد الفواكه والقنابل ---------- */
+  function pickType() {
+    var roll = Math.random() * TOTAL_WEIGHT;
+    for (var i = 0; i < TYPE_KEYS.length; i++) {
+      roll -= TYPES[TYPE_KEYS[i]].weight;
+      if (roll <= 0) return TYPE_KEYS[i];
+    }
+    return "orange";
+  }
+  function launch(kind, x) {
+    var diff = difficulty();
+    var g = gravity();
+    var apex = H * rand(0.66, 0.92); /* ارتفاع القمة عن القاع */
+    var vy = -Math.sqrt(2 * g * apex) * (1 + diff * 0.06);
+    var vx = (W / 2 - x) * rand(0.12, 0.4) + rand(-55, 55);
+    var scale = sizeScale();
+    if (kind === "bomb") {
+      entities.push({
+        kind: "bomb", type: null, x: x, y: H + 46, vx: vx, vy: vy,
+        r: 30 * scale, rot: rand(0, Math.PI * 2), vr: rand(-1.6, 1.6), sparkT: 0
+      });
+    } else {
+      var t = TYPES[kind];
+      entities.push({
+        kind: "fruit", type: kind, x: x, y: H + t.r * scale + 12, vx: vx, vy: vy,
+        r: t.r * scale * rand(0.92, 1.08), rot: rand(0, Math.PI * 2),
+        vr: rand(-2.4, 2.4)
+      });
+    }
+  }
+  function spawnWave() {
+    var diff = difficulty();
+    var count = 1;
+    if (Math.random() < 0.3 + diff * 0.38) count++;
+    if (Math.random() < diff * 0.3) count++;
+    if (Math.random() < diff * diff * 0.22) count++;
+    count = Math.min(count, 4);
+    var bombChance = elapsed < 6 ? 0 : 0.12 + diff * 0.07;
+    var bombPlaced = false;
+    var usedX = [];
+    for (var i = 0; i < count; i++) {
+      var x = rand(W * 0.12, W * 0.88);
+      for (var tries = 0; tries < 6; tries++) {
+        var ok = true;
+        for (var j = 0; j < usedX.length; j++) {
+          if (Math.abs(usedX[j] - x) < W * 0.16) { ok = false; break; }
+        }
+        if (ok) break;
+        x = rand(W * 0.12, W * 0.88);
+      }
+      usedX.push(x);
+      var makeBomb = !bombPlaced && elapsed - lastBombAt > 3.2 &&
+                     Math.random() < bombChance;
+      if (makeBomb) {
+        bombPlaced = true;
+        lastBombAt = elapsed;
+        launch("bomb", x);
+      } else {
+        launch(pickType(), x);
+      }
+    }
+  }
+
+  /* ---------- مؤثرات ---------- */
+  function juiceSplash(x, y, color, n, power) {
+    if (reducedMotion) n = Math.ceil(n / 3);
+    for (var i = 0; i < n; i++) {
+      var a = Math.random() * Math.PI * 2;
+      var sp = rand(40, power || 330);
+      particles.push({
+        x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 70,
+        r: rand(2, 6.5), color: color, life: 1, decay: rand(1.1, 2.1), grav: 0.85
+      });
+    }
+  }
+  function explosion(x, y) {
+    var colors = ["#f97316", "#facc15", "#ef4444", "#78716c", "#292524"];
+    var n = reducedMotion ? 26 : 74;
+    for (var i = 0; i < n; i++) {
+      var a = Math.random() * Math.PI * 2;
+      var sp = rand(60, 560);
+      particles.push({
+        x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 130,
+        r: rand(2.5, 8), color: colors[i % colors.length],
+        life: 1, decay: rand(0.8, 1.7), grav: 0.7
+      });
+    }
+  }
+  function addPopup(x, y, text, color, size) {
+    popups.push({
+      x: clamp(x, 44, W - 44), y: y, text: text,
+      color: color || "#ffffff", size: size || 24, life: 1
+    });
+  }
+
+  /* ---------- منطق اللعب ---------- */
+  function addScore(points, x, y, label) {
+    score += points;
+    if (label) addPopup(x, y, label, "#fef08a", 25);
+    if (score >= nextHeartAt) {
+      nextHeartAt += 200;
+      if (lives < 3 && state === "playing") {
+        lives++;
+        addPopup(W / 2, H * 0.32, "❤️ قلب رجعلك!", "#fda4af", 30);
+        sfx.heart();
+      }
+    }
+    if (score > best) beatBest = true;
+    updateHud();
+  }
+  function loseLife(reason, x, y) {
+    if (state !== "playing") return;
+    lives = Math.max(0, lives - 1);
+    updateHud();
+    heartsChip.classList.remove("hurt");
+    void heartsChip.offsetWidth; /* إعادة تشغيل الأنيميشن */
+    heartsChip.classList.add("hurt");
+    if (reason === "bomb") {
+      flash = 0.75;
+      shake = reducedMotion ? 4 : 17;
+      addPopup(x, y - 44, "💥 قنبلة! −١ قلب", "#fecaca", 28);
+    } else {
+      addPopup(x, H - 58, "✖ فاتتك! −١ قلب", "#fecaca", 24);
+    }
+    if (lives <= 0) gameOver();
+  }
+  function sliceFruit(e, cutAngle) {
+    var t = TYPES[e.type];
+    slicedCount++;
+    strokeCount++;
+    if (strokeCount > maxCombo) maxCombo = strokeCount;
+    lastSliceX = e.x; lastSliceY = e.y;
+    var nx = Math.cos(cutAngle + Math.PI / 2), ny = Math.sin(cutAngle + Math.PI / 2);
+    for (var s = -1; s <= 1; s += 2) {
+      halves.push({
+        type: e.type, r: e.r, side: s,
+        x: e.x + nx * s * 7, y: e.y + ny * s * 7,
+        vx: e.vx * 0.55 + nx * s * rand(90, 170),
+        vy: e.vy * 0.45 + ny * s * rand(70, 140) - 40,
+        rot: cutAngle, vr: rand(-5, 5) + s * 2.2, alpha: 1
+      });
+    }
+    juiceSplash(e.x, e.y, t.juice, 26, 360);
+    juiceSplash(e.x, e.y, t.flesh, 10, 240);
+    addScore(t.pts, e.x, e.y - e.r - 6, "+" + t.pts);
+    sfx.slice();
+  }
+  function hitBomb(e) {
+    bombsHit++;
+    explosion(e.x, e.y);
+    sfx.bomb();
+    loseLife("bomb", e.x, e.y);
+  }
+
+  /* الكومبو: بيتحسب على ضربة واحدة، وبيتصرف لما الضربة تخلص
+     أو لما الإيد تقف أكتر من لحظة */
+  var strokeCount = 0, lastSliceX = 0, lastSliceY = 0;
+  function finalizeCombo() {
+    if (strokeCount >= 3 && state === "playing") {
+      var bonus = (strokeCount - 2) * 6 + strokeCount * 2;
+      addPopup(lastSliceX, lastSliceY - 64,
+        "🔥 كومبو ×" + strokeCount + "  +" + bonus, "#fde68a", 34);
+      sfx.combo(strokeCount);
+      addScore(bonus, lastSliceX, lastSliceY, null);
+    }
+    strokeCount = 0;
+  }
+
+  function startGame() {
+    ensureAudio();
+    entities = []; halves = []; particles = []; popups = []; trail = [];
+    score = 0; lives = 3; elapsed = 0;
+    slicedCount = 0; missedCount = 0; bombsHit = 0; maxCombo = 0;
+    spawnTimer = 0.35; lastBombAt = -10; nextHeartAt = 200;
+    shake = 0; flash = 0; strokeCount = 0; beatBest = false;
+    state = "playing";
+    startOverlay.hidden = true;
+    pauseOverlay.hidden = true;
+    overOverlay.hidden = true;
+    pauseBtn.disabled = false;
+    pauseBtn.textContent = "⏸️ إيقاف مؤقت";
+    updateHud();
+    announce("بدأت اللعبة! قطّع الفواكه واوعى القنابل.");
+  }
+  function pauseGame() {
+    if (state !== "playing") return;
+    state = "paused";
+    finalizeComboSilent();
+    pauseOverlay.hidden = false;
+    pauseBtn.textContent = "▶️ كمّل";
+    announce("اللعبة واقفة مؤقتًا.");
+  }
+  function finalizeComboSilent() { strokeCount = 0; }
+  function resumeGame() {
+    if (state !== "paused") return;
+    ensureAudio();
+    state = "playing";
+    pauseOverlay.hidden = true;
+    pauseBtn.textContent = "⏸️ إيقاف مؤقت";
+    announce("كمّلنا لعب!");
+  }
+  function gameOver() {
+    state = "over";
+    strokeCount = 0;
+    pauseBtn.disabled = true;
+    if (score > best) {
+      best = score;
+      try { window.localStorage.setItem(BEST_KEY, String(best)); } catch (e) { /* تجاهل */ }
+    }
+    updateHud();
+    sfx.over();
+    var total = slicedCount + missedCount;
+    var accuracy = total > 0 ? Math.round((slicedCount / total) * 100) : 0;
+    document.getElementById("finalScore").textContent = score;
+    document.getElementById("finalBest").textContent = best;
+    document.getElementById("finalSliced").textContent = slicedCount;
+    document.getElementById("finalCombo").textContent = maxCombo > 0 ? "×" + maxCombo : "—";
+    document.getElementById("finalAccuracy").textContent = accuracy + "%";
+    document.getElementById("finalTime").textContent = Math.round(elapsed) + "ث";
+    document.getElementById("newBestBadge").hidden = !beatBest;
+    announce("خلصت اللعبة. نقاطك " + score + ".");
+    window.setTimeout(function () {
+      if (state === "over") overOverlay.hidden = false;
+    }, reducedMotion ? 150 : 750);
+  }
+
+  /* ---------- التحديث ---------- */
+  function update(dt) {
+    if (state === "playing") {
+      elapsed += dt;
+      spawnTimer -= dt;
+      if (spawnTimer <= 0) {
+        spawnWave();
+        var base = 1.18 - difficulty() * 0.56; /* من ١.١٨ ل ٠.٦٢ ثانية */
+        spawnTimer = base * rand(0.82, 1.18);
+      }
+      /* لو الإيد وقفت وهي لسه ضاغطة، الكومبو بيتصرف وتبدأ ضربة جديدة */
+      if (activePointer !== null && strokeCount > 0 &&
+          performance.now() - lastMoveAt > 420) {
+        finalizeCombo();
+      }
+      if (Math.floor(elapsed) !== Math.floor(elapsed - dt)) updateHud();
+    }
+
+    var g = gravity();
+    var i, e;
+    if (state === "playing" || state === "over") {
+      for (i = entities.length - 1; i >= 0; i--) {
+        e = entities[i];
+        e.vy += g * dt;
+        e.x += e.vx * dt;
+        e.y += e.vy * dt;
+        e.rot += e.vr * dt;
+        if (e.x < e.r * 0.5) { e.x = e.r * 0.5; e.vx = Math.abs(e.vx) * 0.7; }
+        if (e.x > W - e.r * 0.5) { e.x = W - e.r * 0.5; e.vx = -Math.abs(e.vx) * 0.7; }
+        if (e.kind === "bomb") {
+          e.sparkT -= dt;
+          if (e.sparkT <= 0) {
+            e.sparkT = 0.05;
+            var fx = e.x + Math.cos(e.rot) * 0 - Math.sin(e.rot) * (-e.r - 16);
+            var fy = e.y - Math.cos(e.rot) * (e.r + 16);
+            particles.push({
+              x: fx, y: fy, vx: rand(-70, 70), vy: rand(-90, 10),
+              r: rand(1.4, 3), color: Math.random() < 0.5 ? "#facc15" : "#fb923c",
+              life: 1, decay: rand(2.4, 4), grav: 0.25
+            });
+          }
+        }
+        if (e.y - e.r > H + 14 && e.vy > 0) {
+          entities.splice(i, 1);
+          if (state === "playing" && e.kind === "fruit") {
+            missedCount++;
+            juiceSplash(clamp(e.x, 20, W - 20), H - 26, "#fca5a5", 8, 150);
+            sfx.miss();
+            loseLife("miss", clamp(e.x, 70, W - 70), H);
+          }
+        }
+      }
+    }
+
+    for (i = halves.length - 1; i >= 0; i--) {
+      var h = halves[i];
+      h.vy += g * dt;
+      h.x += h.vx * dt;
+      h.y += h.vy * dt;
+      h.rot += h.vr * dt;
+      if (h.y - h.r > H + 30) halves.splice(i, 1);
+    }
+    for (i = particles.length - 1; i >= 0; i--) {
+      var p = particles[i];
+      p.vy += g * p.grav * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.life -= p.decay * dt;
+      if (p.life <= 0 || p.y > H + 20) particles.splice(i, 1);
+    }
+    for (i = popups.length - 1; i >= 0; i--) {
+      var pop = popups[i];
+      pop.y -= 56 * dt;
+      pop.life -= dt * 0.85;
+      if (pop.life <= 0) popups.splice(i, 1);
+    }
+    var now = performance.now();
+    while (trail.length && now - trail[0].t > TRAIL_LIFE) trail.shift();
+    shake = Math.max(0, shake - dt * 42);
+    flash = Math.max(0, flash - dt * 2.4);
+  }
+
+  /* ---------- رسم الفواكه (كلها مرسومة بالكود) ---------- */
+  function circle(x, y, r, fill) {
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = fill; ctx.fill();
+  }
+  function leaf(x, y, len, angle, color) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(len * 0.55, -len * 0.42, len, 0);
+    ctx.quadraticCurveTo(len * 0.55, len * 0.34, 0, 0);
+    ctx.fillStyle = color; ctx.fill();
+    ctx.restore();
+  }
+  function highlight(r) {
+    ctx.beginPath();
+    ctx.ellipse(-r * 0.36, -r * 0.42, r * 0.3, r * 0.17, -0.6, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(255,255,255,.42)"; ctx.fill();
+  }
+
+  function drawWatermelon(r) {
+    circle(0, 0, r, "#22c55e");
+    ctx.save();
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.clip();
+    ctx.fillStyle = "#14532d";
+    for (var i = -2; i <= 2; i++) {
+      ctx.beginPath();
+      ctx.ellipse(i * r * 0.42, 0, r * 0.15, r * 1.02, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+    ctx.beginPath(); ctx.arc(0, 0, r - 1, 0, Math.PI * 2);
+    ctx.strokeStyle = "#166534"; ctx.lineWidth = 3; ctx.stroke();
+    highlight(r);
+  }
+  function drawOrange(r) {
+    var grad = ctx.createRadialGradient(-r * 0.35, -r * 0.4, r * 0.2, 0, 0, r * 1.15);
+    grad.addColorStop(0, "#fdba74"); grad.addColorStop(0.55, "#fb923c"); grad.addColorStop(1, "#ea580c");
+    circle(0, 0, r, grad);
+    ctx.fillStyle = "rgba(194,65,12,.5)";
+    var dots = [[-0.4, 0.15], [0.25, 0.45], [0.5, -0.2], [-0.15, -0.5], [0.05, 0.05], [-0.6, -0.3], [0.62, 0.3]];
+    for (var i = 0; i < dots.length; i++) circle(dots[i][0] * r, dots[i][1] * r, r * 0.055, "rgba(194,65,12,.55)");
+    ctx.strokeStyle = "#92400e"; ctx.lineWidth = r * 0.09; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(0, -r * 0.92); ctx.quadraticCurveTo(r * 0.08, -r * 1.12, r * 0.2, -r * 1.18); ctx.stroke();
+    leaf(r * 0.1, -r * 1.02, r * 0.72, -0.35, "#16a34a");
+    highlight(r);
+  }
+  function drawApple(r) {
+    var grad = ctx.createRadialGradient(-r * 0.35, -r * 0.4, r * 0.2, 0, 0, r * 1.2);
+    grad.addColorStop(0, "#fca5a5"); grad.addColorStop(0.5, "#ef4444"); grad.addColorStop(1, "#b91c1c");
+    ctx.beginPath();
+    ctx.moveTo(0, -r * 0.78);
+    ctx.bezierCurveTo(-r * 0.55, -r * 1.12, -r * 1.08, -r * 0.55, -r * 1.02, r * 0.1);
+    ctx.bezierCurveTo(-r * 0.96, r * 0.78, -r * 0.45, r * 1.05, 0, r * 0.92);
+    ctx.bezierCurveTo(r * 0.45, r * 1.05, r * 0.96, r * 0.78, r * 1.02, r * 0.1);
+    ctx.bezierCurveTo(r * 1.08, -r * 0.55, r * 0.55, -r * 1.12, 0, -r * 0.78);
+    ctx.fillStyle = grad; ctx.fill();
+    ctx.strokeStyle = "#7f1d1d"; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.strokeStyle = "#78350f"; ctx.lineWidth = r * 0.1; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(0, -r * 0.8); ctx.quadraticCurveTo(r * 0.05, -r * 1.08, r * 0.22, -r * 1.2); ctx.stroke();
+    leaf(r * 0.16, -r * 1.05, r * 0.78, -0.3, "#22c55e");
+    highlight(r);
+  }
+  function drawBanana(r) {
+    var grad = ctx.createLinearGradient(-r, -r, r, r);
+    grad.addColorStop(0, "#fde047"); grad.addColorStop(0.6, "#facc15"); grad.addColorStop(1, "#eab308");
+    ctx.beginPath();
+    ctx.moveTo(-r * 1.05, -r * 0.62);
+    ctx.quadraticCurveTo(-r * 0.15, r * 1.18, r * 1.08, -r * 0.78);
+    ctx.quadraticCurveTo(r * 1.16, -r * 0.98, r * 0.94, -r * 0.92);
+    ctx.quadraticCurveTo(r * 0.05, r * 0.32, -r * 0.8, -r * 0.86);
+    ctx.quadraticCurveTo(-r * 1.02, -r * 0.92, -r * 1.05, -r * 0.62);
+    ctx.closePath();
+    ctx.fillStyle = grad; ctx.fill();
+    ctx.strokeStyle = "#a16207"; ctx.lineWidth = 3; ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.88, -r * 0.6);
+    ctx.quadraticCurveTo(-r * 0.05, r * 0.72, r * 0.92, -r * 0.72);
+    ctx.strokeStyle = "rgba(161,98,7,.55)"; ctx.lineWidth = r * 0.07; ctx.stroke();
+    circle(-r * 0.92, -r * 0.78, r * 0.13, "#854d0e");
+    circle(r * 1.02, -r * 0.86, r * 0.11, "#854d0e");
+  }
+  function drawPineapple(r) {
+    /* التاج الأخضر */
+    var angles = [-0.85, -0.45, -0.12, 0.25, 0.62];
+    for (var i = 0; i < angles.length; i++) {
+      leaf(0, -r * 0.88, r * 0.85, angles[i] - Math.PI / 2 + 0.5,
+           i % 2 ? "#16a34a" : "#15803d");
+    }
+    var grad = ctx.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.2, 0, 0, r * 1.25);
+    grad.addColorStop(0, "#fde68a"); grad.addColorStop(0.6, "#f59e0b"); grad.addColorStop(1, "#b45309");
+    ctx.beginPath();
+    ctx.ellipse(0, r * 0.08, r * 0.8, r * 0.98, 0, 0, Math.PI * 2);
+    ctx.fillStyle = grad; ctx.fill();
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(0, r * 0.08, r * 0.8, r * 0.98, 0, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.strokeStyle = "rgba(146,64,14,.6)"; ctx.lineWidth = 2.4;
+    var k;
+    for (k = -4; k <= 4; k++) {
+      ctx.beginPath(); ctx.moveTo(k * r * 0.34 - r, -r); ctx.lineTo(k * r * 0.34 + r, r * 1.2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(k * r * 0.34 + r, -r); ctx.lineTo(k * r * 0.34 - r, r * 1.2); ctx.stroke();
+    }
+    ctx.restore();
+    ctx.beginPath();
+    ctx.ellipse(0, r * 0.08, r * 0.8, r * 0.98, 0, 0, Math.PI * 2);
+    ctx.strokeStyle = "#92400e"; ctx.lineWidth = 3; ctx.stroke();
+    highlight(r * 0.9);
+  }
+  function drawKiwi(r) {
+    ctx.beginPath();
+    ctx.ellipse(0, 0, r * 1.08, r * 0.92, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "#92400e"; ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(0, 0, r * 0.94, r * 0.79, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "#84cc16"; ctx.fill();
+    ctx.strokeStyle = "rgba(101,163,13,.8)"; ctx.lineWidth = 2;
+    for (var i = 0; i < 12; i++) {
+      var a = (i / 12) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * r * 0.3, Math.sin(a) * r * 0.25);
+      ctx.lineTo(Math.cos(a) * r * 0.88, Math.sin(a) * r * 0.74);
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.ellipse(0, 0, r * 0.34, r * 0.28, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "#ecfccb"; ctx.fill();
+    ctx.fillStyle = "#1c1917";
+    for (var j = 0; j < 16; j++) {
+      var b = (j / 16) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.ellipse(Math.cos(b) * r * 0.55, Math.sin(b) * r * 0.46,
+                  r * 0.055, r * 0.09, b, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  function drawBomb(r, timeMs) {
+    /* الفتيل */
+    ctx.strokeStyle = "#d6a35c"; ctx.lineWidth = r * 0.11; ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(0, -r * 0.95);
+    ctx.quadraticCurveTo(r * 0.15, -r * 1.45, r * 0.52, -r * 1.55);
+    ctx.stroke();
+    /* الشرارة */
+    var flick = 0.75 + Math.sin(timeMs / 40) * 0.25 + Math.random() * 0.2;
+    ctx.save();
+    ctx.translate(r * 0.55, -r * 1.58);
+    ctx.fillStyle = "#facc15";
+    ctx.beginPath();
+    for (var i = 0; i < 8; i++) {
+      var a = (i / 8) * Math.PI * 2;
+      var rr = (i % 2 ? r * 0.14 : r * 0.34) * flick;
+      var px = Math.cos(a) * rr, py = Math.sin(a) * rr;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath(); ctx.fill();
+    circle(0, 0, r * 0.12 * flick, "#fff7ed");
+    ctx.restore();
+    /* الغطا */
+    ctx.fillStyle = "#57534e";
+    ctx.fillRect(-r * 0.34, -r * 1.08, r * 0.68, r * 0.34);
+    ctx.fillStyle = "#78716c";
+    ctx.fillRect(-r * 0.34, -r * 1.08, r * 0.68, r * 0.1);
+    /* الجسم */
+    var grad = ctx.createRadialGradient(-r * 0.38, -r * 0.42, r * 0.15, 0, 0, r * 1.2);
+    grad.addColorStop(0, "#78716c"); grad.addColorStop(0.45, "#292524"); grad.addColorStop(1, "#0c0a09");
+    circle(0, 0, r, grad);
+    ctx.beginPath(); ctx.arc(0, 0, r - 1, 0, Math.PI * 2);
+    ctx.strokeStyle = "#000000"; ctx.lineWidth = 2.5; ctx.stroke();
+    /* علامة تحذير */
+    circle(0, r * 0.08, r * 0.42, "#dc2626");
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "900 " + Math.round(r * 0.62) + "px system-ui, 'Segoe UI', Tahoma, sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("!", 0, r * 0.1);
+    highlight(r);
+  }
+  function drawWhole(e, timeMs) {
+    ctx.save();
+    ctx.translate(e.x, e.y);
+    ctx.rotate(e.rot);
+    if (e.kind === "bomb") drawBomb(e.r, timeMs);
+    else if (e.type === "watermelon") drawWatermelon(e.r);
+    else if (e.type === "orange") drawOrange(e.r);
+    else if (e.type === "apple") drawApple(e.r);
+    else if (e.type === "banana") drawBanana(e.r);
+    else if (e.type === "pineapple") drawPineapple(e.r);
+    else if (e.type === "kiwi") drawKiwi(e.r);
+    ctx.restore();
+  }
+  function drawHalf(h) {
+    var t = TYPES[h.type];
+    ctx.save();
+    ctx.translate(h.x, h.y);
+    ctx.rotate(h.rot);
+    var start = h.side > 0 ? -Math.PI / 2 : Math.PI / 2;
+    var end = h.side > 0 ? Math.PI / 2 : Math.PI * 1.5;
+    /* القشرة */
+    ctx.beginPath();
+    ctx.arc(0, 0, h.r, start, end);
+    ctx.closePath();
+    ctx.fillStyle = t.skin; ctx.fill();
+    ctx.strokeStyle = t.skinDark; ctx.lineWidth = 3; ctx.stroke();
+    /* اللب من جوه */
+    ctx.beginPath();
+    ctx.arc(0, 0, h.r * 0.8, start, end);
+    ctx.closePath();
+    ctx.fillStyle = t.flesh; ctx.fill();
+    /* تفاصيل اللب */
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(0, 0, h.r * 0.8, start, end);
+    ctx.closePath(); ctx.clip();
+    var i, a, d;
+    if (h.type === "watermelon" || h.type === "apple") {
+      ctx.fillStyle = h.type === "watermelon" ? "#1f2937" : "#78350f";
+      for (i = 0; i < 7; i++) {
+        a = start + (i + 0.5) / 7 * Math.PI;
+        d = h.r * (0.34 + (i % 3) * 0.17);
+        ctx.beginPath();
+        ctx.ellipse(Math.cos(a) * d, Math.sin(a) * d, h.r * 0.05, h.r * 0.085, a, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (h.type === "orange") {
+      ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 3;
+      for (i = 0; i <= 4; i++) {
+        a = start + (i / 4) * Math.PI;
+        ctx.beginPath(); ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(a) * h.r * 0.8, Math.sin(a) * h.r * 0.8);
+        ctx.stroke();
+      }
+      circle(0, 0, h.r * 0.12, "#fff7ed");
+    } else if (h.type === "kiwi") {
+      ctx.fillStyle = "#ecfccb";
+      ctx.beginPath(); ctx.arc(0, 0, h.r * 0.3, start, end); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#1c1917";
+      for (i = 0; i < 9; i++) {
+        a = start + (i + 0.5) / 9 * Math.PI;
+        ctx.beginPath();
+        ctx.ellipse(Math.cos(a) * h.r * 0.52, Math.sin(a) * h.r * 0.52,
+                    h.r * 0.045, h.r * 0.08, a, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (h.type === "pineapple") {
+      ctx.strokeStyle = "rgba(217,119,6,.55)"; ctx.lineWidth = 2.2;
+      for (i = -3; i <= 3; i++) {
+        ctx.beginPath();
+        ctx.moveTo(i * h.r * 0.3 - h.r, -h.r);
+        ctx.lineTo(i * h.r * 0.3 + h.r, h.r);
+        ctx.stroke();
+      }
+    } else if (h.type === "banana") {
+      ctx.strokeStyle = "rgba(202,138,4,.6)"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, 0, h.r * 0.55, start, end); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, h.r * 0.32, start, end); ctx.stroke();
+    }
+    ctx.restore();
+    /* خط القطع */
+    ctx.beginPath();
+    ctx.moveTo(0, -h.r * 0.8); ctx.lineTo(0, h.r * 0.8);
+    ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.lineWidth = 3; ctx.stroke();
+    ctx.restore();
+  }
+
+  /* ---------- رسم المشهد ---------- */
+  function drawBackground() {
+    var grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, "#38bdf8");
+    grad.addColorStop(0.45, "#7dd3fc");
+    grad.addColorStop(0.78, "#bae6fd");
+    grad.addColorStop(1, "#fef3c7");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+    /* شمس */
+    var sun = ctx.createRadialGradient(W * 0.86, H * 0.13, 6, W * 0.86, H * 0.13, 90);
+    sun.addColorStop(0, "rgba(254,240,138,.95)");
+    sun.addColorStop(0.35, "rgba(253,224,71,.55)");
+    sun.addColorStop(1, "rgba(253,224,71,0)");
+    ctx.fillStyle = sun;
+    ctx.fillRect(W * 0.86 - 95, H * 0.13 - 95, 190, 190);
+    circle(W * 0.86, H * 0.13, 30, "#fde047");
+    /* فقاعات ضوئية */
+    for (var i = 0; i < deco.length; i++) {
+      var d = deco[i];
+      ctx.beginPath();
+      ctx.arc(d.x * W, d.y * H, d.r, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255,255,255," + d.a + ")";
+      ctx.fill();
+    }
+    /* تلال بعيدة */
+    ctx.fillStyle = "rgba(74,222,128,.4)";
+    ctx.beginPath();
+    ctx.ellipse(W * 0.12, H + 30, W * 0.55, H * 0.2, 0, Math.PI, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "rgba(34,197,94,.38)";
+    ctx.beginPath();
+    ctx.ellipse(W * 0.92, H + 40, W * 0.5, H * 0.17, 0, Math.PI, Math.PI * 2);
+    ctx.fill();
+  }
+  function drawCounter() {
+    var ch = 38;
+    var grad = ctx.createLinearGradient(0, H - ch, 0, H);
+    grad.addColorStop(0, "#b45309");
+    grad.addColorStop(0.18, "#92400e");
+    grad.addColorStop(1, "#78350f");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, H - ch, W, ch);
+    ctx.fillStyle = "rgba(254,243,199,.85)";
+    ctx.fillRect(0, H - ch, W, 4);
+    ctx.strokeStyle = "rgba(69,26,3,.55)";
+    ctx.lineWidth = 2;
+    var plank = Math.max(64, W / 7);
+    for (var x = plank; x < W; x += plank) {
+      ctx.beginPath(); ctx.moveTo(x, H - ch + 5); ctx.lineTo(x, H); ctx.stroke();
+    }
+  }
+  function drawTrail(now) {
+    if (trail.length < 2) return;
+    ctx.save();
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    for (var pass = 0; pass < 2; pass++) {
+      for (var i = 1; i < trail.length; i++) {
+        var p0 = trail[i - 1], p1 = trail[i];
+        var age = (now - p1.t) / TRAIL_LIFE;
+        if (age >= 1) continue;
+        var w = (1 - age) * (pass === 0 ? 15 : 6);
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y);
+        ctx.strokeStyle = pass === 0
+          ? "rgba(56,189,248," + (0.34 * (1 - age)) + ")"
+          : "rgba(255,255,255," + (0.95 * (1 - age)) + ")";
+        ctx.lineWidth = Math.max(0.6, w);
+        ctx.stroke();
+      }
+    }
+    var head = trail[trail.length - 1];
+    if (now - head.t < 60) circle(head.x, head.y, 5, "rgba(255,255,255,.9)");
+    ctx.restore();
+  }
+  function render(now) {
+    ctx.save();
+    if (shake > 0.2) {
+      ctx.translate(rand(-shake, shake), rand(-shake, shake));
+    }
+    drawBackground();
+    var i;
+    for (i = 0; i < halves.length; i++) drawHalf(halves[i]);
+    for (i = 0; i < entities.length; i++) drawWhole(entities[i], now);
+    drawCounter();
+    for (i = 0; i < particles.length; i++) {
+      var p = particles[i];
+      ctx.globalAlpha = clamp(p.life, 0, 1);
+      circle(p.x, p.y, p.r * clamp(p.life + 0.25, 0.3, 1), p.color);
+    }
+    ctx.globalAlpha = 1;
+    drawTrail(now);
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    for (i = 0; i < popups.length; i++) {
+      var pop = popups[i];
+      ctx.globalAlpha = clamp(pop.life, 0, 1);
+      ctx.font = "900 " + pop.size + "px system-ui, 'Segoe UI', Tahoma, sans-serif";
+      ctx.lineWidth = 5; ctx.strokeStyle = "rgba(8,47,73,.75)";
+      ctx.strokeText(pop.text, pop.x, pop.y);
+      ctx.fillStyle = pop.color;
+      ctx.fillText(pop.text, pop.x, pop.y);
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+    if (flash > 0) {
+      ctx.fillStyle = "rgba(239,68,68," + (flash * 0.5) + ")";
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "rgba(255,255,255," + (flash * 0.35) + ")";
+      ctx.fillRect(0, 0, W, H);
+    }
+  }
+
+  /* ---------- الحلقة الرئيسية ---------- */
+  var lastTime = performance.now();
+  function frame(now) {
+    var dt = Math.min((now - lastTime) / 1000, 0.033);
+    lastTime = now;
+    if (state !== "paused") update(dt);
+    render(now);
+    window.requestAnimationFrame(frame);
+  }
+
+  /* ---------- الإدخال: سحب بالماوس أو اللمس ---------- */
+  var activePointer = null, lastPos = null, lastMoveAt = 0;
+
+  function pointerPos(ev) {
+    var rect = canvas.getBoundingClientRect();
+    return {
+      x: (ev.clientX - rect.left) * (W / rect.width),
+      y: (ev.clientY - rect.top) * (H / rect.height)
+    };
+  }
+  /* تقاطع قطعة مستقيمة مع دايرة الفاكهة */
+  function segmentHitsCircle(x1, y1, x2, y2, cx, cy, r) {
+    var dx = x2 - x1, dy = y2 - y1;
+    var lenSq = dx * dx + dy * dy;
+    var t = lenSq === 0 ? 0 : ((cx - x1) * dx + (cy - y1) * dy) / lenSq;
+    t = clamp(t, 0, 1);
+    var px = x1 + t * dx - cx, py = y1 + t * dy - cy;
+    return px * px + py * py <= r * r;
+  }
+  function swipeSegment(from, to, dtMs) {
+    var dx = to.x - from.x, dy = to.y - from.y;
+    var dist = Math.sqrt(dx * dx + dy * dy);
+    if (dist < 2) return;
+    var speed = dist / Math.max(1, dtMs);
+    if (speed < MIN_SWIPE_SPEED) return; /* لازم ضربة سريعة */
+    var cutAngle = Math.atan2(dy, dx);
+    for (var i = entities.length - 1; i >= 0; i--) {
+      var e = entities[i];
+      if (segmentHitsCircle(from.x, from.y, to.x, to.y, e.x, e.y, e.r * 0.98)) {
+        entities.splice(i, 1);
+        if (e.kind === "bomb") hitBomb(e);
+        else sliceFruit(e, cutAngle);
+        if (state !== "playing") return;
+      }
+    }
+  }
+  canvas.addEventListener("pointerdown", function (ev) {
+    ensureAudio();
+    if (state !== "playing" || activePointer !== null) return;
+    ev.preventDefault();
+    activePointer = ev.pointerId;
+    try { canvas.setPointerCapture(ev.pointerId); } catch (e) { /* تجاهل */ }
+    var pos = pointerPos(ev);
+    lastPos = pos;
+    lastMoveAt = ev.timeStamp || performance.now();
+    strokeCount = 0;
+    trail.push({ x: pos.x, y: pos.y, t: lastMoveAt });
+  });
+  canvas.addEventListener("pointermove", function (ev) {
+    if (activePointer === null || ev.pointerId !== activePointer) return;
+    ev.preventDefault();
+    var events = (typeof ev.getCoalescedEvents === "function")
+      ? ev.getCoalescedEvents() : null;
+    if (!events || !events.length) events = [ev];
+    for (var i = 0; i < events.length; i++) {
+      var pos = pointerPos(events[i]);
+      var now = events[i].timeStamp || performance.now();
+      var dtMs = Math.max(1, now - lastMoveAt);
+      if (state === "playing" && lastPos) swipeSegment(lastPos, pos, dtMs);
+      trail.push({ x: pos.x, y: pos.y, t: now });
+      if (trail.length > 60) trail.shift();
+      lastPos = pos;
+      lastMoveAt = now;
+    }
+  });
+  function endPointer(ev) {
+    if (activePointer === null || ev.pointerId !== activePointer) return;
+    activePointer = null;
+    lastPos = null;
+    finalizeCombo();
+  }
+  canvas.addEventListener("pointerup", endPointer);
+  canvas.addEventListener("pointercancel", endPointer);
+  canvas.addEventListener("contextmenu", function (ev) { ev.preventDefault(); });
+
+  /* ---------- أزرار وتحكم ---------- */
+  document.getElementById("startBtn").addEventListener("click", function () {
+    sfx.click(); startGame();
+  });
+  document.getElementById("againBtn").addEventListener("click", function () {
+    sfx.click(); startGame();
+  });
+  document.getElementById("resumeBtn").addEventListener("click", function () {
+    sfx.click(); resumeGame();
+  });
+  pauseBtn.addEventListener("click", function () {
+    ensureAudio(); sfx.click();
+    if (state === "playing") pauseGame();
+    else if (state === "paused") resumeGame();
+  });
+  restartBtn.addEventListener("click", function () {
+    ensureAudio(); sfx.click(); startGame();
+  });
+  muteBtn.addEventListener("click", function () {
+    ensureAudio();
+    muted = !muted;
+    try { window.localStorage.setItem(MUTE_KEY, muted ? "1" : "0"); } catch (e) { /* تجاهل */ }
+    updateMuteBtn();
+    if (!muted) sfx.click();
+  });
+  document.addEventListener("keydown", function (ev) {
+    var t = ev.target;
+    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" ||
+              t.tagName === "SELECT" || t.isContentEditable)) return;
+    if (ev.key === "p" || ev.key === "P" || ev.key === "Escape") {
+      if (state === "playing") pauseGame();
+      else if (state === "paused") resumeGame();
+    } else if (ev.key === " " || ev.key === "Enter") {
+      if (state === "ready" || state === "over") {
+        if (t && t.tagName === "BUTTON") return; /* الزر بيشتغل لوحده */
+        ev.preventDefault();
+        startGame();
+      }
+    }
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden && state === "playing") pauseGame();
+  });
+
+  /* ---------- تغيير الحجم (واعي بكثافة الشاشة DPR) ---------- */
+  function resize() {
+    var rect = stage.getBoundingClientRect();
+    var newW = Math.max(300, rect.width);
+    var newH = Math.max(360, rect.height);
+    var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    if (W > 0 && H > 0 && (newW !== W || newH !== H)) {
+      var sx = newW / W, sy = newH / H;
+      var i;
+      for (i = 0; i < entities.length; i++) { entities[i].x *= sx; entities[i].y *= sy; }
+      for (i = 0; i < halves.length; i++) { halves[i].x *= sx; halves[i].y *= sy; }
+      for (i = 0; i < particles.length; i++) { particles[i].x *= sx; particles[i].y *= sy; }
+      for (i = 0; i < popups.length; i++) { popups[i].x *= sx; popups[i].y *= sy; }
+    }
+    W = newW; H = newH;
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener("resize", resize);
+  window.addEventListener("orientationchange", function () {
+    window.setTimeout(resize, 120);
+  });
+
+  /* ---------- البداية ---------- */
+  updateMuteBtn();
+  updateHud();
+  resize();
+  window.requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
