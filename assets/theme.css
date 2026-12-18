@@ -1,0 +1,178 @@
+/* ============================================================
+   Mini Games — Realistic Aurora Glass theme
+   Inspired by the registration/login app: four palettes
+   (Violet / Emerald / Sunset / Ocean), light + dark, and a
+   universal animated transition between them. Layered over
+   every game: realistic glass, depth, grain and light —
+   paint only, never layout, so gameplay is untouched.
+   ============================================================ */
+
+/* ---------- Palette tokens (dark is the default) ---------- */
+html[data-palette="violet"] {
+  --rt-bg:#14102a; --rt-bg2:#1d1740; --rt-panel:rgba(38,30,74,.72); --rt-panel2:rgba(52,42,98,.78);
+  --rt-ink:#f4f1ff; --rt-muted:#b9b0dd; --rt-line:rgba(167,139,250,.28);
+  --rt-accent:#8b5cf6; --rt-accent2:#ec4899; --rt-glow:rgba(139,92,246,.55); --rt-orb1:#7c3aed; --rt-orb2:#db2777;
+}
+html[data-palette="emerald"] {
+  --rt-bg:#052219; --rt-bg2:#093527; --rt-panel:rgba(10,54,40,.72); --rt-panel2:rgba(16,74,54,.78);
+  --rt-ink:#ecfdf5; --rt-muted:#a7d8c2; --rt-line:rgba(52,211,153,.28);
+  --rt-accent:#10b981; --rt-accent2:#a3e635; --rt-glow:rgba(16,185,129,.5); --rt-orb1:#059669; --rt-orb2:#65a30d;
+}
+html[data-palette="sunset"] {
+  --rt-bg:#2a1206; --rt-bg2:#3d1a08; --rt-panel:rgba(74,34,12,.72); --rt-panel2:rgba(99,45,16,.78);
+  --rt-ink:#fff7ed; --rt-muted:#e8c39a; --rt-line:rgba(251,146,60,.3);
+  --rt-accent:#f97316; --rt-accent2:#ef4444; --rt-glow:rgba(249,115,22,.52); --rt-orb1:#ea580c; --rt-orb2:#dc2626;
+}
+html[data-palette="ocean"] {
+  --rt-bg:#041a2c; --rt-bg2:#072a44; --rt-panel:rgba(9,47,74,.72); --rt-panel2:rgba(13,65,100,.78);
+  --rt-ink:#f0f9ff; --rt-muted:#a5cbe3; --rt-line:rgba(56,189,248,.3);
+  --rt-accent:#0ea5e9; --rt-accent2:#22d3ee; --rt-glow:rgba(14,165,233,.52); --rt-orb1:#0284c7; --rt-orb2:#0891b2;
+}
+/* Light mode: warm realistic paper/glass, same hues */
+html[data-mode="light"][data-palette="violet"]  { --rt-bg:#f3efff; --rt-bg2:#e6dcff; --rt-panel:rgba(255,255,255,.68); --rt-panel2:rgba(255,255,255,.85); --rt-ink:#241547; --rt-muted:#5d4f8a; --rt-line:rgba(124,58,237,.25); }
+html[data-mode="light"][data-palette="emerald"] { --rt-bg:#e9f9f0; --rt-bg2:#d2f2df; --rt-panel:rgba(255,255,255,.68); --rt-panel2:rgba(255,255,255,.85); --rt-ink:#06301f; --rt-muted:#33634d; --rt-line:rgba(5,150,105,.25); }
+html[data-mode="light"][data-palette="sunset"]  { --rt-bg:#fff3e4; --rt-bg2:#ffe3c2; --rt-panel:rgba(255,255,255,.68); --rt-panel2:rgba(255,255,255,.85); --rt-ink:#3d1c05; --rt-muted:#7a4a22; --rt-line:rgba(234,88,12,.28); }
+html[data-mode="light"][data-palette="ocean"]   { --rt-bg:#e8f6ff; --rt-bg2:#cdeaff; --rt-panel:rgba(255,255,255,.68); --rt-panel2:rgba(255,255,255,.85); --rt-ink:#06283f; --rt-muted:#2d5a78; --rt-line:rgba(2,132,199,.25); }
+
+/* Map the shared game design tokens onto the palette */
+html[data-palette] {
+  --bg:var(--rt-bg) !important; --bg2:var(--rt-bg2) !important;
+  --panel:var(--rt-panel) !important; --panel2:var(--rt-panel2) !important; --panel-2:var(--rt-panel2) !important;
+  --card:var(--rt-panel) !important; --surface:var(--rt-panel) !important; --chip:var(--rt-panel2) !important;
+  --ink:var(--rt-ink) !important; --muted:var(--rt-muted) !important; --faint:var(--rt-muted) !important;
+  --line:var(--rt-line) !important; --line2:var(--rt-line) !important; --frame:var(--rt-line) !important;
+  --accent:var(--rt-accent) !important; --accent-ink:#fff !important;
+  --btn:var(--rt-panel2) !important; --btn-ink:var(--rt-ink) !important; --btn-line:var(--rt-line) !important;
+  --violet:var(--rt-accent) !important; --teal:var(--rt-accent2) !important; --pink:var(--rt-accent2) !important;
+  --shadow:0 24px 60px -18px rgba(0,0,0,.65),0 4px 18px rgba(0,0,0,.35) !important;
+  color-scheme:dark;
+}
+html[data-mode="light"][data-palette] { color-scheme:light; --shadow:0 24px 50px -20px rgba(60,40,10,.35),0 4px 16px rgba(60,40,10,.15) !important; }
+
+/* ---------- Realistic scene backdrop ---------- */
+html[data-palette] body {
+  background:
+    radial-gradient(1100px 650px at 15% -10%, color-mix(in srgb, var(--rt-orb1) 42%, transparent), transparent 62%),
+    radial-gradient(950px 600px at 105% 8%, color-mix(in srgb, var(--rt-orb2) 34%, transparent), transparent 60%),
+    radial-gradient(800px 520px at 50% 118%, color-mix(in srgb, var(--rt-accent) 26%, transparent), transparent 65%),
+    linear-gradient(165deg, var(--rt-bg2), var(--rt-bg) 55%, color-mix(in srgb, var(--rt-bg) 78%, #000)) !important;
+  background-attachment:fixed !important;
+  color:var(--rt-ink);
+}
+/* aurora light + film grain + vignette, above bg, below content */
+html[data-palette] body::before {
+  content:""; position:fixed; inset:-20%; z-index:0; pointer-events:none;
+  background:
+    radial-gradient(38% 30% at 28% 22%, color-mix(in srgb, var(--rt-orb1) 30%, transparent), transparent 70%),
+    radial-gradient(34% 28% at 74% 30%, color-mix(in srgb, var(--rt-orb2) 24%, transparent), transparent 70%),
+    radial-gradient(46% 36% at 55% 88%, color-mix(in srgb, var(--rt-accent2) 18%, transparent), transparent 72%);
+  filter:blur(38px) saturate(1.25);
+  animation:rt-aurora 22s ease-in-out infinite alternate;
+}
+html[data-palette] body::after {
+  content:""; position:fixed; inset:0; z-index:9998; pointer-events:none; opacity:.5;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+  box-shadow:inset 0 0 180px rgba(0,0,0,.5);
+}
+html[data-mode="light"][data-palette] body::after { box-shadow:inset 0 0 160px rgba(90,60,20,.18); }
+@keyframes rt-aurora {
+  from { transform:translate3d(-2.5%,-1.5%,0) rotate(-2deg) scale(1); }
+  to   { transform:translate3d(2.5%,2%,0) rotate(2.5deg) scale(1.08); }
+}
+
+/* ---------- Glass surfaces & realistic depth ---------- */
+html[data-palette] .card, html[data-palette] .panel, html[data-palette] .modal,
+html[data-palette] .sheet, html[data-palette] .dialog, html[data-palette] .box,
+html[data-palette] .hud, html[data-palette] .toolbar, html[data-palette] .topbar {
+  background:linear-gradient(160deg, color-mix(in srgb, var(--rt-panel2) 88%, #fff 6%), var(--rt-panel)) !important;
+  border:1px solid var(--rt-line) !important;
+  box-shadow:0 24px 55px -20px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(0,0,0,.25) !important;
+  backdrop-filter:blur(14px) saturate(1.35);
+  -webkit-backdrop-filter:blur(14px) saturate(1.35);
+}
+html[data-palette] button, html[data-palette] .btn, html[data-palette] select {
+  border:1px solid var(--rt-line);
+  box-shadow:0 10px 24px -10px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.28), inset 0 -2px 0 rgba(0,0,0,.22);
+  text-shadow:0 1px 2px rgba(0,0,0,.25);
+}
+html[data-palette] button:hover, html[data-palette] .btn:hover {
+  box-shadow:0 14px 30px -10px var(--rt-glow), inset 0 1px 0 rgba(255,255,255,.35), inset 0 -2px 0 rgba(0,0,0,.22);
+  filter:brightness(1.07) saturate(1.1);
+}
+html[data-palette] button:active, html[data-palette] .btn:active {
+  box-shadow:0 4px 12px -6px rgba(0,0,0,.6), inset 0 2px 6px rgba(0,0,0,.35);
+  filter:brightness(.97);
+}
+html[data-palette] input, html[data-palette] textarea {
+  background:color-mix(in srgb, var(--rt-bg) 72%, transparent) !important;
+  color:var(--rt-ink) !important;
+  border:1px solid var(--rt-line) !important;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.4), inset 0 -1px 0 rgba(255,255,255,.12);
+}
+html[data-palette] input:focus, html[data-palette] textarea:focus, html[data-palette] select:focus {
+  outline:2px solid var(--rt-accent); outline-offset:1px;
+  box-shadow:0 0 0 4px color-mix(in srgb, var(--rt-accent) 28%, transparent), inset 0 2px 8px rgba(0,0,0,.35);
+}
+html[data-palette] h1, html[data-palette] h2 {
+  text-shadow:0 2px 18px color-mix(in srgb, var(--rt-accent) 45%, transparent), 0 1px 2px rgba(0,0,0,.4);
+}
+
+/* Game canvas = physical screen in a realistic frame */
+html[data-palette] canvas {
+  border:1px solid var(--rt-line);
+  border-radius:14px;
+  box-shadow:0 34px 70px -22px rgba(0,0,0,.75), 0 0 0 6px rgba(10,10,16,.35),
+             0 0 42px -8px var(--rt-glow), inset 0 0 0 1px rgba(255,255,255,.08);
+  filter:saturate(1.09) contrast(1.045);
+}
+html[data-game="shooting"] canvas { border:0; border-radius:0; box-shadow:none; filter:none; }
+
+/* Scrollbars */
+html[data-palette] ::-webkit-scrollbar { width:10px; height:10px; }
+html[data-palette] ::-webkit-scrollbar-thumb {
+  background:linear-gradient(var(--rt-accent), var(--rt-accent2)); border-radius:8px;
+  border:2px solid var(--rt-bg);
+}
+html[data-palette] ::selection { background:var(--rt-accent); color:#fff; }
+
+/* ---------- Universal animated theme transition ---------- */
+html.rt-animating *, html.rt-animating *::before, html.rt-animating *::after {
+  transition:background-color .6s ease, background .6s ease, color .6s ease,
+             border-color .6s ease, box-shadow .6s ease, fill .6s ease, stroke .6s ease !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-palette] body::before { animation:none; }
+  html.rt-animating *, html.rt-animating *::before, html.rt-animating *::after { transition:none !important; }
+}
+
+/* ---------- Floating palette switcher ---------- */
+#rt-theme-bar {
+  position:fixed; left:14px; bottom:14px; z-index:10000;
+  display:flex; align-items:center; gap:8px; padding:8px 10px;
+  border-radius:999px; border:1px solid var(--rt-line);
+  background:linear-gradient(160deg, color-mix(in srgb, var(--rt-panel2) 90%, #fff 8%), var(--rt-panel));
+  box-shadow:0 18px 40px -14px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.3);
+  backdrop-filter:blur(16px) saturate(1.4); -webkit-backdrop-filter:blur(16px) saturate(1.4);
+  opacity:.82; transition:opacity .25s ease, transform .25s ease;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+#rt-theme-bar:hover, #rt-theme-bar:focus-within { opacity:1; }
+#rt-theme-bar .rt-dot {
+  width:22px; height:22px; border-radius:50%; cursor:pointer; padding:0;
+  border:2px solid rgba(255,255,255,.55);
+  box-shadow:0 4px 10px rgba(0,0,0,.45), inset 0 2px 4px rgba(255,255,255,.55), inset 0 -3px 5px rgba(0,0,0,.35);
+}
+#rt-theme-bar .rt-dot[aria-pressed="true"] { outline:2px solid #fff; outline-offset:2px; transform:scale(1.14); }
+#rt-theme-bar .rt-dot[data-p="violet"]  { background:linear-gradient(135deg,#a78bfa,#ec4899); }
+#rt-theme-bar .rt-dot[data-p="emerald"] { background:linear-gradient(135deg,#34d399,#a3e635); }
+#rt-theme-bar .rt-dot[data-p="sunset"]  { background:linear-gradient(135deg,#fbbf24,#ef4444); }
+#rt-theme-bar .rt-dot[data-p="ocean"]   { background:linear-gradient(135deg,#38bdf8,#22d3ee); }
+#rt-theme-bar .rt-mode {
+  width:28px; height:28px; border-radius:50%; cursor:pointer; padding:0;
+  display:grid; place-items:center; font-size:15px; line-height:1;
+  color:var(--rt-ink); background:color-mix(in srgb, var(--rt-bg) 55%, transparent);
+  border:1px solid var(--rt-line);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3), 0 4px 10px rgba(0,0,0,.4);
+}
+html.rt-locked #rt-theme-bar { opacity:0; pointer-events:none; transform:translateY(10px); }
+@media (max-width:560px) { #rt-theme-bar { left:10px; bottom:10px; padding:6px 8px; gap:6px; } }
