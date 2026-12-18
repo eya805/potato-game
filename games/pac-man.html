@@ -216,13 +216,146 @@
     html{scroll-behavior:auto}
   }
 </style>
+
+<style id="candy-fix">
+  /* Playful candy theme — same design tokens as the fixed asteroids.html (PR #4):
+     sunny sky + clouds/hills, --ink:#2b2140, chunky 3px borders, hard shadows. */
+  :root{
+    --ink:#2b2140; --dim:#6f6486; --faint:#8a7ca8;
+    --cream:#fff6e9; --card:#ffffff; --line:#f3e3cf;
+    --coral:#ff5a5f; --orange:#ff8a3d; --sunny:#ffb800; --green:#2fbf71;
+    --teal:#00a8a8; --blue:#2f7bff; --violet:#7c5cff; --pink:#ff5ca8;
+    --radius:22px; color-scheme:light;
+    --font:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,"Noto Kufi Arabic","IBM Plex Sans Arabic",sans-serif;
+  }
+  html{overscroll-behavior:none}
+  body{
+    color:var(--ink); font-family:var(--font);
+    overflow-x:hidden; overscroll-behavior:none;
+    -webkit-tap-highlight-color:transparent;
+    background:linear-gradient(180deg,#5ec8ff 0%,#9fe3ff 34%,#d8f6ff 58%,#eaffea 100%) !important;
+    background-attachment:fixed;
+  }
+  body::before{
+    content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(120px 46px at 12% 9%, rgba(255,255,255,.95) 60%, transparent 62%),
+      radial-gradient(80px 38px at 20% 7%, rgba(255,255,255,.95) 60%, transparent 62%),
+      radial-gradient(150px 54px at 86% 13%, rgba(255,255,255,.9) 60%, transparent 62%),
+      radial-gradient(90px 40px at 94% 10%, rgba(255,255,255,.9) 60%, transparent 62%),
+      radial-gradient(110px 42px at 55% 5%, rgba(255,255,255,.75) 60%, transparent 62%),
+      radial-gradient(150px 150px at 94% 4%, rgba(255,224,102,.95) 42%, rgba(255,224,102,.35) 58%, transparent 70%);
+  }
+  body::after{
+    content:""; position:fixed; left:0; right:0; bottom:0; height:22vh; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(60% 130% at 8% 118%, #57d977 62%, transparent 63%),
+      radial-gradient(55% 120% at 88% 122%, #2fbf71 62%, transparent 63%),
+      radial-gradient(70% 110% at 50% 132%, #7ee787 62%, transparent 63%);
+  }
+  body>*:not(.overlay):not(.awning){position:relative; z-index:1}
+  button{font-family:inherit; cursor:pointer; touch-action:manipulation}
+  :focus-visible{outline:3px solid var(--blue); outline-offset:2px}
+  .game-head{display:flex; align-items:center; gap:10px; flex:none}
+  .back-btn{
+    display:inline-flex; flex:none; white-space:nowrap; align-items:center; gap:6px; text-decoration:none;
+    background:#fff; color:var(--ink) !important; font-weight:900; font-size:.95rem;
+    border:3px solid var(--ink); border-radius:999px; padding:6px 16px;
+    box-shadow:0 4px 0 var(--ink); transition:transform .12s, box-shadow .12s;
+  }
+  .back-btn:hover{transform:translateY(-2px) rotate(-1deg); box-shadow:0 6px 0 var(--ink)}
+  .back-btn:active{transform:translateY(3px); box-shadow:0 1px 0 var(--ink)}
+  .game-title{
+    margin:0; font-size:clamp(1.15rem,3.4vw,1.6rem); font-weight:900; color:#fff !important;
+    background:linear-gradient(120deg,var(--coral),var(--orange) 30%,var(--pink) 55%,var(--violet) 80%,var(--blue));
+    -webkit-background-clip:border-box; background-clip:border-box;
+    border:3px solid var(--ink); border-radius:999px; padding:4px 20px 6px;
+    box-shadow:0 4px 0 var(--ink); transform:rotate(-1deg); white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis; filter:none; text-align:center;
+  }
+  .game-title .sub,.game-title .accent,.game-title .y,.game-title .g{color:#fff}
+  .more{
+    background:rgba(255,255,255,.94); border:3px solid var(--ink); border-radius:26px;
+    box-shadow:0 6px 0 var(--ink); margin:10px auto; overflow:hidden; color:var(--ink);
+  }
+  .more>summary{
+    cursor:pointer; list-style:none; padding:12px 20px;
+    font-weight:900; font-size:1.05rem; color:var(--ink);
+    display:flex; align-items:center; gap:8px;
+  }
+  .more>summary::-webkit-details-marker{display:none}
+  .more>summary::after{content:"▾"; margin-inline-start:auto; color:var(--orange); font-size:1.2rem; transition:transform .2s}
+  .more[open]>summary::after{transform:rotate(180deg)}
+  kbd{
+    font-family:inherit; font-size:.78rem; font-weight:900; color:var(--ink);
+    background:#fff; border:2px solid var(--ink); border-bottom-width:4px; border-radius:8px; padding:0 7px;
+    unicode-bidi:isolate;
+  }
+  @media (max-width:820px){
+    .back-btn{font-size:.8rem; padding:5px 11px}
+    .game-title{padding:3px 12px 5px; font-size:1.02rem; flex:1; min-width:0}
+  }
+  @media (prefers-reduced-motion:reduce){ .back-btn{transition:none} }
+
+  :root{--bg:#d8f6ff; --bg2:#9fe3ff; --panel:#ffffff; --panel2:#fff6e9; --ink:#2b2140;
+    --muted:#6f6486; --faint:#8a7ca8; --line:#2b2140; --line-soft:#f3e3cf; --yellow:#ffb800;
+    --blue:#2f7bff; --cyan:#00a8a8; --pink:#ff5ca8; --red:#ff5a5f; --orange:#ff8a3d; --green:#2fbf71}
+  .wrap{max-width:1160px; padding:8px 14px 16px}
+  header.top{align-items:center; margin-bottom:8px; flex-wrap:nowrap}
+  .top .titles{flex:none}
+  .top p{display:none}
+  .top-actions{margin-inline-start:auto}
+  .btn{border:3px solid var(--ink) !important; border-radius:999px !important; box-shadow:0 4px 0 var(--ink);
+    background:#fff; color:var(--ink); font-weight:900}
+  .btn:active{transform:translateY(3px); box-shadow:0 1px 0 var(--ink)}
+  .btn.primary{background:linear-gradient(135deg,var(--sunny),var(--orange) 55%,var(--coral)); color:#fff}
+  .stage{gap:14px; grid-template-columns:minmax(0,1fr) 340px}
+  .board-card{border:3px solid var(--ink); border-radius:26px; box-shadow:0 6px 0 var(--ink);
+    background:#fff; padding:10px 16px 12px}
+  .board-head{margin-bottom:8px; min-height:0}
+  .board-shell{width:min(100%,572px,calc((100dvh - 215px) * 0.9048))}
+  canvas#game{border:4px solid var(--ink); border-radius:22px; box-shadow:0 6px 0 var(--ink)}
+  .status{color:var(--dim); font-weight:700; margin:6px 0 0}
+  aside{gap:10px}
+  aside .panel{border:3px solid var(--ink); border-radius:26px; box-shadow:0 5px 0 var(--ink); background:#fff; padding:12px 16px}
+  aside .panel h2{font-size:1.05rem}
+  aside .panel .sub{margin-bottom:8px}
+  .diff{border:3px solid var(--ink) !important; border-radius:16px !important; box-shadow:0 3px 0 var(--ink);
+    background:var(--cream); color:var(--ink)}
+  .stat{border:2px solid var(--ink); border-radius:14px; background:var(--cream)}
+  .info{margin:0 16px 14px; color:var(--ink)}
+  .info>p{color:var(--dim); font-weight:600}
+  .ghost-card{border:3px solid var(--ink) !important; border-radius:20px !important; box-shadow:0 4px 0 var(--ink); background:#fff}
+  @media (max-width:980px){ .stage{grid-template-columns:minmax(0,1fr)} header.top{flex-wrap:wrap} }
+
+
+  .overlay{color:#fff}
+  .overlay h2{color:#fff}
+  .overlay p{color:#dbe6ff}
+  .ov-stats span{background:rgba(255,255,255,.14); border:2px solid rgba(255,255,255,.4); color:#fff}
+  .ov-stats b{color:#ffe066}
+  .mode-pill{background:var(--cream); border:2px solid var(--ink); color:var(--dim)}
+  .progress{background:#ffe9c9; border:2px solid var(--ink)}
+  .diff{min-height:0; padding:7px 11px}
+  .diff[aria-pressed="true"]{background:var(--sunny); color:var(--ink); box-shadow:0 3px 0 var(--ink)}
+  .diff[aria-pressed="true"] .d-desc{color:var(--dim)}
+  .stats{gap:6px; background:transparent; border:0}
+  .stat{padding:6px 11px}
+  .stat .s-val{font-size:18px; min-height:24px}
+  .fruit-now{background:var(--cream); border:3px dashed var(--orange); margin-top:8px; padding:6px 12px}
+  .fruit-now .f-t{color:var(--dim); font-size:12.5px; line-height:1.55}
+  aside .panel .sub{margin-bottom:6px; line-height:1.5}
+  .keys{gap:5px; font-size:12.5px; color:var(--dim)}
+  .keys kbd{background:#fff; color:var(--ink); border:2px solid var(--ink); border-bottom-width:4px}
+  .more.inner{margin:0}
+  .more.inner>summary{padding:10px 16px}
+  .more.inner>.panel,.more.inner>.card{border:0; box-shadow:none; border-radius:0; margin:0}
+</style>
 </head>
 <body>
 <div class="wrap">
 
-  <header class="top">
-    <div class="titles">
-      <h1>اهرب، كُل، <span class="y">واقلب الطاولة</span></h1>
+  <header class="top game-head"><a class="back-btn" href="../index.html">🏠 رجوع للمكتبة</a><div class="titles"><h1 class="game-title">👾 باك مان · Pac-Man</h1>
       <p>أربع أشباح، وكل واحد فيهم بيفكّر بطريقة مختلفة: واحد بيطاردك، واحد بينصب لك كمين، واحد بيلف عليك من ورا، وواحد خجول. خلّص نقط المتاهة كلها من غير ما حد يلمسك — وكل مستوى أسرع من اللي قبله.</p>
     </div>
     <div class="top-actions">
@@ -316,8 +449,8 @@
         </div>
       </div>
 
+      <details class="more inner"><summary>🎮 التحكم</summary>
       <div class="panel">
-        <h2>التحكم</h2>
         <p class="sub">الاتجاه بيتسجّل قبل الملف، فدوس بدري وانت مطمّن.</p>
         <div class="keys">
           <div><kbd>↑ ↓ ← →</kbd><kbd>W A S D</kbd><span>الحركة على الكيبورد</span></div>
@@ -325,10 +458,12 @@
           <div><span>على الموبايل: اسحب على المتاهة نفسها، أو استخدم الأسهم اللي تحتها.</span></div>
         </div>
       </div>
+      </details>
     </aside>
   </div>
 
   <!-- ghost intel -->
+  <details class="more"><summary>👻 اعرف عدوك: الأربع أشباح</summary>
   <section class="info" aria-label="معلومات الأشباح">
     <h2>اعرف عدوك: الأربع أشباح</h2>
     <p>دي مش أربع نسخ من نفس الشبح. كل واحد له «هدف» بيحسبه كل ما يوصل تقاطع، وبيختار الطريق الأقصر للهدف ده. لو فهمت هدف كل واحد، هتعرف تتوقع حركته قبل ما يعملها — وده سر اللعيبة المحترفين من سنة 1980.</p>
@@ -430,6 +565,7 @@
       </div>
     </div>
   </section>
+  </details>
 </div>
 
 <script>
@@ -1371,57 +1507,21 @@ requestAnimationFrame(frame);
 </script>
 
 
-<!-- quality-polish-v1: offline-friendly visual + mobile polish -->
-<style id="quality-polish-v1-style">
-  html, body { overflow-x: hidden !important; max-width: 100vw; }
-  body { overscroll-behavior-y: none; -webkit-tap-highlight-color: transparent;
-         text-rendering: optimizeLegibility; }
-  canvas { max-width: 100% !important; touch-action: none; }
-  img, svg, table { max-width: 100%; }
-  button, [role="button"], a { touch-action: manipulation;
-         -webkit-tap-highlight-color: transparent; }
-  button, [role="button"] { transition: transform .12s ease, filter .12s ease,
-         box-shadow .12s ease; }
-  @media (hover: hover) {
-    button:hover, [role="button"]:hover { filter: brightness(1.08) saturate(1.05); }
-  }
-  button:active, [role="button"]:active { transform: scale(.97); }
-  :focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }
-  ::selection { background: #f59e0b; color: #111827; }
-  @media (prefers-reduced-motion: reduce) {
-    button, [role="button"] { transition: none; }
-    button:active, [role="button"]:active { transform: none; }
-  }
-</style>
-<script id="quality-polish-v1">
-  (function () {
-    if (window.__qualityPolishV1) return;
-    window.__qualityPolishV1 = true;
-    var scrollKeys = { ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1 };
-    window.addEventListener("keydown", function (e) {
-      var t = e.target;
-      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" ||
-                t.tagName === "SELECT" || t.isContentEditable)) return;
-      if (scrollKeys[e.key]) e.preventDefault();
-      else if (e.key === " " && (t === document.body ||
-               (t && t.tagName === "CANVAS"))) e.preventDefault();
-    }, { passive: false });
-    /* Gentle depth for plain in-flow canvases only; layered/absolute
-       canvases and ones already styled by the game are left untouched. */
-    function soften() {
-      var list = document.querySelectorAll("canvas");
-      for (var i = 0; i < list.length; i++) {
-        var c = list[i], cs = window.getComputedStyle(c);
-        if (cs.position === "absolute" || cs.position === "fixed") continue;
-        if (parseFloat(cs.borderTopLeftRadius) === 0) c.style.borderRadius = "12px";
-        if (cs.boxShadow === "none")
-          c.style.boxShadow = "0 10px 30px rgba(0,0,0,.18)";
-      }
-    }
-    if (document.readyState === "loading")
-      document.addEventListener("DOMContentLoaded", soften);
-    else soften();
-  })();
+
+<script>
+/* candy-fix guard: arrows/space must not scroll the page mid-game, and a
+   clicked button must not stay focused so Space re-triggers it. */
+(function(){
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('button'); if(b) b.blur();
+  });
+  window.addEventListener('keydown',function(e){
+    var t=e.target;
+    if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable)) return;
+    if(e.key==='ArrowUp'||e.key==='ArrowDown'||e.key==='ArrowLeft'||e.key==='ArrowRight') e.preventDefault();
+    else if(e.key===' '&&(t===document.body||(t&&t.tagName==='CANVAS'))) e.preventDefault();
+  },{passive:false});
+})();
 </script>
 </body>
 </html>
